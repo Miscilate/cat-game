@@ -27,6 +27,7 @@ body {
     height: 100vh;
     overflow: hidden;
     user-select: none;
+    touch-action: manipulation;
 }
 header {
     padding: 10px 10px 6px;
@@ -93,14 +94,87 @@ main {
     position: relative;
     overflow: hidden;
     min-height: 0;
+    perspective: 800px;
+}
+/* 3D-фон комнаты */
+.room-3d {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #f5e6d3 0%, #e8d4b8 100%);
+    transform-style: preserve-3d;
 }
 .room-wall {
     position: absolute;
     inset: 0;
     background: 
-        repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(0,0,0,0.02) 40px, rgba(0,0,0,0.02) 41px),
-        repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(0,0,0,0.02) 40px, rgba(0,0,0,0.02) 41px),
+        repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(139,69,19,0.03) 50px, rgba(139,69,19,0.03) 51px),
+        repeating-linear-gradient(0deg, transparent, transparent 50px, rgba(139,69,19,0.03) 50px, rgba(139,69,19,0.03) 51px),
         linear-gradient(180deg, #f5e6d3 0%, #e8d4b8 100%);
+    transform: translateZ(-50px) scale(1.1);
+}
+.room-floor {
+    position: absolute;
+    bottom: 0;
+    left: -10%;
+    right: -10%;
+    height: 35%;
+    background: 
+        repeating-linear-gradient(90deg, #DEB887 0px, #DEB887 40px, #C19A6B 40px, #C19A6B 42px),
+        linear-gradient(180deg, #DEB887 0%, #A0825A 100%);
+    transform: rotateX(45deg);
+    transform-origin: bottom;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.2);
+    border-top: 3px solid #8B4513;
+}
+.room-floor::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 15px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.15), transparent);
+}
+.window-3d {
+    position: absolute;
+    top: 20px; left: 50%;
+    transform: translateX(-50%) translateZ(10px);
+    width: 120px; height: 90px;
+    background: linear-gradient(180deg, #87CEEB 0%, #B0E0E6 50%, #E0F6FF 100%);
+    border: 5px solid #8B4513;
+    border-radius: 10px;
+    box-shadow: 
+        inset 0 0 20px rgba(255,255,255,0.5),
+        0 8px 20px rgba(0,0,0,0.2),
+        0 0 0 3px #654321;
+    overflow: hidden;
+}
+.window-3d::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 0; right: 0;
+    height: 4px;
+    background: #8B4513;
+    transform: translateY(-50%);
+}
+.window-3d::after {
+    content: '';
+    position: absolute;
+    left: 50%; top: 0; bottom: 0;
+    width: 4px;
+    background: #8B4513;
+    transform: translateX(-50%);
+}
+.cloud {
+    position: absolute;
+    background: white;
+    border-radius: 50px;
+    opacity: 0.8;
+    animation: cloudFloat 20s linear infinite;
+}
+.cloud:nth-child(1) { width: 40px; height: 20px; top: 15px; left: 10px; animation-duration: 25s; }
+.cloud:nth-child(2) { width: 30px; height: 15px; top: 35px; left: 60px; animation-duration: 30s; animation-delay: -10s; }
+@keyframes cloudFloat {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(150px); }
 }
 .room-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .room-item-placed {
@@ -108,7 +182,7 @@ main {
     cursor: pointer;
     pointer-events: auto;
     transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.25));
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
     animation: itemAppear 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     display: flex;
     align-items: center;
@@ -119,32 +193,6 @@ main {
     to { transform: scale(1) rotate(0); opacity: 1; }
 }
 .room-item-placed:active { transform: scale(1.15); }
-.window {
-    position: absolute;
-    top: 15px; left: 50%;
-    transform: translateX(-50%);
-    width: 110px; height: 80px;
-    background: linear-gradient(180deg, #87CEEB 0%, #B0E0E6 100%);
-    border: 4px solid #8B4513;
-    border-radius: 8px;
-    box-shadow: inset 0 0 15px rgba(255,255,255,0.4), 0 4px 12px rgba(0,0,0,0.15);
-}
-.window::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 4px; background: #8B4513; transform: translateY(-50%); }
-.window::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; background: #8B4513; transform: translateX(-50%); }
-.floor {
-    position: absolute;
-    bottom: 0; left: 0; right: 0;
-    height: 28%;
-    background: linear-gradient(180deg, #DEB887 0%, #C19A6B 100%);
-    border-top: 3px solid #8B4513;
-}
-.floor::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 8px;
-    background: linear-gradient(180deg, rgba(0,0,0,0.1), transparent);
-}
 .cat-container {
     position: relative;
     z-index: 2;
@@ -161,6 +209,7 @@ main {
     position: relative;
     animation: catBounce 2.5s ease-in-out infinite;
     padding: 0;
+    touch-action: manipulation;
 }
 @keyframes catBounce {
     0%, 100% { transform: translateY(0); }
@@ -270,6 +319,23 @@ main {
     font-weight: bold;
     z-index: 5;
     backdrop-filter: blur(10px);
+}
+.luck-indicator {
+    position: absolute;
+    top: 45px; right: 10px;
+    background: linear-gradient(135deg, #ffd93d, #ff9500);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: bold;
+    z-index: 5;
+    box-shadow: 0 2px 8px rgba(255,149,0,0.4);
+    animation: luckPulse 1s ease-in-out infinite;
+}
+@keyframes luckPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
 }
 .shop {
     background: var(--sec);
@@ -529,22 +595,61 @@ main {
     cursor: pointer;
 }
 .wheel-container { text-align: center; padding: 12px 0; }
-.wheel {
-    width: 220px; height: 220px;
-    border-radius: 50%;
-    margin: 12px auto;
+.wheel-wrapper {
     position: relative;
-    background: conic-gradient(#ff6b6b 0deg 60deg, #ffd93d 60deg 120deg, #6bcb77 120deg 180deg, #4d96ff 180deg 240deg, #af52de 240deg 300deg, #ff9500 300deg 360deg);
-    border: 5px solid white;
-    box-shadow: 0 6px 24px rgba(0,0,0,0.25);
+    display: inline-block;
+    margin: 12px auto;
+}
+.wheel {
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    position: relative;
+    background: conic-gradient(
+        #ff6b6b 0deg 45deg,
+        #ffd93d 45deg 90deg,
+        #6bcb77 90deg 135deg,
+        #4d96ff 135deg 180deg,
+        #af52de 180deg 225deg,
+        #ff9500 225deg 270deg,
+        #ff6b9d 270deg 315deg,
+        #00d4aa 315deg 360deg
+    );
+    border: 6px solid white;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3), inset 0 0 20px rgba(0,0,0,0.1);
     transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+}
+.wheel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+        from 0deg,
+        transparent 0deg 44deg,
+        rgba(255,255,255,0.3) 44deg 46deg
+    );
+}
+.wheel-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 50px; height: 50px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    z-index: 2;
 }
 .wheel-arrow {
     position: absolute;
-    top: -12px; left: 50%;
+    top: -15px; left: 50%;
     transform: translateX(-50%);
-    font-size: 28px;
-    z-index: 2;
+    font-size: 32px;
+    z-index: 3;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
 }
 .wheel-result { font-size: 20px; font-weight: bold; margin-top: 12px; min-height: 28px; }
 .spin-btn {
@@ -568,8 +673,8 @@ main {
 }
 .placement-cell {
     aspect-ratio: 1;
-    background: var(--sec);
-    border: 2px dashed rgba(0,0,0,0.1);
+    background: transparent;
+    border: 2px dashed rgba(255,255,255,0.4);
     border-radius: 6px;
     display: flex;
     align-items: center;
@@ -579,15 +684,13 @@ main {
     transition: all 0.2s;
     position: relative;
 }
-.placement-cell:hover { border-color: var(--btn); background: rgba(51,144,236,0.1); }
-.placement-cell.occupied { 
-    background: rgba(52,199,89,0.15); 
-    border-color: var(--success);
-    border-style: solid;
+.placement-cell:hover { 
+    border-color: var(--btn); 
+    background: rgba(51,144,236,0.15);
 }
-.placement-cell.selected {
-    border-color: var(--accent);
-    background: rgba(255,149,0,0.15);
+.placement-cell.occupied { 
+    background: rgba(52,199,89,0.2); 
+    border-color: var(--success);
     border-style: solid;
 }
 .room-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
@@ -690,10 +793,16 @@ main {
 <main id="game-area">
     <div class="buff-indicator" id="buff-indicator" style="display:none"></div>
     <div class="prestige-progress" id="prestige-progress" style="display:none">💎 0%</div>
+    <div class="luck-indicator" id="luck-indicator" style="display:none">🍀 ×2</div>
     <div class="room-bg" id="room-bg">
-        <div class="room-wall"></div>
-        <div class="window"></div>
-        <div class="floor"></div>
+        <div class="room-3d">
+            <div class="room-wall"></div>
+            <div class="room-floor"></div>
+        </div>
+        <div class="window-3d">
+            <div class="cloud"></div>
+            <div class="cloud"></div>
+        </div>
     </div>
     <div class="cat-container">
         <div class="cat-glow"></div>
@@ -745,7 +854,7 @@ main {
         <button class="edit-toggle" id="edit-toggle">✏️ Режим редактирования</button>
         <div id="room-placed"></div>
         <div class="inventory-section">
-            <div class="inventory-title">📦 Инвентарь (купи и размести):</div>
+            <div class="inventory-title">📦 Инвентарь:</div>
             <div class="inventory-grid" id="inventory-grid"></div>
         </div>
         <button class="modal-close" onclick="closeModal('room-modal')">Закрыть</button>
@@ -794,10 +903,10 @@ main {
             <div class="prestige-big-emoji">💎</div>
             <div>Получите кристаллов:</div>
             <div class="prestige-reward" id="prestige-reward">+0</div>
-            <div class="prestige-desc">Каждый кристалл = <b>+5%</b> к доходу навсегда. Кристаллы даются за прогресс с последнего престижа.</div>
+            <div class="prestige-desc">Каждый кристалл = <b>+5%</b> к доходу навсегда.</div>
             <div class="prestige-current">У вас: 💎 <span id="prestige-current-crystals">0</span> (×<span id="prestige-current-mult">1.00</span>)</div>
             <button class="prestige-btn" id="do-prestige-btn">Сбросить и получить 💎</button>
-            <div class="warning-text">⚠️ Сбросятся: мурчики, уровни бафов.<br>Останутся: скины, кристаллы, комната, серия бонусов.</div>
+            <div class="warning-text">⚠️ Сбросятся: мурчики, уровни бафов.<br>Останутся: скины, кристаллы, комната.</div>
         </div>
         <button class="modal-close" onclick="closeModal('prestige-modal')">Закрыть</button>
     </div>
@@ -829,9 +938,10 @@ main {
     <div class="modal">
         <div class="modal-title">🎰 Колесо фортуны</div>
         <div class="wheel-container">
-            <div style="position: relative; display: inline-block;">
+            <div class="wheel-wrapper">
                 <div class="wheel-arrow">⬇️</div>
                 <div class="wheel" id="wheel"></div>
+                <div class="wheel-center">🎯</div>
             </div>
             <div class="wheel-result" id="wheel-result"></div>
             <div style="font-size: 12px; color: var(--hint); margin-top: 6px;">1 бесплатный спин в день</div>
@@ -919,8 +1029,8 @@ const ACHIEVEMENTS = {
     speed_click: { icon:'⚡', name:'Скорострел', desc:'10 кликов за 5 сек', reward:500, check: s=>s.maxClicksIn5Sec>=10 },
     first_feed: { icon:'🍽️', name:'Первое кормление', desc:'Покормить котика', reward:50, check: s=>s.fedCount>=1 },
     feed_10: { icon:'❤️', name:'Заботливый хозяин', desc:'10 кормлений', reward:300, check: s=>s.fedCount>=10 },
-    first_room_item: { icon:'🏠', name:'Дизайнер', desc:'Купить предмет в комнату', reward:200, check: s=>Object.values(s.ownedRoomItems).reduce((a,b)=>a+b,0)>=1 },
-    room_full: { icon:'🎨', name:'Уютный дом', desc:'10 предметов в комнате', reward:2000, check: s=>s.placedRoomItems.length>=10 }
+    first_room_item: { icon:'🏠', name:'Дизайнер', desc:'Купить предмет', reward:200, check: s=>Object.values(s.ownedRoomItems).reduce((a,b)=>a+b,0)>=1 },
+    room_full: { icon:'🎨', name:'Уютный дом', desc:'10 предметов', reward:2000, check: s=>s.placedRoomItems.length>=10 }
 };
 
 const SKINS = [
@@ -943,27 +1053,26 @@ const FOOD = [
     { id:'treat', emoji:'🍖', name:'Лакомство', cost:500, buff:3, duration:180, desc:'×3 всё на 3мин' }
 ];
 
-// КАТАЛОГ: эмодзи точно соответствует названию
 const ROOM_CATALOG = {
-    plant:   { emoji:'🪴', name:'Растение в горшке', cost:200, room:'living', size:1 },
+    plant:   { emoji:'🪴', name:'Растение', cost:200, room:'living', size:1 },
     bamboo:  { emoji:'🎍', name:'Бамбук', cost:400, room:'living', size:1 },
     tree:    { emoji:'🌳', name:'Дерево', cost:800, room:'living', size:2 },
-    lamp:    { emoji:'💡', name:'Настольная лампа', cost:500, room:'living', size:1 },
-    picture: { emoji:'🖼️', name:'Картина на стене', cost:1000, room:'living', size:1 },
+    lamp:    { emoji:'💡', name:'Лампа', cost:500, room:'living', size:1 },
+    picture: { emoji:'🖼️', name:'Картина', cost:1000, room:'living', size:1 },
     bookshelf:{ emoji:'📚', name:'Книжный шкаф', cost:2000, room:'living', size:2 },
-    clock:   { emoji:'🕰️', name:'Напольные часы', cost:3000, room:'living', size:2 },
+    clock:   { emoji:'🕰️', name:'Часы', cost:3000, room:'living', size:2 },
     rug:     { emoji:'🟫', name:'Ковёр', cost:1500, room:'living', size:3, flat:true },
     sofa:    { emoji:'🛋️', name:'Диван', cost:5000, room:'living', size:2 },
-    teddy:   { emoji:'🧸', name:'Плюшевый мишка', cost:2500, room:'living', size:1 },
-    mirror:  { emoji:'🪞', name:'Настенное зеркало', cost:3500, room:'living', size:2 },
-    balloon: { emoji:'🎈', name:'Воздушный шарик', cost:300, room:'living', size:0 },
+    teddy:   { emoji:'🧸', name:'Мишка', cost:2500, room:'living', size:1 },
+    mirror:  { emoji:'🪞', name:'Зеркало', cost:3500, room:'living', size:2 },
+    balloon: { emoji:'🎈', name:'Шарик', cost:300, room:'living', size:0 },
     nest:    { emoji:'🪹', name:'Гнездо', cost:4000, room:'living', size:1 },
     tv:      { emoji:'📺', name:'Телевизор', cost:6000, room:'living', size:2 },
     candle:  { emoji:'🕯️', name:'Свеча', cost:700, room:'living', size:0 },
     fridge:  { emoji:'🧊', name:'Холодильник', cost:3000, room:'kitchen', size:2 },
-    stove:   { emoji:'🍳', name:'Сковорода на плите', cost:4000, room:'kitchen', size:2 },
+    stove:   { emoji:'🍳', name:'Плита', cost:4000, room:'kitchen', size:2 },
     cake:    { emoji:'🎂', name:'Торт', cost:2000, room:'kitchen', size:1 },
-    coffee:  { emoji:'☕', name:'Чашка кофе', cost:1500, room:'kitchen', size:0 },
+    coffee:  { emoji:'☕', name:'Кофе', cost:1500, room:'kitchen', size:0 },
     bowl:    { emoji:'🥣', name:'Миска', cost:800, room:'kitchen', size:1 },
     plates:  { emoji:'🍽️', name:'Сервиз', cost:1200, room:'kitchen', size:1 },
     teapot:  { emoji:'🫖', name:'Чайник', cost:1800, room:'kitchen', size:1 }
@@ -972,20 +1081,23 @@ const ROOM_CATALOG = {
 const BONUS_REWARDS = [20, 50, 100, 200, 400, 800, 2000];
 
 const TUTORIAL_SLIDES = [
-    { emoji:'🐱', title:'Привет!', text:'Это Мурчальный Котик — твой виртуальный питомец. Гладь его, корми и обустраивай комнату!' },
-    { emoji:'👆', title:'Кликай!', text:'Нажимай на котика, чтобы получать мурчики 🐾. Покупай бафы в магазине — они увеличат доход.' },
-    { emoji:'🍽️', title:'Корми!', text:'Нажми «Покормить» и выбери еду. Котик получит бафф и покажет сердечко ❤️' },
-    { emoji:'🏠', title:'Обустраивай!', text:'Покупай украшения, размещай в комнате. Лежанка появится сама на 10 уровне! Удерживай котика для мурчания.' },
-    { emoji:'💎', title:'Престиж!', text:'Когда упрёшься в потолок — сделай престиж. Получишь кристаллы 💎 с бонусом +5% навсегда!' }
+    { emoji:'🐱', title:'Привет!', text:'Мурчальный Котик — твой виртуальный питомец. Гладь, корми, обустраивай!' },
+    { emoji:'👆', title:'Кликай!', text:'Тапай по котику для мурчиков 🐾. Покупай бафы в магазине.' },
+    { emoji:'🍽️', title:'Корми!', text:'Кнопка «Покормить» даёт баффы. Удерживай котика 1 сек для мурчания!' },
+    { emoji:'🏠', title:'Обустраивай!', text:'Покупай украшения, размещай в комнате. Лежанка появится на ур.10!' },
+    { emoji:'💎', title:'Престиж!', text:'Сбрось прогресс ради кристаллов 💎 (+5% к доходу навсегда)!' }
 ];
 
+// 8 секторов колеса
 const WHEEL_PRIZES = [
-    { name:'100 🐾', reward:100, type:'balance' },
-    { name:'500 🐾', reward:500, type:'balance' },
-    { name:'1000 🐾', reward:1000, type:'balance' },
-    { name:'1 💎', reward:1, type:'crystal' },
-    { name:'3 💎', reward:3, type:'crystal' },
-    { name:'🐱 Скин', reward:'random_skin', type:'skin' }
+    { name:'100 🐾', reward:100, type:'balance', color:'#ff6b6b' },
+    { name:'500 🐾', reward:500, type:'balance', color:'#ffd93d' },
+    { name:'×2 на 1ч', reward:3600, type:'buff', color:'#6bcb77' },
+    { name:'1 💎', reward:1, type:'crystal', color:'#4d96ff' },
+    { name:'1000 🐾', reward:1000, type:'balance', color:'#af52de' },
+    { name:'Джекпот 5K', reward:5000, type:'balance', color:'#ff9500' },
+    { name:'3 💎', reward:3, type:'crystal', color:'#ff6b9d' },
+    { name:'🐱 Скин', reward:'random_skin', type:'skin', color:'#00d4aa' }
 ];
 
 const DEFAULT_STATE = {
@@ -1005,15 +1117,18 @@ const DEFAULT_STATE = {
     totalClicks: 0, totalBuys: 0, totalPrestiges: 0,
     lastSaveTime: Date.now(), soundEnabled: true,
     achievements: {},
-    placedRoomItems: [],  // [{id, x, y, room, uid}]
-    ownedRoomItems: {},   // {id: count}
+    placedRoomItems: [],
+    ownedRoomItems: {},
     fedCount: 0,
     tutorialShown: false,
     lastWheelSpin: null,
     referralCount: 0,
     activeBuffs: [],
     maxClicksIn5Sec: 0,
-    bedAutoPlaced: false
+    bedAutoPlaced: false,
+    luckActive: false,
+    luckEndsAt: 0,
+    lastLuckTime: 0
 };
 
 let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -1044,6 +1159,12 @@ function getMult() {
     const now = Date.now();
     state.activeBuffs = state.activeBuffs.filter(b => b.endsAt > now);
     state.activeBuffs.forEach(b => { m *= b.mult; });
+    // Удача дня
+    if (state.luckActive && state.luckEndsAt > now) {
+        m *= 2;
+    } else if (state.luckActive) {
+        state.luckActive = false;
+    }
     return m;
 }
 function getEffClick() { return state.perClick * getMult(); }
@@ -1074,8 +1195,6 @@ function loadGame() {
                 if (typeof state.lastSaveTime !== 'number') state.lastSaveTime = Date.now();
                 if (typeof state.soundEnabled !== 'boolean') state.soundEnabled = true;
                 if (!state.achievements || typeof state.achievements !== 'object') state.achievements = {};
-                
-                // Миграция: старые roomItems → placedRoomItems
                 if (!Array.isArray(state.placedRoomItems)) {
                     if (Array.isArray(state.roomItems)) {
                         state.placedRoomItems = state.roomItems.map((it, i) => ({
@@ -1085,28 +1204,26 @@ function loadGame() {
                         state.placedRoomItems = [];
                     }
                 }
-                // Миграция: ownedRoomItems из boolean в count
                 if (typeof state.ownedRoomItems !== 'object' || state.ownedRoomItems === null) {
                     state.ownedRoomItems = {};
                 } else {
-                    // Конвертируем boolean в count
                     for (let k in state.ownedRoomItems) {
                         if (state.ownedRoomItems[k] === true) state.ownedRoomItems[k] = 1;
                         if (typeof state.ownedRoomItems[k] !== 'number') state.ownedRoomItems[k] = 0;
                     }
                 }
-                // Убеждаемся, что все размещённые предметы есть в инвентаре (для старых сейвов)
                 state.placedRoomItems.forEach(it => {
                     if (!state.ownedRoomItems[it.id]) state.ownedRoomItems[it.id] = 0;
                 });
-                
                 if (typeof state.fedCount !== 'number') state.fedCount = 0;
                 if (typeof state.tutorialShown !== 'boolean') state.tutorialShown = false;
                 if (typeof state.referralCount !== 'number') state.referralCount = 0;
                 if (!Array.isArray(state.activeBuffs)) state.activeBuffs = [];
                 if (typeof state.maxClicksIn5Sec !== 'number') state.maxClicksIn5Sec = 0;
                 if (typeof state.bedAutoPlaced !== 'boolean') state.bedAutoPlaced = false;
-                
+                if (typeof state.luckActive !== 'boolean') state.luckActive = false;
+                if (typeof state.luckEndsAt !== 'number') state.luckEndsAt = 0;
+                if (typeof state.lastLuckTime !== 'number') state.lastLuckTime = 0;
                 uidCounter = Date.now();
                 soundEnabled = state.soundEnabled;
             } catch(e) { console.error(e); }
@@ -1119,6 +1236,7 @@ function loadGame() {
         checkBonusOnLoad();
         checkAchievements();
         updateBuffIndicator();
+        updateLuckIndicator();
         if (!state.tutorialShown) {
             setTimeout(() => openTutorial(), 500);
         }
@@ -1221,11 +1339,9 @@ function openPlacementModal(itemId) {
             }
             cell.addEventListener('click', () => {
                 if (occupied.has(key)) return;
-                // Размещаем предмет
                 state.placedRoomItems.push({ 
                     id: itemId, x, y, room: currentRoom, uid: uidCounter++ 
                 });
-                // Уменьшаем инвентарь
                 state.ownedRoomItems[itemId] = (state.ownedRoomItems[itemId] || 1) - 1;
                 if (state.ownedRoomItems[itemId] <= 0) delete state.ownedRoomItems[itemId];
                 
@@ -1254,9 +1370,7 @@ function openRemoveModal(item) {
 
 $('btn-keep').addEventListener('click', () => {
     if (!pendingRemoval) return;
-    // Возвращаем в инвентарь
     state.ownedRoomItems[pendingRemoval.id] = (state.ownedRoomItems[pendingRemoval.id] || 0) + 1;
-    // Удаляем из размещённых
     state.placedRoomItems = state.placedRoomItems.filter(it => it.uid !== pendingRemoval.uid);
     if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     playSound('buy');
@@ -1265,7 +1379,7 @@ $('btn-keep').addEventListener('click', () => {
     updateInventoryDisplay();
     closeModal('remove-modal');
     pendingRemoval = null;
-    showToast('📦', 'Сохранено', 'Предмет в инвентаре');
+    showToast('📦', 'Сохранено', 'В инвентаре');
 });
 
 $('btn-sell').addEventListener('click', () => {
@@ -1273,7 +1387,6 @@ $('btn-sell').addEventListener('click', () => {
     const catalog = ROOM_CATALOG[pendingRemoval.id];
     const refund = Math.floor((catalog?.cost || 0) * 0.5);
     state.balance += refund;
-    // НЕ возвращаем в инвентарь
     state.placedRoomItems = state.placedRoomItems.filter(it => it.uid !== pendingRemoval.uid);
     if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     playSound('buy');
@@ -1293,7 +1406,7 @@ function checkAutoBed() {
         if (freeCell) {
             state.placedRoomItems.push({ id:'bed', x:freeCell.x, y:freeCell.y, room:'living', uid: uidCounter++ });
             state.bedAutoPlaced = true;
-            showToast('🛌', 'Лежанка!', 'Появилась в комнате (ур.10)');
+            showToast('🛌', 'Лежанка!', 'Появилась (ур.10)');
             saveGame();
             updateRoomDisplay();
         }
@@ -1317,7 +1430,7 @@ function renderShop() {
 }
 
 function renderUpgrades() {
-    let html = '<div class="shop-title">⬆️ Бафы и улучшения</div>';
+    let html = '<div class="shop-title">⬆️ Бафы</div>';
     for (let key in state.upgrades) {
         const u = state.upgrades[key];
         const cost = getCost(u);
@@ -1340,23 +1453,23 @@ function renderUpgrades() {
 }
 
 function renderFood() {
-    let html = '<div class="shop-title">🍽️ Еда для котика</div><div class="food-grid">';
+    let html = '<div class="shop-title">🍽️ Еда</div><div class="food-grid">';
     FOOD.forEach(f => {
         const can = state.balance >= f.cost;
-        html += `<div class="food-card" data-id="${f.id}">
+        html += `<div class="food-card">
             <div class="food-emoji">${f.emoji}</div>
             <div class="food-name">${f.name}</div>
             <div class="food-price" style="font-size:9px">${f.desc}</div>
             <div class="food-price">🐾 ${formatNum(f.cost)}</div>
-            <button class="buy-btn" ${!can?'disabled':''} style="margin-top:4px;width:100%">Купить</button>
+            <button class="buy-btn" ${!can?'disabled':''} style="margin-top:4px;width:100%" data-id="${f.id}">Купить</button>
         </div>`;
     });
     html += '</div>';
     shopContent.innerHTML = html;
-    shopContent.querySelectorAll('.food-card').forEach(card => {
-        card.querySelector('.buy-btn').addEventListener('click', (e) => {
+    shopContent.querySelectorAll('.food-card .buy-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            buyFood(card.dataset.id);
+            buyFood(btn.dataset.id);
         });
     });
 }
@@ -1367,7 +1480,7 @@ function renderRoomShop() {
         <button class="room-tab ${currentRoom==='living'?'active':''}" data-r="living">🛋️ Гостиная</button>
         <button class="room-tab ${currentRoom==='kitchen'?'active':''}" data-r="kitchen">🍳 Кухня</button>
     </div>
-    <div class="shop-title">🏠 Купить украшения</div><div class="room-grid">`;
+    <div class="shop-title">🏠 Купить</div><div class="room-grid">`;
     items.forEach(([id, it]) => {
         const can = state.balance >= it.cost;
         html += `<div class="room-item-card">
@@ -1450,7 +1563,6 @@ function buyRoomItem(id) {
         saveGame();
         updateUI();
         renderShop();
-        // Сразу открываем размещение
         selectedInventoryItem = id;
         openPlacementModal(id);
         checkAchievements();
@@ -1478,7 +1590,7 @@ function renderFoodModal() {
             <div class="food-name">${f.name}</div>
             <div class="food-price" style="font-size:9px">${f.desc}</div>
             <div class="food-price">🐾 ${formatNum(f.cost)}</div>
-            <button class="buy-btn" ${!can?'disabled':''} style="margin-top:4px;width:100%">Покормить</button>
+            <button class="buy-btn" ${!can?'disabled':''} style="margin-top:4px;width:100%" data-id="${f.id}">Покормить</button>
         `;
         card.querySelector('button').addEventListener('click', () => {
             if (state.balance < f.cost) return;
@@ -1551,6 +1663,34 @@ function updatePrestigeProgress() {
     const progress = Math.min(100, Math.floor(state.earnedSinceLastPrestige / needed * 100));
     ind.textContent = `💎 ${progress}%`;
     ind.style.display = progress > 0 ? 'block' : 'none';
+}
+
+function updateLuckIndicator() {
+    const ind = $('luck-indicator');
+    const now = Date.now();
+    if (state.luckActive && state.luckEndsAt > now) {
+        const remaining = Math.ceil((state.luckEndsAt - now) / 1000);
+        const min = Math.floor(remaining / 60);
+        const sec = remaining % 60;
+        ind.textContent = `🍀 ×2 (${min}:${sec.toString().padStart(2,'0')})`;
+        ind.style.display = 'block';
+    } else {
+        ind.style.display = 'none';
+    }
+}
+
+function tryActivateLuck() {
+    const now = Date.now();
+    const hoursSinceLast = (now - state.lastLuckTime) / (1000 * 60 * 60);
+    // Удача появляется раз в 2-4 часа
+    if (hoursSinceLast >= 2 && Math.random() < 0.3 && !state.luckActive) {
+        state.luckActive = true;
+        state.luckEndsAt = now + 5 * 60 * 1000; // 5 минут
+        state.lastLuckTime = now;
+        showToast('🍀', 'Удача дня!', '×2 доход на 5 минут!');
+        playSound('bonus');
+        saveGame();
+    }
 }
 
 function checkAchievements() {
@@ -1697,7 +1837,7 @@ $('claim-btn').addEventListener('click', claimBonus);
 function doPrestige() {
     const reward = getPrestigeReward();
     if (reward <= 0) return;
-    if (!confirm(`Получите 💎 ${reward} кристаллов.\nПрогресс (кроме скинов, комнаты и серии) будет сброшен.\n\nПродолжить?`)) return;
+    if (!confirm(`Получите 💎 ${reward} кристаллов.\nПрогресс (кроме скинов и комнаты) будет сброшен.\n\nПродолжить?`)) return;
     state.crystals += reward;
     state.balance = 0;
     state.perClick = 1;
@@ -1745,7 +1885,8 @@ $('spin-btn').addEventListener('click', () => {
     playSound('spin');
     const wheel = $('wheel');
     const prizeIdx = Math.floor(Math.random() * WHEEL_PRIZES.length);
-    const degrees = 360 * 5 + (360 - prizeIdx * 60 - 30);
+    // 8 секторов по 45 градусов
+    const degrees = 360 * 5 + (360 - prizeIdx * 45 - 22);
     wheel.style.transform = `rotate(${degrees}deg)`;
     setTimeout(() => {
         const prize = WHEEL_PRIZES[prizeIdx];
@@ -1756,6 +1897,10 @@ $('spin-btn').addEventListener('click', () => {
             $('wheel-result').textContent = `🎉 ${prize.name}!`;
         } else if (prize.type === 'crystal') {
             state.crystals += prize.reward;
+            $('wheel-result').textContent = `🎉 ${prize.name}!`;
+        } else if (prize.type === 'buff') {
+            // ×2 на час
+            state.activeBuffs.push({type:'all', mult:2, endsAt:Date.now()+prize.reward*1000});
             $('wheel-result').textContent = `🎉 ${prize.name}!`;
         } else if (prize.type === 'skin') {
             const unowned = SKINS.filter(s => !state.ownedSkins.includes(s.id));
@@ -1769,7 +1914,7 @@ $('spin-btn').addEventListener('click', () => {
                 state.balance += 5000;
                 state.totalEarned += 5000;
                 state.earnedSinceLastPrestige += 5000;
-                $('wheel-result').textContent = `🎉 5000 🐾 (все скины есть!)`;
+                $('wheel-result').textContent = `🎉 5000 🐾 (все скины!)`;
             }
         }
         state.lastWheelSpin = today;
@@ -1810,19 +1955,28 @@ function applySkin() {
 
 function updateSoundBtn() { $('sound-btn').textContent = soundEnabled ? '🔊' : '🔇'; }
 
-catBtn.addEventListener('click', (e) => {
+// БЫСТРЫЙ КЛИК: используем pointerdown вместо click
+let lastClickTime = 0;
+catBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const now = Date.now();
+    // Защита от двойного срабатывания (pointerdown + click)
+    if (now - lastClickTime < 50) return;
+    lastClickTime = now;
+    
     initAudio();
     const earned = getEffClick();
     state.balance += earned;
     state.totalEarned += earned;
     state.earnedSinceLastPrestige += earned;
     state.totalClicks++;
-    const now = Date.now();
+    
     clickTimestamps.push(now);
     clickTimestamps = clickTimestamps.filter(t => now - t < 5000);
     if (clickTimestamps.length > state.maxClicksIn5Sec) {
         state.maxClicksIn5Sec = clickTimestamps.length;
     }
+    
     if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
     playSound('click');
     
@@ -1835,8 +1989,8 @@ catBtn.addEventListener('click', (e) => {
     const catRect = catBtn.getBoundingClientRect();
     const cx = catRect.left + catRect.width/2 - rect.left;
     const cy = catRect.top + catRect.height/2 - rect.top;
-    const clickX = (e.clientX || (e.touches && e.touches[0].clientX) || rect.width/2) - rect.left;
-    const clickY = (e.clientY || (e.touches && e.touches[0].clientY) || rect.height/2) - rect.top;
+    const clickX = (e.clientX || rect.width/2) - rect.left;
+    const clickY = (e.clientY || rect.height/2) - rect.top;
     
     const fish = document.createElement('div');
     fish.className = 'flying-fish';
@@ -1862,20 +2016,17 @@ catBtn.addEventListener('click', (e) => {
     checkAchievements();
 });
 
-catBtn.addEventListener('mousedown', startPurr);
-catBtn.addEventListener('touchstart', startPurr);
-catBtn.addEventListener('mouseup', stopPurr);
-catBtn.addEventListener('mouseleave', stopPurr);
-catBtn.addEventListener('touchend', stopPurr);
-
-function startPurr() {
+// Мурчание при долгом нажатии
+let purrStart = null;
+catBtn.addEventListener('pointerdown', () => {
+    purrStart = Date.now();
     purrTimeout = setTimeout(() => {
         isPurring = true;
         playSound('purr');
         if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
     }, 1000);
-}
-function stopPurr() {
+});
+catBtn.addEventListener('pointerup', () => {
     clearTimeout(purrTimeout);
     if (isPurring) {
         isPurring = false;
@@ -1888,7 +2039,12 @@ function stopPurr() {
             updateUI();
         }
     }
-}
+    purrStart = null;
+});
+catBtn.addEventListener('pointerleave', () => {
+    clearTimeout(purrTimeout);
+    isPurring = false;
+});
 
 function openModal(id) { $(id).classList.add('active'); }
 function closeModal(id) { $(id).classList.remove('active'); }
@@ -1933,7 +2089,6 @@ $('room-btn').addEventListener('click', () => {
     openModal('room-modal'); 
 });
 
-// Табы комнат в модалке
 document.querySelectorAll('#room-tabs .room-tab').forEach(tab => {
     tab.addEventListener('click', () => {
         document.querySelectorAll('#room-tabs .room-tab').forEach(t => t.classList.remove('active'));
@@ -1945,24 +2100,22 @@ document.querySelectorAll('#room-tabs .room-tab').forEach(tab => {
     });
 });
 
-// Кнопка редактирования
 $('edit-toggle').addEventListener('click', () => {
     editMode = !editMode;
     $('edit-toggle').classList.toggle('active', editMode);
-    $('edit-toggle').textContent = editMode ? '✓ Режим редактирования ВКЛ' : '✏️ Режим редактирования';
+    $('edit-toggle').textContent = editMode ? '✓ Редактирование ВКЛ' : '✏️ Режим редактирования';
     if (editMode) {
         showToast('✏️', 'Режим редактирования', 'Тапни по предмету');
     }
 });
 
-// Инвентарь
 function updateInventoryDisplay() {
     const grid = $('inventory-grid');
     grid.innerHTML = '';
     const items = Object.entries(state.ownedRoomItems).filter(([_, count]) => count > 0);
     
     if (items.length === 0) {
-        grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--hint); font-size: 12px; padding: 10px;">Пусто. Купи предметы в магазине!</div>';
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--hint); font-size: 12px; padding: 10px;">Пусто. Купи предметы!</div>';
         return;
     }
     
@@ -2068,7 +2221,13 @@ setInterval(() => {
         updateUI();
     }
     updateBuffIndicator();
+    updateLuckIndicator();
 }, 100);
+
+// Проверка удачи раз в минуту
+setInterval(() => {
+    tryActivateLuck();
+}, 60000);
 
 setInterval(saveGame, 5000);
 window.addEventListener('beforeunload', saveGame);
