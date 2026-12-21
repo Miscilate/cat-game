@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Мурчальный Котик</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -18,13 +18,22 @@
     --danger: #ff3b30;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+    height: 100%;
+    height: -webkit-fill-available;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
 body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
     background: var(--bg);
     color: var(--text);
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    height: 100dvh;
+    height: -webkit-fill-available;
+    min-height: 100vh;
     overflow: hidden;
     user-select: none;
     touch-action: manipulation;
@@ -114,14 +123,16 @@ header {
 }
 .per-sec { font-size: 11px; color: var(--hint); text-align: center; }
 main {
-    flex: 1;
+    flex: 1 1 auto;
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
     overflow: hidden;
     min-height: 0;
+    max-height: none;
     background-color: #e8d4b8;
+    width: 100%;
 }
 .room-background {
     position: absolute;
@@ -292,12 +303,20 @@ main {
     background: var(--sec);
     padding: 10px;
     border-top: 1px solid rgba(0,0,0,0.05);
-    max-height: 35vh;
+    flex: 0 0 auto;
+    max-height: 40vh;
     overflow-y: auto;
     z-index: 10;
     transition: max-height 0.3s ease, padding 0.3s ease, opacity 0.3s ease;
+    width: 100%;
 }
-.shop.collapsed { max-height: 0; padding: 0 10px; opacity: 0; overflow: hidden; }
+.shop.collapsed {
+    max-height: 0;
+    padding: 0 10px;
+    opacity: 0;
+    overflow: hidden;
+    flex: 0 0 0;
+}
 .shop-toggle {
     position: absolute;
     bottom: 0;
@@ -1184,6 +1203,13 @@ main {
     cursor: pointer;
 }
 .reset-confirm-btn:disabled { background: var(--hint); opacity: 0.6; }
+    @supports (padding: env(safe-area-inset-bottom)) {
+    body {
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+</style>
 </style>
 </head>
 <body>
