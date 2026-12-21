@@ -25,15 +25,19 @@ html, body {
     padding: 0;
     overflow: hidden;
 }
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
 body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
     background: var(--bg);
     color: var(--text);
     display: flex;
     flex-direction: column;
-    height: 100dvh;
-    height: -webkit-fill-available;
-    min-height: 100vh;
+    height: 100vh;
     overflow: hidden;
     user-select: none;
     touch-action: manipulation;
@@ -130,8 +134,10 @@ main {
     position: relative;
     overflow: hidden;
     width: 100%;
-    min-height: 200px;
-    background-color: #e8d4b8;
+    min-height: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 .room-background {
     position: absolute;
@@ -1274,7 +1280,6 @@ main {
 </div>
 
 <main id="game-area">
-    <div class="room-background" id="room-background"></div>
     <div class="room-tabs-top">
         <button class="room-tab-top active" data-room="living">🛋️ Гостиная</button>
         <button class="room-tab-top" data-room="kitchen">🍳 Кухня</button>
@@ -1625,18 +1630,6 @@ main {
 const tg = window.Telegram.WebApp;
 tg.expand();
 tg.ready();
-// Принудительное растягивание фона
-function fixBackground() {
-    const main = document.querySelector('main');
-    const bg = document.getElementById('room-background');
-    if (main && bg) {
-        const h = window.innerHeight - document.querySelector('header').offsetHeight - document.querySelector('.shop').offsetHeight;
-        main.style.height = Math.max(h, 300) + 'px';
-    }
-}
-fixBackground();
-window.addEventListener('resize', fixBackground);
-window.addEventListener('orientationchange', function() { setTimeout(fixBackground, 300); });
 
 let audioCtx = null;
 let soundEnabled = true;
@@ -1930,21 +1923,21 @@ function saveGame() {
 }
 
 function updateRoomBackground() {
-    const bgEl = $('room-background');
-    if (!bgEl) return;
     const bgUrl = state.currentRoom === 'kitchen' ? 'images/kitchen_bg.jpg' : 'images/living_bg.jpg';
     const fallback = state.currentRoom === 'kitchen'
         ? 'linear-gradient(180deg, #FFE4B5 0%, #DEB887 100%)'
         : 'linear-gradient(180deg, #E0F6FF 0%, #B0E0E6 100%)';
+    
     const testImg = new Image();
     testImg.onload = function() {
-        bgEl.style.backgroundImage = "url('" + bgUrl + "')";
+        gameArea.style.backgroundImage = "url('" + bgUrl + "')";
     };
     testImg.onerror = function() {
-        bgEl.style.backgroundImage = 'none';
-        bgEl.style.background = fallback;
+        gameArea.style.backgroundImage = 'none';
+        gameArea.style.background = fallback;
     };
     testImg.src = bgUrl;
+    
     document.querySelectorAll('.room-tab-top').forEach(function(tab) {
         tab.classList.toggle('active', tab.dataset.room === state.currentRoom);
     });
