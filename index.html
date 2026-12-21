@@ -53,44 +53,64 @@ header {
 }
 .menu-btn:active { transform: scale(0.95); }
 .dropdown-menu {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    margin-top: 8px;
-    background: var(--bg);
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
-    min-width: 220px;
-    z-index: 1000;
+    position: fixed;
+    top: 60px;
+    right: 10px;
+    left: 10px;
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+    z-index: 2000;
     display: none;
-    overflow: hidden;
-    max-height: 70vh;
     overflow-y: auto;
+    max-height: 75vh;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(0,0,0,0.1);
 }
-.dropdown-menu.show { display: block; animation: slideDown 0.2s ease; }
-@keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+.dropdown-menu.show { 
+    display: block; 
+    animation: slideDown 0.25s ease; 
+}
+@keyframes slideDown { 
+    from { opacity: 0; transform: translateY(-15px) scale(0.95); } 
+    to { opacity: 1; transform: translateY(0) scale(1); } 
+}
 .dropdown-item {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 12px 16px;
+    gap: 12px;
+    padding: 14px 16px;
     cursor: pointer;
-    border-bottom: 1px solid var(--sec);
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    transition: background 0.15s;
+    color: #1a1a1a;
 }
 .dropdown-item:last-child { border-bottom: none; }
-.dropdown-item:active { background: var(--sec); }
-.dropdown-item .icon { font-size: 20px; }
-.dropdown-item .label { font-size: 14px; font-weight: 600; }
+.dropdown-item:active { background: rgba(51,144,236,0.1); }
+.dropdown-item .icon { 
+    font-size: 22px; 
+    width: 32px;
+    text-align: center;
+    flex-shrink: 0;
+}
+.dropdown-item .label { 
+    font-size: 15px; 
+    font-weight: 600;
+    flex: 1;
+    color: #1a1a1a;
+}
 .dropdown-item .badge {
     margin-left: auto;
-    background: var(--danger);
+    background: #ff3b30;
     color: white;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: bold;
-    border-radius: 8px;
-    padding: 2px 6px;
-    min-width: 18px;
+    border-radius: 10px;
+    padding: 3px 7px;
+    min-width: 20px;
     text-align: center;
+    flex-shrink: 0;
 }
 .per-sec { font-size: 11px; color: var(--hint); text-align: center; }
 main {
@@ -1178,18 +1198,49 @@ main {
     </div>
     <div class="per-sec">в сек: <span id="per-sec">0</span> | клик: <span id="per-click">1</span></div>
     <div class="dropdown-menu" id="dropdown-menu">
-        <div class="dropdown-item" data-action="bonus"><span class="icon">🎁</span><span class="label">Ежедневный бонус</span><span class="badge" id="bonus-badge" style="display:none">!</span></div>
-        <div class="dropdown-item" data-action="achievements"><span class="icon">🏆</span><span class="label">Достижения</span><span class="badge" id="ach-badge" style="display:none">!</span></div>
-        <div class="dropdown-item" data-action="games"><span class="icon">🎮</span><span class="label">Мини-игры</span></div>
-        <div class="dropdown-item" data-action="cases"><span class="icon">📦</span><span class="label">Кейсы</span></div>
-        <div class="dropdown-item" data-action="companions"><span class="icon">🐾</span><span class="label">Компаньоны</span></div>
-        <div class="dropdown-item" data-action="skins"><span class="icon">🎨</span><span class="label">Скины</span></div>
-        <div class="dropdown-item" data-action="wheel"><span class="icon">🎰</span><span class="label">Колесо фортуны</span></div>
-        <div class="dropdown-item" data-action="prestige"><span class="icon">💎</span><span class="label">Престиж</span></div>
-        <div class="dropdown-item" data-action="reset"><span class="icon">⚙️</span><span class="label">Сброс прогресса</span></div>
-        <div class="dropdown-item" data-action="sound"><span class="icon" id="sound-icon">🔊</span><span class="label">Звук</span></div>
+    <div class="dropdown-item" data-action="bonus">
+        <span class="icon">🎁</span>
+        <span class="label">Ежедневный бонус</span>
+        <span class="badge" id="bonus-badge" style="display:none">!</span>
     </div>
-</header>
+    <div class="dropdown-item" data-action="achievements">
+        <span class="icon">🏆</span>
+        <span class="label">Достижения</span>
+        <span class="badge" id="ach-badge" style="display:none">!</span>
+    </div>
+    <div class="dropdown-item" data-action="games">
+        <span class="icon">🎮</span>
+        <span class="label">Мини-игры</span>
+    </div>
+    <div class="dropdown-item" data-action="cases">
+        <span class="icon">📦</span>
+        <span class="label">Кейсы</span>
+    </div>
+    <div class="dropdown-item" data-action="companions">
+        <span class="icon">🐾</span>
+        <span class="label">Компаньоны</span>
+    </div>
+    <div class="dropdown-item" data-action="skins">
+        <span class="icon">🎨</span>
+        <span class="label">Скины</span>
+    </div>
+    <div class="dropdown-item" data-action="wheel">
+        <span class="icon">🎰</span>
+        <span class="label">Колесо фортуны</span>
+    </div>
+    <div class="dropdown-item" data-action="prestige">
+        <span class="icon">💎</span>
+        <span class="label">Престиж</span>
+    </div>
+    <div class="dropdown-item" data-action="reset">
+        <span class="icon">⚙️</span>
+        <span class="label">Сброс прогресса</span>
+    </div>
+    <div class="dropdown-item" data-action="sound">
+        <span class="icon" id="sound-icon">🔊</span>
+        <span class="label">Звук</span>
+    </div>
+</div>
 
 <main id="game-area">
     <div class="room-background" id="room-background"></div>
@@ -2366,7 +2417,9 @@ document.addEventListener('click', function(e) {
     }
 });
 
-function closeDropdown() { dropdownMenu.classList.remove('show'); }
+function closeDropdown() { 
+    dropdownMenu.classList.remove('show'); 
+}
 
 document.querySelectorAll('.dropdown-item').forEach(function(item) {
     item.addEventListener('click', function() {
