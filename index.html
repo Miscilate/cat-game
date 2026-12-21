@@ -44,7 +44,9 @@ body {
 }
 header {
     padding: 8px 10px 6px;
-    background: var(--sec);
+    background: rgba(20, 20, 25, 0.55);
+backdrop-filter: blur(14px);
+-webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid rgba(0,0,0,0.05);
     z-index: 10;
     position: relative;
@@ -135,22 +137,18 @@ main {
     overflow: hidden;
     width: 100%;
     min-height: 0;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    background: transparent;
+    z-index: 1;
 }
 .room-background {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
     width: 100%;
     height: 100%;
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    z-index: 1;
+    z-index: 0;
 }
 .room-tabs-top {
     position: absolute;
@@ -311,7 +309,9 @@ main {
 }
 @keyframes luckPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 .shop {
-    background: var(--sec);
+    background: rgba(20, 20, 25, 0.55);
+backdrop-filter: blur(14px);
+-webkit-backdrop-filter: blur(14px);
     padding: 10px;
     border-top: 1px solid rgba(0,0,0,0.05);
     flex: 0 0 auto;
@@ -1225,6 +1225,8 @@ main {
 </head>
 <body>
 
+<div class="room-background" id="room-background"></div>
+
 <header>
     <div class="header-top">
         <div class="balance-wrap">
@@ -1896,7 +1898,26 @@ function loadGame() {
             } catch(e) { console.error(e); }
         }
         applySkin();
-        updateRoomBackground();
+        function updateRoomBackground() {
+    const bgEl = document.getElementById('room-background');
+    if (!bgEl) return;
+    const bgUrl = state.currentRoom === 'kitchen' ? 'images/kitchen_bg.jpg' : 'images/living_bg.jpg';
+    const fallback = state.currentRoom === 'kitchen'
+        ? 'linear-gradient(180deg, #FFE4B5 0%, #DEB887 100%)'
+        : 'linear-gradient(180deg, #E0F6FF 0%, #B0E0E6 100%)';
+    const testImg = new Image();
+    testImg.onload = function() {
+        bgEl.style.backgroundImage = "url('" + bgUrl + "')";
+    };
+    testImg.onerror = function() {
+        bgEl.style.backgroundImage = 'none';
+        bgEl.style.background = fallback;
+    };
+    testImg.src = bgUrl;
+    document.querySelectorAll('.room-tab-top').forEach(function(tab) {
+        tab.classList.toggle('active', tab.dataset.room === state.currentRoom);
+    });
+};
         updateCompanions();
         updateAura();
         updateSoundBtn();
@@ -1923,21 +1944,21 @@ function saveGame() {
 }
 
 function updateRoomBackground() {
+    const bgEl = document.getElementById('room-background');
+    if (!bgEl) return;
     const bgUrl = state.currentRoom === 'kitchen' ? 'images/kitchen_bg.jpg' : 'images/living_bg.jpg';
     const fallback = state.currentRoom === 'kitchen'
         ? 'linear-gradient(180deg, #FFE4B5 0%, #DEB887 100%)'
         : 'linear-gradient(180deg, #E0F6FF 0%, #B0E0E6 100%)';
-    
     const testImg = new Image();
     testImg.onload = function() {
-        gameArea.style.backgroundImage = "url('" + bgUrl + "')";
+        bgEl.style.backgroundImage = "url('" + bgUrl + "')";
     };
     testImg.onerror = function() {
-        gameArea.style.backgroundImage = 'none';
-        gameArea.style.background = fallback;
+        bgEl.style.backgroundImage = 'none';
+        bgEl.style.background = fallback;
     };
     testImg.src = bgUrl;
-    
     document.querySelectorAll('.room-tab-top').forEach(function(tab) {
         tab.classList.toggle('active', tab.dataset.room === state.currentRoom);
     });
