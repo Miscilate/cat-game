@@ -129,16 +129,21 @@ main {
     justify-content: center;
     position: relative;
     overflow: hidden;
-    min-height: 0;
-    max-height: none;
-    background-color: #e8d4b8;
     width: 100%;
+    min-height: 200px;
+    background-color: #e8d4b8;
 }
 .room-background {
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
     background-size: cover;
     background-position: center;
+    background-repeat: no-repeat;
     z-index: 1;
 }
 .room-tabs-top {
@@ -1620,6 +1625,18 @@ main {
 const tg = window.Telegram.WebApp;
 tg.expand();
 tg.ready();
+// Принудительное растягивание фона
+function fixBackground() {
+    const main = document.querySelector('main');
+    const bg = document.getElementById('room-background');
+    if (main && bg) {
+        const h = window.innerHeight - document.querySelector('header').offsetHeight - document.querySelector('.shop').offsetHeight;
+        main.style.height = Math.max(h, 300) + 'px';
+    }
+}
+fixBackground();
+window.addEventListener('resize', fixBackground);
+window.addEventListener('orientationchange', function() { setTimeout(fixBackground, 300); });
 
 let audioCtx = null;
 let soundEnabled = true;
