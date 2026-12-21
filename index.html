@@ -16,7 +16,6 @@
     --prestige: #af52de;
     --success: #34c759;
     --danger: #ff3b30;
-    --gold: #ffd700;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 body {
@@ -31,7 +30,7 @@ body {
     touch-action: manipulation;
 }
 header {
-    padding: 10px 10px 6px;
+    padding: 8px 10px 6px;
     background: var(--sec);
     border-bottom: 1px solid rgba(0,0,0,0.05);
     z-index: 10;
@@ -40,7 +39,15 @@ header {
 .balance-wrap { flex: 1; min-width: 0; }
 .balance { font-size: 18px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .crystals { font-size: 11px; color: var(--prestige); font-weight: 600; }
-.header-actions { display: flex; gap: 4px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+.header-actions {
+    display: flex;
+    gap: 3px;
+    flex-shrink: 0;
+    overflow-x: auto;
+    max-width: 55%;
+    scrollbar-width: none;
+}
+.header-actions::-webkit-scrollbar { display: none; }
 .icon-btn {
     background: var(--bg);
     border: none;
@@ -50,6 +57,7 @@ header {
     cursor: pointer;
     box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     position: relative;
+    flex-shrink: 0;
 }
 .icon-btn:active { transform: scale(0.93); }
 .icon-btn .badge {
@@ -106,7 +114,6 @@ main {
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-top: 40px;
 }
 .cat-btn {
     width: 130px; height: 130px;
@@ -163,19 +170,6 @@ main {
     0%, 100% { transform: translateY(0) rotate(-5deg); }
     50% { transform: translateY(-10px) rotate(5deg); }
 }
-.feed-btn {
-    margin-top: 10px;
-    background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
-    color: white;
-    border: none;
-    border-radius: 24px;
-    padding: 10px 20px;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 4px 15px rgba(238,90,111,0.4);
-}
-.feed-btn:active { transform: scale(0.95); }
 .flying-fish {
     position: absolute;
     font-size: 28px;
@@ -257,6 +251,38 @@ main {
     max-height: 35vh;
     overflow-y: auto;
     z-index: 10;
+    transition: max-height 0.3s ease, padding 0.3s ease, opacity 0.3s ease;
+}
+.shop.collapsed {
+    max-height: 0;
+    padding: 0 10px;
+    opacity: 0;
+    overflow: hidden;
+}
+.shop-toggle {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--btn);
+    color: white;
+    border: none;
+    border-radius: 12px 12px 0 0;
+    padding: 6px 20px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 11;
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+}
+.shop-toggle::before {
+    content: '▼';
+    margin-right: 4px;
+    display: inline-block;
+    transition: transform 0.3s;
+}
+.shop-toggle.collapsed::before {
+    transform: rotate(180deg);
 }
 .shop-tabs { display: flex; gap: 6px; margin-bottom: 8px; overflow-x: auto; padding-bottom: 2px; }
 .shop-tab {
@@ -379,7 +405,6 @@ main {
 }
 .skin-card.selected { border-color: var(--btn); background: var(--bg); }
 .skin-card.locked, .companion-card.locked { opacity: 0.7; }
-.skin-image { width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin: 0 auto 4px; border: 2px solid white; }
 .skin-name, .food-name, .game-name, .case-name, .companion-name { font-size: 12px; font-weight: bold; margin-bottom: 3px; }
 .skin-price, .food-price, .case-price { font-size: 11px; color: var(--hint); }
 .skin-card.selected .skin-price { color: var(--btn); }
@@ -683,7 +708,6 @@ main {
     font-size: 24px;
     cursor: pointer;
     box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-    transition: all 0.2s;
 }
 .mine-cell:active { transform: scale(0.95); }
 .mine-cell.revealed {
@@ -716,7 +740,6 @@ main {
     justify-content: center;
     font-size: 48px;
     box-shadow: inset 0 0 15px rgba(0,0,0,0.2);
-    overflow: hidden;
 }
 .slot-reel.spinning { animation: slotSpin 0.1s linear infinite; }
 @keyframes slotSpin {
@@ -844,6 +867,57 @@ main {
 }
 .card-back.win { border-color: var(--success); background: #e8f5e9; }
 .card-back.lose { border-color: var(--danger); background: #ffebee; }
+
+/* Сброс прогресса */
+.reset-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0;
+}
+.reset-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--sec);
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+.reset-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+.reset-item label {
+    flex: 1;
+    cursor: pointer;
+    font-size: 14px;
+}
+.reset-all-btn {
+    width: 100%;
+    background: var(--danger);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+.reset-confirm-btn {
+    width: 100%;
+    background: var(--btn);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+}
+.reset-confirm-btn:disabled { background: var(--hint); opacity: 0.6; }
 </style>
 </head>
 <body>
@@ -863,6 +937,7 @@ main {
             <button class="icon-btn" id="skins-btn">🎨</button>
             <button class="icon-btn" id="wheel-btn">🎰</button>
             <button class="icon-btn" id="prestige-btn">💎</button>
+            <button class="icon-btn" id="reset-btn">⚙️</button>
             <button class="icon-btn" id="sound-btn">🔊</button>
         </div>
     </div>
@@ -882,11 +957,12 @@ main {
         <button class="cat-btn" id="cat-btn">
             <img id="cat-image" src="" alt="Cat">
         </button>
-        <button class="feed-btn" id="feed-btn" style="display:none">🍽️ Покормить</button>
     </div>
 </main>
 
-<div class="shop">
+<button class="shop-toggle" id="shop-toggle">Магазин</button>
+
+<div class="shop" id="shop">
     <div class="shop-tabs">
         <button class="shop-tab active" data-tab="upgrades">⬆️ Бафы</button>
         <button class="shop-tab" data-tab="food">🍽️ Еда</button>
@@ -1013,6 +1089,44 @@ main {
         </div>
         <div class="companions-grid" id="companions-grid"></div>
         <button class="modal-close" onclick="closeModal('companions-modal')">Закрыть</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="reset-modal">
+    <div class="modal">
+        <div class="modal-title">⚙️ Сброс прогресса</div>
+        <button class="reset-all-btn" id="reset-all-btn">🗑️ Сбросить ВСЁ</button>
+        <div style="font-size:12px; color:var(--hint); text-align:center; margin-bottom:10px;">
+            Выбери, что сбросить:
+        </div>
+        <div class="reset-list" id="reset-list">
+            <div class="reset-item">
+                <input type="checkbox" id="reset-balance" checked>
+                <label for="reset-balance">💰 Мурчики и уровни бафов</label>
+            </div>
+            <div class="reset-item">
+                <input type="checkbox" id="reset-skins" checked>
+                <label for="reset-skins">🎨 Скины котика</label>
+            </div>
+            <div class="reset-item">
+                <input type="checkbox" id="reset-achievements" checked>
+                <label for="reset-achievements">🏆 Достижения</label>
+            </div>
+            <div class="reset-item">
+                <input type="checkbox" id="reset-cases" checked>
+                <label for="reset-cases">📦 Кейсы и компаньоны</label>
+            </div>
+            <div class="reset-item">
+                <input type="checkbox" id="reset-bonus" checked>
+                <label for="reset-bonus">🎁 Серия ежедневных бонусов</label>
+            </div>
+            <div class="reset-item">
+                <input type="checkbox" id="reset-games" checked>
+                <label for="reset-games">🎮 Статистика мини-игр</label>
+            </div>
+        </div>
+        <button class="reset-confirm-btn" id="reset-confirm-btn">Подтвердить сброс</button>
+        <button class="modal-close" onclick="closeModal('reset-modal')">Отмена</button>
     </div>
 </div>
 
@@ -1147,7 +1261,7 @@ main {
         <div class="modal-title">🚀 Crash</div>
         <div class="game-3d-container">
             <div style="text-align:center; font-size:13px; color:rgba(255,255,255,0.8); margin-bottom:10px;">
-                График растёт, забирай вовремя! Если не успеешь — всё сгорит.
+                График растёт, забирай вовремя!
             </div>
             <div style="text-align:center; font-size:13px; margin-bottom:8px; color:white;">
                 Ставка: <b id="crash-bet-display">100</b> 🐾
@@ -1190,6 +1304,9 @@ tg.ready();
 
 let audioCtx = null;
 let soundEnabled = true;
+let uiUpdateNeeded = false;
+let lastShopTab = null;
+let lastShopRoom = null;
 
 function initAudio() {
     if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
@@ -1368,8 +1485,9 @@ const balanceEl = $('balance'), perSecEl = $('per-sec'), perClickEl = $('per-cli
 const shopContent = $('shop-content');
 const catBtn = $('cat-btn'), catImage = $('cat-image');
 const gameArea = $('game-area');
-const feedBtn = $('feed-btn');
 const catGlow = $('cat-glow');
+const shopEl = $('shop');
+const shopToggle = $('shop-toggle');
 
 function formatNum(n) {
     n = Math.floor(n);
@@ -1483,7 +1601,6 @@ function updateRoomBackground() {
         gameArea.style.background = fallback;
     };
     testImg.src = bgUrl;
-    feedBtn.style.display = state.currentRoom === 'kitchen' ? 'flex' : 'none';
     document.querySelectorAll('.room-tab-top').forEach(tab => {
         tab.classList.toggle('active', tab.dataset.room === state.currentRoom);
     });
@@ -1859,7 +1976,13 @@ $('spin-btn').addEventListener('click', () => {
     }, 4200);
 });
 
-function updateUI() {
+// Debounced UI update
+function scheduleUIUpdate() {
+    uiUpdateNeeded = true;
+}
+function doUIUpdate() {
+    if (!uiUpdateNeeded) return;
+    uiUpdateNeeded = false;
     balanceEl.textContent = formatNum(state.balance);
     perSecEl.textContent = formatNum(getEffSec());
     perClickEl.textContent = formatNum(getEffClick());
@@ -1938,8 +2061,7 @@ catBtn.addEventListener('pointerdown', (e) => {
     float.style.top = (clickY - 20) + 'px';
     gameArea.appendChild(float);
     setTimeout(() => float.remove(), 1000);
-    updateUI();
-    checkAchievements();
+    scheduleUIUpdate();
 });
 
 let purrTimeout = null;
@@ -1961,7 +2083,7 @@ catBtn.addEventListener('pointerup', () => {
             state.totalEarned += bonus;
             state.earnedSinceLastPrestige += bonus;
             showToast('😻', 'Муррр!', '+' + formatNum(bonus) + ' 🐾');
-            updateUI();
+            scheduleUIUpdate();
         }
     }
 });
@@ -1983,36 +2105,75 @@ $('sound-btn').addEventListener('click', () => {
     saveGame();
 });
 
-feedBtn.addEventListener('click', () => {
-    if (state.currentRoom !== 'kitchen') {
-        showToast('🍳', 'Нужна кухня', 'Переключись на кухню');
-        return;
-    }
+// Сброс прогресса
+$('reset-btn').addEventListener('click', () => {
     initAudio();
-    renderFoodModal();
-    openModal('food-modal');
+    updateResetModal();
+    openModal('reset-modal');
 });
 
-function renderFoodModal() {
-    const grid = $('food-grid');
-    grid.innerHTML = '';
-    const now = Date.now();
-    const activeBuffs = state.activeBuffs.filter(b => b.endsAt > now);
-    FOOD.forEach(f => {
-        let buffType = 'click';
-        if (f.name === 'Молоко') buffType = 'sec';
-        else if (f.name === 'Лакомство') buffType = 'all';
-        const sameTypeCount = activeBuffs.filter(b => b.type === buffType).length;
-        const can = state.balance >= f.cost && sameTypeCount < 2 && activeBuffs.length < 4;
-        const limitReached = sameTypeCount >= 2;
-        const card = document.createElement('div');
-        card.className = 'food-card';
-        card.innerHTML = '<div class="food-emoji">' + f.emoji + '</div><div class="food-name">' + f.name + '</div><div class="food-price" style="font-size:9px">' + f.desc + '</div><div class="food-price">🐾 ' + formatNum(f.cost) + ' ' + (limitReached ? '(лимит)' : '(' + sameTypeCount + '/2)') + '</div><button class="buy-btn" ' + (!can?'disabled':'') + ' style="margin-top:4px;width:100%">' + (limitReached ? 'Максимум' : 'Покормить') + '</button>';
-        card.querySelector('button').addEventListener('click', () => {
-            if (!can) return;
-            buyFood(f.id);
-        });
-        grid.appendChild(card);
+$('reset-all-btn').addEventListener('click', () => {
+    document.querySelectorAll('#reset-list input[type="checkbox"]').forEach(cb => {
+        cb.checked = true;
+    });
+});
+
+$('reset-confirm-btn').addEventListener('click', () => {
+    const resetBalance = $('reset-balance').checked;
+    const resetSkins = $('reset-skins').checked;
+    const resetAch = $('reset-achievements').checked;
+    const resetCases = $('reset-cases').checked;
+    const resetBonus = $('reset-bonus').checked;
+    const resetGames = $('reset-games').checked;
+    
+    if (!resetBalance && !resetSkins && !resetAch && !resetCases && !resetBonus && !resetGames) {
+        showToast('⚠️', 'Ничего не выбрано', 'Выбери хотя бы один пункт');
+        return;
+    }
+    
+    if (!confirm('Точно сбросить выбранные данные? Это действие нельзя отменить!')) return;
+    
+    if (resetBalance) {
+        state.balance = 0;
+        state.perClick = 1;
+        state.perSec = 0;
+        state.earnedSinceLastPrestige = 0;
+        for (let k in state.upgrades) state.upgrades[k].lvl = 0;
+    }
+    if (resetSkins) {
+        state.currentSkin = 'cat_default';
+        state.ownedSkins = ['cat_default'];
+        applySkin();
+    }
+    if (resetAch) {
+        state.achievements = {};
+    }
+    if (resetCases) {
+        state.ownedCompanions = [];
+        state.ownedAuras = [];
+        state.casesOpened = 0;
+        updateCompanions();
+        updateAura();
+    }
+    if (resetBonus) {
+        state.lastBonusDate = null;
+        state.streak = 0;
+        state.totalBonusCycles = 0;
+    }
+    if (resetGames) {
+        state.gamesPlayed = 0;
+        state.gamesWon = 0;
+    }
+    
+    saveGame();
+    updateUI();
+    closeModal('reset-modal');
+    showToast('🗑️', 'Прогресс сброшен', 'Выбранные данные удалены');
+});
+
+function updateResetModal() {
+    document.querySelectorAll('#reset-list input[type="checkbox"]').forEach(cb => {
+        cb.checked = true;
     });
 }
 
@@ -2079,9 +2240,7 @@ function buyUpgrade(key) {
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         playSound('buy');
         saveGame();
-        updateUI();
-        renderShop();
-        checkAchievements();
+        scheduleUIUpdate();
     } else {
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
         playSound('warning');
@@ -2122,10 +2281,8 @@ function buyFood(id) {
     spawnHeart();
     state.fedCount++;
     saveGame();
-    updateUI();
-    renderShop();
+    scheduleUIUpdate();
     updateBuffIndicator();
-    checkAchievements();
     showToast(f.emoji, 'Вкусно!', f.desc + ' (' + (sameTypeCount + 1) + '/2)');
 }
 
@@ -2136,6 +2293,13 @@ document.querySelectorAll('.shop-tab').forEach(tab => {
         currentShopTab = tab.dataset.tab;
         renderShop();
     });
+});
+
+// Сворачивание магазина
+shopToggle.addEventListener('click', () => {
+    shopEl.classList.toggle('collapsed');
+    shopToggle.classList.toggle('collapsed');
+    shopToggle.textContent = shopEl.classList.contains('collapsed') ? 'Магазин' : 'Магазин';
 });
 
 function updateSkinsModal() {
@@ -2165,7 +2329,7 @@ function handleSkinClick(skin) {
         state.currentSkin = skin.id;
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         playSound('buy');
-        applySkin(); saveGame(); updateUI(); updateSkinsModal();
+        applySkin(); saveGame(); scheduleUIUpdate(); updateSkinsModal();
         checkAchievements();
     } else {
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
@@ -2253,7 +2417,7 @@ $('fish-start-btn').addEventListener('click', () => {
     $('fish-game-area').innerHTML = '';
     $('fish-result').textContent = '';
     saveGame();
-    updateUI();
+    scheduleUIUpdate();
     fishInterval = setInterval(() => {
         fishTimeLeft--;
         $('fish-time').textContent = fishTimeLeft;
@@ -2313,7 +2477,7 @@ function endFishGame() {
     $('fish-start-btn').disabled = false;
     $('fish-start-btn').textContent = '🎣 Играть ещё (50 🐾)';
     saveGame();
-    updateUI();
+    scheduleUIUpdate();
     checkAchievements();
 }
 
@@ -2365,7 +2529,7 @@ $('cards-start-btn').addEventListener('click', () => {
     $('cards-bet').disabled = true;
     $('cards-result').textContent = 'Выбери карточку!';
     saveGame();
-    updateUI();
+    scheduleUIUpdate();
     const area = $('cards-game-area');
     area.innerHTML = '';
     for (let i = 0; i < 3; i++) {
@@ -2416,7 +2580,7 @@ function flipCard(idx, cardEl, bet) {
     $('cards-start-btn').textContent = '🎴 Играть ещё';
     $('cards-bet').disabled = false;
     saveGame();
-    updateUI();
+    scheduleUIUpdate();
     checkAchievements();
 }
 
@@ -2477,7 +2641,7 @@ $('dice-start-btn').addEventListener('click', () => {
     document.querySelectorAll('.dice-bet-btn').forEach(btn => btn.disabled = true);
     $('dice-result').textContent = 'Бросаем...';
     saveGame();
-    updateUI();
+    scheduleUIUpdate();
     playSound('dice');
     const dice1 = $('dice1');
     const dice2 = $('dice2');
@@ -2524,7 +2688,7 @@ $('dice-start-btn').addEventListener('click', () => {
             $('dice-bet').disabled = false;
             document.querySelectorAll('.dice-bet-btn').forEach(btn => btn.disabled = false);
             saveGame();
-            updateUI();
+            scheduleUIUpdate();
             checkAchievements();
         }
     }, 100);
@@ -2607,7 +2771,7 @@ $('mines-start-btn').addEventListener('click', () => {
     $('mines-cashout').textContent = '0';
     renderMinesGrid();
     saveGame();
-    updateUI();
+    scheduleUIUpdate();
 });
 
 function revealMineCell(idx) {
@@ -2633,7 +2797,7 @@ function revealMineCell(idx) {
         playSound('lose');
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
         saveGame();
-        updateUI();
+        scheduleUIUpdate();
         checkAchievements();
     } else {
         cell.classList.add('revealed');
@@ -2664,7 +2828,7 @@ $('mines-cashout-btn').addEventListener('click', () => {
     playSound('win');
     if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     saveGame();
-    updateUI();
+    scheduleUIUpdate();
     checkAchievements();
 });
 
@@ -2712,7 +2876,7 @@ $('slots-start-btn').addEventListener('click', () => {
     $('slots-bet').disabled = true;
     $('slots-result').textContent = 'Крутим...';
     saveGame();
-    updateUI();
+    scheduleUIUpdate();
     const symbols = ['🍒', '🍋', '🍊', '🍇', '💎', '7️⃣'];
     const reels = [$('slot1'), $('slot2'), $('slot3')];
     let spins = 0;
@@ -2763,7 +2927,7 @@ $('slots-start-btn').addEventListener('click', () => {
             $('slots-start-btn').textContent = '🎰 Крутить ещё';
             $('slots-bet').disabled = false;
             saveGame();
-            updateUI();
+            scheduleUIUpdate();
             checkAchievements();
         }
     }, 100);
@@ -2820,7 +2984,7 @@ $('crash-start-btn').addEventListener('click', () => {
     $('crash-bet').disabled = true;
     $('crash-result').textContent = '';
     saveGame();
-    updateUI();
+    scheduleUIUpdate();
     crashInterval = setInterval(() => {
         crashMultiplier += 0.05;
         $('crash-multiplier').textContent = crashMultiplier.toFixed(2) + '×';
@@ -2836,7 +3000,7 @@ $('crash-start-btn').addEventListener('click', () => {
             playSound('lose');
             if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
             saveGame();
-            updateUI();
+            scheduleUIUpdate();
             checkAchievements();
         }
     }, 100);
@@ -2859,7 +3023,7 @@ $('crash-cashout-btn').addEventListener('click', () => {
     playSound('win');
     if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     saveGame();
-    updateUI();
+    scheduleUIUpdate();
     checkAchievements();
 });
 
@@ -2898,7 +3062,7 @@ function openCase(caseId) {
     state.balance -= caseData.cost;
     state.casesOpened++;
     saveGame();
-    updateUI();
+    scheduleUIUpdate();
     closeModal('cases-modal');
     const content = $('case-opening-content');
     content.innerHTML = '<div class="case-box">' + caseData.emoji + '</div><div style="font-size:16px; font-weight:bold;">Открываем...</div>';
@@ -2952,7 +3116,7 @@ function openCase(caseId) {
         playSound('win');
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         saveGame();
-        updateUI();
+        scheduleUIUpdate();
         checkAchievements();
     }, 2000);
 }
@@ -3009,19 +3173,29 @@ function showToast(icon, title, sub) {
     setTimeout(() => $('toast').classList.remove('show'), 2500);
 }
 
+function updateUI() {
+    doUIUpdate();
+}
+
 setInterval(() => {
     if (state.perSec > 0) {
-        const earned = getEffSec() / 10;
+        const earned = getEffSec() / 5;
         state.balance += earned;
         state.totalEarned += earned;
         state.earnedSinceLastPrestige += earned;
-        updateUI();
+        scheduleUIUpdate();
     }
     updateBuffIndicator();
     updateLuckIndicator();
-}, 100);
+}, 200);
+
+// UI update loop
+setInterval(() => {
+    doUIUpdate();
+}, 500);
 
 setInterval(() => { tryActivateLuck(); }, 60000);
+setInterval(() => { checkAchievements(); }, 3000);
 setInterval(saveGame, 5000);
 window.addEventListener('beforeunload', saveGame);
 document.addEventListener('visibilitychange', () => {
