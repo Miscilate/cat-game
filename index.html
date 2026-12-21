@@ -93,35 +93,58 @@ main {
     position: relative;
     overflow: hidden;
     min-height: 0;
-    background: linear-gradient(180deg, #a8d8ea 0%, #e8f4f8 60%, #f5e6d3 100%);
+}
+/* Фон комнаты - обои */
+.room-wall {
+    position: absolute;
+    inset: 0;
+    background: 
+        repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(0,0,0,0.02) 40px, rgba(0,0,0,0.02) 41px),
+        repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(0,0,0,0.02) 40px, rgba(0,0,0,0.02) 41px),
+        linear-gradient(180deg, #f5e6d3 0%, #e8d4b8 100%);
 }
 .room-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .room-item-placed {
     position: absolute;
-    font-size: 32px;
     cursor: pointer;
     pointer-events: auto;
-    transition: transform 0.2s;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.25));
+    animation: itemAppear 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
-.room-item-placed:active { transform: scale(1.2); }
+@keyframes itemAppear {
+    from { transform: scale(0) rotate(-180deg); opacity: 0; }
+    to { transform: scale(1) rotate(0); opacity: 1; }
+}
+.room-item-placed:active { transform: scale(1.15); }
 .window {
     position: absolute;
     top: 15px; left: 50%;
     transform: translateX(-50%);
-    width: 100px; height: 70px;
+    width: 110px; height: 80px;
     background: linear-gradient(180deg, #87CEEB 0%, #B0E0E6 100%);
-    border: 3px solid #8B4513;
-    border-radius: 6px;
+    border: 4px solid #8B4513;
+    border-radius: 8px;
+    box-shadow: inset 0 0 15px rgba(255,255,255,0.4), 0 4px 12px rgba(0,0,0,0.15);
 }
-.window::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 3px; background: #8B4513; transform: translateY(-50%); }
-.window::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; background: #8B4513; transform: translateX(-50%); }
+.window::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 4px; background: #8B4513; transform: translateY(-50%); }
+.window::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; background: #8B4513; transform: translateX(-50%); }
 .floor {
     position: absolute;
     bottom: 0; left: 0; right: 0;
-    height: 25%;
+    height: 28%;
     background: linear-gradient(180deg, #DEB887 0%, #C19A6B 100%);
-    border-top: 2px solid #8B4513;
+    border-top: 3px solid #8B4513;
+}
+.floor::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 8px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.1), transparent);
 }
 .cat-container {
     position: relative;
@@ -131,7 +154,7 @@ main {
     align-items: center;
 }
 .cat-btn {
-    width: 120px; height: 120px;
+    width: 130px; height: 130px;
     background: none;
     border: none;
     cursor: pointer;
@@ -142,20 +165,26 @@ main {
 }
 @keyframes catBounce {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
+    50% { transform: translateY(-8px); }
+}
+.cat-btn.happy { animation: catHappy 0.5s ease-in-out; }
+@keyframes catHappy {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    25% { transform: translateY(-15px) rotate(-5deg); }
+    75% { transform: translateY(-15px) rotate(5deg); }
 }
 .cat-btn:active { transform: scale(0.92); animation: none; }
 .cat-btn img {
     width: 100%; height: 100%;
     border-radius: 50%;
     object-fit: cover;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-    border: 3px solid white;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    border: 4px solid white;
 }
 .cat-glow {
     position: absolute;
-    width: 160px; height: 160px;
-    background: radial-gradient(circle, rgba(255,215,0,0.35) 0%, transparent 70%);
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(255,215,0,0.4) 0%, transparent 70%);
     border-radius: 50%;
     top: 50%; left: 50%;
     transform: translate(-50%, -50%);
@@ -164,22 +193,23 @@ main {
 }
 @keyframes glow {
     0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
-    50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+    50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
 }
 .feed-btn {
-    margin-top: 8px;
+    margin-top: 10px;
     background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
     color: white;
     border: none;
-    border-radius: 20px;
-    padding: 8px 16px;
-    font-size: 13px;
+    border-radius: 24px;
+    padding: 10px 20px;
+    font-size: 14px;
     font-weight: bold;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(238,90,111,0.4);
+    box-shadow: 0 4px 15px rgba(238,90,111,0.4);
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
+    transition: transform 0.1s;
 }
 .feed-btn:active { transform: scale(0.95); }
 .flying-fish {
@@ -193,20 +223,20 @@ main {
     0% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
     100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.3) rotate(360deg); }
 }
-.heart-particle {
+.particle {
     position: absolute;
-    font-size: 24px;
+    font-size: 20px;
     pointer-events: none;
     z-index: 3;
-    animation: heartFloat 1.2s ease-out forwards;
+    animation: particleFloat 1s ease-out forwards;
 }
-@keyframes heartFloat {
-    0% { opacity: 1; transform: translateY(0) scale(1); }
-    100% { opacity: 0; transform: translateY(-80px) scale(1.3); }
+@keyframes particleFloat {
+    0% { opacity: 1; transform: translate(0, 0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.5); }
 }
 .float-text {
     position: absolute;
-    font-size: 20px;
+    font-size: 22px;
     font-weight: bold;
     color: var(--btn);
     pointer-events: none;
@@ -221,10 +251,22 @@ main {
 .buff-indicator {
     position: absolute;
     top: 10px; left: 10px;
-    background: rgba(255,107,107,0.9);
+    background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
     color: white;
-    padding: 4px 10px;
-    border-radius: 12px;
+    padding: 6px 12px;
+    border-radius: 14px;
+    font-size: 12px;
+    font-weight: bold;
+    z-index: 5;
+    box-shadow: 0 2px 8px rgba(238,90,111,0.4);
+}
+.prestige-progress {
+    position: absolute;
+    top: 10px; right: 10px;
+    background: rgba(175,82,222,0.9);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 14px;
     font-size: 11px;
     font-weight: bold;
     z-index: 5;
@@ -239,50 +281,59 @@ main {
 }
 .shop-tabs {
     display: flex;
-    gap: 4px;
+    gap: 6px;
     margin-bottom: 8px;
     overflow-x: auto;
+    padding-bottom: 2px;
 }
 .shop-tab {
     background: var(--bg);
-    border: none;
-    border-radius: 12px;
-    padding: 6px 12px;
-    font-size: 12px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    padding: 8px 14px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
     flex-shrink: 0;
+    transition: all 0.2s;
 }
-.shop-tab.active { background: var(--btn); color: white; }
+.shop-tab.active { 
+    background: var(--btn); 
+    color: white;
+    border-color: var(--btn);
+    box-shadow: 0 2px 8px rgba(51,144,236,0.3);
+}
 .shop-title { font-size: 14px; font-weight: bold; margin-bottom: 6px; text-align: center; }
 .upgrade-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
     background: var(--bg);
-    padding: 8px 10px;
-    border-radius: 10px;
-    margin-bottom: 5px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    margin-bottom: 6px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    gap: 6px;
+    gap: 8px;
 }
-.upgrade-info { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
-.upgrade-icon { font-size: 22px; }
-.upgrade-name { font-weight: bold; font-size: 13px; }
-.upgrade-desc { font-size: 10px; color: var(--hint); }
+.upgrade-info { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.upgrade-icon { font-size: 24px; }
+.upgrade-name { font-weight: bold; font-size: 14px; }
+.upgrade-desc { font-size: 11px; color: var(--hint); }
 .buy-btn {
     background: var(--btn);
     color: #fff;
     border: none;
-    border-radius: 8px;
-    padding: 6px 10px;
+    border-radius: 10px;
+    padding: 8px 12px;
     font-weight: bold;
-    font-size: 12px;
+    font-size: 13px;
     cursor: pointer;
-    min-width: 70px;
+    min-width: 75px;
     flex-shrink: 0;
+    transition: transform 0.1s;
 }
+.buy-btn:active { transform: scale(0.95); }
 .buy-btn:disabled { background: var(--hint); opacity: 0.5; cursor: not-allowed; }
 .modal-overlay {
     position: fixed;
@@ -299,8 +350,8 @@ main {
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 .modal {
     background: var(--bg);
-    border-radius: 18px;
-    padding: 16px;
+    border-radius: 20px;
+    padding: 18px;
     max-width: 400px;
     width: 100%;
     max-height: 85vh;
@@ -308,55 +359,55 @@ main {
     animation: slideUp 0.3s;
 }
 @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-.modal-title { font-size: 18px; font-weight: bold; text-align: center; margin-bottom: 10px; }
+.modal-title { font-size: 20px; font-weight: bold; text-align: center; margin-bottom: 12px; }
 .modal-close {
     width: 100%;
     background: var(--sec);
     color: var(--btn);
     border: none;
-    border-radius: 10px;
-    padding: 11px;
+    border-radius: 12px;
+    padding: 12px;
     font-weight: bold;
-    font-size: 14px;
+    font-size: 15px;
     cursor: pointer;
-    margin-top: 8px;
+    margin-top: 10px;
 }
-.bonus-big { text-align: center; padding: 8px 0; }
-.bonus-emoji { font-size: 50px; animation: bounce 1s infinite; }
-@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-.bonus-amount { font-size: 26px; font-weight: bold; color: var(--accent); margin: 6px 0 3px; }
-.bonus-days { display: flex; justify-content: center; gap: 4px; margin: 10px 0; flex-wrap: wrap; }
+.bonus-big { text-align: center; padding: 10px 0; }
+.bonus-emoji { font-size: 55px; animation: bounce 1s infinite; }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.bonus-amount { font-size: 28px; font-weight: bold; color: var(--accent); margin: 8px 0 4px; }
+.bonus-days { display: flex; justify-content: center; gap: 5px; margin: 12px 0; flex-wrap: wrap; }
 .bonus-day {
     background: var(--sec);
-    border-radius: 6px;
-    padding: 4px 6px;
-    font-size: 10px;
+    border-radius: 8px;
+    padding: 5px 7px;
+    font-size: 11px;
     text-align: center;
-    min-width: 38px;
+    min-width: 40px;
     border: 2px solid transparent;
 }
 .bonus-day.claimed { background: var(--btn); color: white; }
 .bonus-day.today { border-color: var(--accent); }
-.bonus-day .day-num { font-weight: bold; font-size: 9px; }
-.bonus-day .day-reward { font-size: 8px; opacity: 0.8; }
+.bonus-day .day-num { font-weight: bold; font-size: 10px; }
+.bonus-day .day-reward { font-size: 9px; opacity: 0.8; }
 .claim-btn {
     width: 100%;
     background: var(--accent);
     color: white;
     border: none;
-    border-radius: 10px;
-    padding: 11px;
+    border-radius: 12px;
+    padding: 12px;
     font-weight: bold;
-    font-size: 14px;
+    font-size: 15px;
     cursor: pointer;
-    margin-top: 6px;
+    margin-top: 8px;
 }
 .claim-btn:disabled { background: var(--hint); opacity: 0.6; cursor: not-allowed; }
-.skins-grid, .room-grid, .food-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.skins-grid, .room-grid, .food-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .skin-card, .room-item-card, .food-card {
     background: var(--sec);
-    border-radius: 10px;
-    padding: 8px;
+    border-radius: 12px;
+    padding: 10px;
     text-align: center;
     cursor: pointer;
     border: 2px solid transparent;
@@ -365,73 +416,73 @@ main {
 }
 .skin-card.selected, .room-item-card.selected { border-color: var(--btn); background: var(--bg); }
 .skin-card.locked, .room-item-card.locked { opacity: 0.7; }
-.skin-image { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; margin: 0 auto 3px; border: 2px solid white; }
-.skin-name, .room-item-name, .food-name { font-size: 11px; font-weight: bold; margin-bottom: 2px; }
-.skin-price, .room-item-price, .food-price { font-size: 10px; color: var(--hint); }
+.skin-image { width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin: 0 auto 4px; border: 2px solid white; }
+.skin-name, .room-item-name, .food-name { font-size: 12px; font-weight: bold; margin-bottom: 3px; }
+.skin-price, .room-item-price, .food-price { font-size: 11px; color: var(--hint); }
 .skin-card.selected .skin-price { color: var(--btn); }
-.skin-lock { position: absolute; top: 3px; right: 3px; font-size: 11px; }
-.room-item-emoji, .food-emoji { font-size: 32px; margin-bottom: 4px; }
-.prestige-info { text-align: center; padding: 8px 0; }
-.prestige-big-emoji { font-size: 50px; margin-bottom: 8px; }
-.prestige-reward { font-size: 22px; font-weight: bold; color: var(--prestige); margin: 6px 0; }
-.prestige-desc { font-size: 12px; color: var(--hint); margin-bottom: 8px; line-height: 1.4; }
-.prestige-current { background: var(--sec); padding: 8px; border-radius: 8px; margin-bottom: 8px; font-size: 12px; }
+.skin-lock { position: absolute; top: 4px; right: 4px; font-size: 12px; }
+.room-item-emoji, .food-emoji { font-size: 36px; margin-bottom: 4px; }
+.prestige-info { text-align: center; padding: 10px 0; }
+.prestige-big-emoji { font-size: 55px; margin-bottom: 10px; }
+.prestige-reward { font-size: 24px; font-weight: bold; color: var(--prestige); margin: 8px 0; }
+.prestige-desc { font-size: 13px; color: var(--hint); margin-bottom: 10px; line-height: 1.4; }
+.prestige-current { background: var(--sec); padding: 10px; border-radius: 10px; margin-bottom: 10px; font-size: 13px; }
 .prestige-btn {
     width: 100%;
     background: var(--prestige);
     color: white;
     border: none;
-    border-radius: 10px;
-    padding: 11px;
+    border-radius: 12px;
+    padding: 12px;
     font-weight: bold;
-    font-size: 14px;
+    font-size: 15px;
     cursor: pointer;
 }
 .prestige-btn:disabled { background: var(--hint); opacity: 0.6; cursor: not-allowed; }
 .warning-text {
     background: rgba(255,59,48,0.1);
     color: var(--danger);
-    padding: 8px;
-    border-radius: 8px;
-    font-size: 11px;
-    margin-top: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    margin-top: 10px;
     text-align: center;
 }
-.offline-big { text-align: center; padding: 8px 0; }
-.offline-emoji { font-size: 50px; }
-.offline-amount { font-size: 24px; font-weight: bold; color: var(--accent); margin: 6px 0; }
-.offline-time { font-size: 12px; color: var(--hint); }
-.ach-progress { text-align: center; padding: 6px; background: var(--sec); border-radius: 8px; margin-bottom: 10px; font-size: 12px; }
-.ach-progress b { color: var(--accent); font-size: 14px; }
-.ach-list { display: flex; flex-direction: column; gap: 6px; }
+.offline-big { text-align: center; padding: 10px 0; }
+.offline-emoji { font-size: 55px; }
+.offline-amount { font-size: 26px; font-weight: bold; color: var(--accent); margin: 8px 0; }
+.offline-time { font-size: 13px; color: var(--hint); }
+.ach-progress { text-align: center; padding: 8px; background: var(--sec); border-radius: 10px; margin-bottom: 12px; font-size: 13px; }
+.ach-progress b { color: var(--accent); font-size: 15px; }
+.ach-list { display: flex; flex-direction: column; gap: 8px; }
 .ach-item {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     background: var(--sec);
-    padding: 8px;
-    border-radius: 10px;
+    padding: 10px;
+    border-radius: 12px;
     border: 2px solid transparent;
 }
 .ach-item.unlocked { background: var(--bg); border-color: var(--success); }
 .ach-item.claimable { border-color: var(--accent); animation: pulse 1.5s infinite; }
 @keyframes pulse {
     0%, 100% { box-shadow: 0 0 0 0 rgba(255,149,0,0.4); }
-    50% { box-shadow: 0 0 0 5px rgba(255,149,0,0); }
+    50% { box-shadow: 0 0 0 6px rgba(255,149,0,0); }
 }
-.ach-icon { font-size: 24px; flex-shrink: 0; }
+.ach-icon { font-size: 26px; flex-shrink: 0; }
 .ach-info { flex: 1; min-width: 0; }
-.ach-name { font-weight: bold; font-size: 13px; }
-.ach-desc { font-size: 10px; color: var(--hint); margin-top: 1px; }
-.ach-reward { font-size: 11px; color: var(--accent); font-weight: 600; margin-top: 1px; }
+.ach-name { font-weight: bold; font-size: 14px; }
+.ach-desc { font-size: 11px; color: var(--hint); margin-top: 2px; }
+.ach-reward { font-size: 12px; color: var(--accent); font-weight: 600; margin-top: 2px; }
 .ach-action {
     background: var(--accent);
     color: white;
     border: none;
-    border-radius: 6px;
-    padding: 5px 8px;
+    border-radius: 8px;
+    padding: 6px 10px;
     font-weight: bold;
-    font-size: 11px;
+    font-size: 12px;
     cursor: pointer;
     flex-shrink: 0;
 }
@@ -439,31 +490,31 @@ main {
 .ach-item:not(.unlocked) .ach-icon { filter: grayscale(1); opacity: 0.5; }
 .toast {
     position: fixed;
-    top: 15px; left: 50%;
+    top: 20px; left: 50%;
     transform: translateX(-50%) translateY(-100px);
     background: var(--bg);
     border: 2px solid var(--success);
-    border-radius: 12px;
-    padding: 10px 14px;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    border-radius: 14px;
+    padding: 12px 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
     z-index: 200;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     max-width: 90%;
     transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     pointer-events: none;
 }
 .toast.show { transform: translateX(-50%) translateY(0); }
-.toast-icon { font-size: 24px; }
+.toast-icon { font-size: 26px; }
 .toast-text { flex: 1; }
-.toast-title { font-weight: bold; font-size: 13px; }
-.toast-sub { font-size: 11px; color: var(--hint); }
-.tutorial-slide { text-align: center; padding: 10px 0; }
-.tutorial-emoji { font-size: 60px; margin-bottom: 10px; }
-.tutorial-title { font-size: 20px; font-weight: bold; margin-bottom: 8px; }
-.tutorial-text { font-size: 14px; color: var(--hint); line-height: 1.5; margin-bottom: 15px; }
-.tutorial-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+.toast-title { font-weight: bold; font-size: 14px; }
+.toast-sub { font-size: 12px; color: var(--hint); }
+.tutorial-slide { text-align: center; padding: 12px 0; }
+.tutorial-emoji { font-size: 65px; margin-bottom: 12px; }
+.tutorial-title { font-size: 22px; font-weight: bold; margin-bottom: 10px; }
+.tutorial-text { font-size: 15px; color: var(--hint); line-height: 1.5; margin-bottom: 16px; }
+.tutorial-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 12px; }
 .tutorial-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--hint); opacity: 0.3; }
 .tutorial-dot.active { background: var(--btn); opacity: 1; }
 .tutorial-btn {
@@ -471,49 +522,49 @@ main {
     background: var(--btn);
     color: white;
     border: none;
-    border-radius: 10px;
-    padding: 12px;
+    border-radius: 12px;
+    padding: 14px;
     font-weight: bold;
-    font-size: 14px;
+    font-size: 15px;
     cursor: pointer;
 }
-.wheel-container { text-align: center; padding: 10px 0; }
+.wheel-container { text-align: center; padding: 12px 0; }
 .wheel {
-    width: 200px; height: 200px;
+    width: 220px; height: 220px;
     border-radius: 50%;
-    margin: 10px auto;
+    margin: 12px auto;
     position: relative;
     background: conic-gradient(#ff6b6b 0deg 60deg, #ffd93d 60deg 120deg, #6bcb77 120deg 180deg, #4d96ff 180deg 240deg, #af52de 240deg 300deg, #ff9500 300deg 360deg);
-    border: 4px solid white;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    border: 5px solid white;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.25);
     transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
 }
 .wheel-arrow {
     position: absolute;
-    top: -10px; left: 50%;
+    top: -12px; left: 50%;
     transform: translateX(-50%);
-    font-size: 24px;
+    font-size: 28px;
     z-index: 2;
 }
-.wheel-result { font-size: 18px; font-weight: bold; margin-top: 10px; min-height: 24px; }
+.wheel-result { font-size: 20px; font-weight: bold; margin-top: 12px; min-height: 28px; }
 .spin-btn {
     width: 100%;
     background: var(--accent);
     color: white;
     border: none;
-    border-radius: 10px;
-    padding: 12px;
+    border-radius: 12px;
+    padding: 14px;
     font-weight: bold;
-    font-size: 14px;
+    font-size: 15px;
     cursor: pointer;
-    margin-top: 8px;
+    margin-top: 10px;
 }
 .spin-btn:disabled { background: var(--hint); opacity: 0.6; cursor: not-allowed; }
 .placement-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 4px;
-    margin: 10px 0;
+    margin: 12px 0;
 }
 .placement-cell {
     aspect-ratio: 1;
@@ -523,25 +574,27 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
+    font-size: 16px;
     cursor: pointer;
+    transition: all 0.2s;
 }
-.placement-cell:hover { border-color: var(--btn); }
-.placement-cell.occupied { background: rgba(52,199,89,0.2); border-color: var(--success); }
-.room-tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+.placement-cell:hover { border-color: var(--btn); background: rgba(51,144,236,0.1); }
+.placement-cell.occupied { background: rgba(52,199,89,0.15); border-color: var(--success); }
+.room-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
 .room-tab {
     flex: 1;
     background: var(--sec);
-    border: none;
-    border-radius: 8px;
-    padding: 6px;
-    font-size: 12px;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 8px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
+    transition: all 0.2s;
 }
-.room-tab.active { background: var(--btn); color: white; }
-.remove-actions { display: flex; gap: 8px; margin-top: 10px; }
-.remove-actions button { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; }
+.room-tab.active { background: var(--btn); color: white; border-color: var(--btn); }
+.remove-actions { display: flex; gap: 8px; margin-top: 12px; }
+.remove-actions button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; }
 .btn-keep { background: var(--success); color: white; }
 .btn-sell { background: var(--accent); color: white; }
 </style>
@@ -569,7 +622,9 @@ main {
 
 <main id="game-area">
     <div class="buff-indicator" id="buff-indicator" style="display:none"></div>
+    <div class="prestige-progress" id="prestige-progress" style="display:none">💎 0%</div>
     <div class="room-bg" id="room-bg">
+        <div class="room-wall"></div>
         <div class="window"></div>
         <div class="floor"></div>
     </div>
@@ -616,7 +671,7 @@ main {
 <div class="modal-overlay" id="room-modal">
     <div class="modal">
         <div class="modal-title">🏠 Моя комната</div>
-        <div class="room-tabs">
+        <div class="room-tabs" id="room-tabs">
             <button class="room-tab active" data-room="living">🛋️ Гостиная</button>
             <button class="room-tab" data-room="kitchen">🍳 Кухня</button>
         </div>
@@ -636,8 +691,8 @@ main {
 <div class="modal-overlay" id="remove-modal">
     <div class="modal">
         <div class="modal-title">🗑️ Убрать предмет</div>
-        <div style="text-align: center; font-size: 50px; margin: 10px 0;" id="remove-emoji"></div>
-        <div style="text-align: center; font-size: 14px; margin-bottom: 10px;" id="remove-name"></div>
+        <div style="text-align: center; font-size: 55px; margin: 12px 0;" id="remove-emoji"></div>
+        <div style="text-align: center; font-size: 15px; margin-bottom: 12px;" id="remove-name"></div>
         <div class="remove-actions">
             <button class="btn-keep" id="btn-keep">📦 Сохранить</button>
             <button class="btn-sell" id="btn-sell">💰 Продать 50%</button>
@@ -686,7 +741,7 @@ main {
 <div class="modal-overlay" id="ach-modal">
     <div class="modal">
         <div class="modal-title">🏆 Достижения</div>
-        <div class="ach-progress">Открыто: <b><span id="ach-count">0</span> / <span id="ach-total">18</span></b></div>
+        <div class="ach-progress">Открыто: <b><span id="ach-count">0</span> / <span id="ach-total">20</span></b></div>
         <div class="ach-list" id="ach-list"></div>
         <button class="modal-close" onclick="closeModal('ach-modal')">Закрыть</button>
     </div>
@@ -701,7 +756,7 @@ main {
                 <div class="wheel" id="wheel"></div>
             </div>
             <div class="wheel-result" id="wheel-result"></div>
-            <div style="font-size: 12px; color: var(--hint); margin-top: 5px;">1 бесплатный спин в день</div>
+            <div style="font-size: 12px; color: var(--hint); margin-top: 6px;">1 бесплатный спин в день</div>
             <button class="spin-btn" id="spin-btn">🎲 Крутить!</button>
         </div>
         <button class="modal-close" onclick="closeModal('wheel-modal')">Закрыть</button>
@@ -731,6 +786,9 @@ tg.ready();
 
 let audioCtx = null;
 let soundEnabled = true;
+let purrTimeout = null;
+let isPurring = false;
+
 function initAudio() {
     if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
 }
@@ -757,6 +815,12 @@ function playSound(type) {
     else if (type === 'feed') { make(400, 0.15, 'sine', 0.15); make(600, 0.15, 'sine', 0.15, 0.1); make(800, 0.2, 'sine', 0.15, 0.2); }
     else if (type === 'warning') make(200, 0.15, 'square', 0.1);
     else if (type === 'spin') { for(let i=0;i<8;i++) make(300+i*50, 0.1, 'triangle', 0.1, i*0.1); }
+    else if (type === 'purr') {
+        // Мурчание - низкая частота с модуляцией
+        for (let i = 0; i < 10; i++) {
+            make(30 + Math.random()*10, 0.1, 'sawtooth', 0.08, i * 0.1);
+        }
+    }
 }
 
 const ACHIEVEMENTS = {
@@ -777,7 +841,9 @@ const ACHIEVEMENTS = {
     passive_100: { icon:'🏭', name:'Фабрика', desc:'Пассив 100/сек', reward:2000, check: s=>s.perSec>=100 },
     speed_click: { icon:'⚡', name:'Скорострел', desc:'10 кликов за 5 сек', reward:500, check: s=>s.maxClicksIn5Sec>=10 },
     first_feed: { icon:'🍽️', name:'Первое кормление', desc:'Покормить котика', reward:50, check: s=>s.fedCount>=1 },
-    feed_10: { icon:'❤️', name:'Заботливый хозяин', desc:'10 кормлений', reward:300, check: s=>s.fedCount>=10 }
+    feed_10: { icon:'❤️', name:'Заботливый хозяин', desc:'10 кормлений', reward:300, check: s=>s.fedCount>=10 },
+    first_room_item: { icon:'🏠', name:'Дизайнер', desc:'Купить предмет в комнату', reward:200, check: s=>Object.keys(s.ownedRoomItems).length>=1 },
+    room_full: { icon:'🎨', name:'Уютный дом', desc:'10 предметов в комнате', reward:2000, check: s=>s.roomItems.length>=10 }
 };
 
 const SKINS = [
@@ -801,24 +867,26 @@ const FOOD = [
 ];
 
 const ROOM_CATALOG = [
-    { id:'plant', emoji:'🪴', name:'Растение', cost:200, room:'living' },
-    { id:'bamboo', emoji:'🎍', name:'Бамбук', cost:400, room:'living' },
-    { id:'tree', emoji:'🌳', name:'Дерево', cost:800, room:'living' },
-    { id:'lamp', emoji:'💡', name:'Лампа', cost:500, room:'living' },
-    { id:'picture', emoji:'🖼️', name:'Картина', cost:1000, room:'living' },
-    { id:'bookshelf', emoji:'📚', name:'Книги', cost:2000, room:'living' },
-    { id:'clock', emoji:'🕐', name:'Часы', cost:3000, room:'living' },
-    { id:'rug', emoji:'🟫', name:'Ковёр', cost:1500, room:'living', flat:true },
-    { id:'sofa', emoji:'🛋️', name:'Диван', cost:5000, room:'living' },
-    { id:'teddy', emoji:'🧸', name:'Мишка', cost:2500, room:'living' },
-    { id:'mirror', emoji:'🪞', name:'Зеркало', cost:3500, room:'living' },
-    { id:'balloon', emoji:'🎈', name:'Шарик', cost:300, room:'living' },
-    { id:'nest', emoji:'🪹', name:'Гнёздышко', cost:4000, room:'living' },
-    { id:'fridge', emoji:'🧊', name:'Холодильник', cost:3000, room:'kitchen' },
-    { id:'stove', emoji:'🍳', name:'Плита', cost:4000, room:'kitchen' },
-    { id:'cake', emoji:'🎂', name:'Торт', cost:2000, room:'kitchen' },
-    { id:'coffee', emoji:'☕', name:'Кофе', cost:1500, room:'kitchen' },
-    { id:'bowl', emoji:'🥣', name:'Миска', cost:800, room:'kitchen' }
+    // Гостиная - разные размеры
+    { id:'plant', emoji:'🪴', name:'Растение', cost:200, room:'living', size:1 },
+    { id:'bamboo', emoji:'🎍', name:'Бамбук', cost:400, room:'living', size:1 },
+    { id:'tree', emoji:'🌳', name:'Дерево', cost:800, room:'living', size:2 },
+    { id:'lamp', emoji:'💡', name:'Лампа', cost:500, room:'living', size:1 },
+    { id:'picture', emoji:'🖼️', name:'Картина', cost:1000, room:'living', size:1 },
+    { id:'bookshelf', emoji:'📚', name:'Книги', cost:2000, room:'living', size:2 },
+    { id:'clock', emoji:'🕐', name:'Часы', cost:3000, room:'living', size:1 },
+    { id:'rug', emoji:'🟫', name:'Ковёр', cost:1500, room:'living', size:3, flat:true },
+    { id:'sofa', emoji:'🛋️', name:'Диван', cost:5000, room:'living', size:2 },
+    { id:'teddy', emoji:'🧸', name:'Мишка', cost:2500, room:'living', size:1 },
+    { id:'mirror', emoji:'🪞', name:'Зеркало', cost:3500, room:'living', size:2 },
+    { id:'balloon', emoji:'🎈', name:'Шарик', cost:300, room:'living', size:0 },
+    { id:'nest', emoji:'🪹', name:'Гнёздышко', cost:4000, room:'living', size:1 },
+    // Кухня
+    { id:'fridge', emoji:'🧊', name:'Холодильник', cost:3000, room:'kitchen', size:2 },
+    { id:'stove', emoji:'🍳', name:'Плита', cost:4000, room:'kitchen', size:2 },
+    { id:'cake', emoji:'🎂', name:'Торт', cost:2000, room:'kitchen', size:1 },
+    { id:'coffee', emoji:'☕', name:'Кофе', cost:1500, room:'kitchen', size:0 },
+    { id:'bowl', emoji:'🥣', name:'Миска', cost:800, room:'kitchen', size:1 }
 ];
 
 const BONUS_REWARDS = [20, 50, 100, 200, 400, 800, 2000];
@@ -927,7 +995,7 @@ function loadGame() {
                 if (!Array.isArray(state.roomItems)) {
                     if (state.roomDecorations) {
                         state.roomItems = Object.keys(state.roomDecorations).map((id, i) => ({
-                            id, x: (i%5), y: Math.floor(i/5), room: 'living'
+                            id, x: (i%6), y: Math.floor(i/6), room: 'living'
                         }));
                     } else {
                         state.roomItems = [];
@@ -1000,6 +1068,12 @@ $('tutorial-btn').addEventListener('click', () => {
     }
 });
 
+// Размер предмета в пикселях в зависимости от size
+function getItemPixelSize(size) {
+    const sizes = { 0: 24, 1: 36, 2: 48, 3: 60 };
+    return sizes[size] || 36;
+}
+
 function updateRoomDisplay() {
     roomBg.querySelectorAll('.room-item-placed').forEach(el => el.remove());
     state.roomItems.filter(it => it.room === currentRoom).forEach(it => {
@@ -1008,11 +1082,16 @@ function updateRoomDisplay() {
         const el = document.createElement('div');
         el.className = 'room-item-placed';
         el.textContent = catalog.emoji;
-        el.style.left = (it.x * 18 + 5) + '%';
-        el.style.top = (it.y * 18 + 10) + '%';
+        const pxSize = getItemPixelSize(catalog.size);
+        el.style.fontSize = pxSize + 'px';
+        el.style.width = pxSize + 'px';
+        el.style.height = pxSize + 'px';
+        // Позиционирование в сетке 6x6
+        el.style.left = (it.x * 16 + 2) + '%';
+        el.style.top = (it.y * 14 + 8) + '%';
         if (catalog.flat) {
-            el.style.fontSize = '50px';
-            el.style.bottom = '5%';
+            el.style.fontSize = (pxSize * 1.5) + 'px';
+            el.style.bottom = '3%';
             el.style.top = 'auto';
         }
         el.addEventListener('click', (e) => {
@@ -1022,13 +1101,14 @@ function updateRoomDisplay() {
         roomBg.appendChild(el);
     });
 }
+
 function openPlacementModal(itemId) {
     pendingPlacement = itemId;
     const grid = $('placement-grid');
     grid.innerHTML = '';
     const occupied = new Set(state.roomItems.filter(it=>it.room===currentRoom).map(it=>`${it.x},${it.y}`));
-    for (let y=0; y<5; y++) {
-        for (let x=0; x<5; x++) {
+    for (let y=0; y<6; y++) {
+        for (let x=0; x<6; x++) {
             const cell = document.createElement('div');
             cell.className = 'placement-cell' + (occupied.has(`${x},${y}`)?' occupied':'');
             if (occupied.has(`${x},${y}`)) {
@@ -1052,6 +1132,7 @@ function openPlacementModal(itemId) {
     }
     openModal('placement-modal');
 }
+
 function openRemoveModal(item) {
     pendingRemoval = item;
     const cat = ROOM_CATALOG.find(c=>c.id===item.id);
@@ -1059,6 +1140,7 @@ function openRemoveModal(item) {
     $('remove-name').textContent = cat?.name || '';
     openModal('remove-modal');
 }
+
 $('btn-keep').addEventListener('click', () => {
     if (!pendingRemoval) return;
     state.roomItems = state.roomItems.filter(it => !(it.x===pendingRemoval.x && it.y===pendingRemoval.y && it.room===pendingRemoval.room));
@@ -1067,6 +1149,7 @@ $('btn-keep').addEventListener('click', () => {
     closeModal('remove-modal');
     pendingRemoval = null;
 });
+
 $('btn-sell').addEventListener('click', () => {
     if (!pendingRemoval) return;
     const cat = ROOM_CATALOG.find(c=>c.id===pendingRemoval.id);
@@ -1098,10 +1181,11 @@ function checkAutoBed() {
         }
     }
 }
+
 function findFreeCell(room) {
     const occupied = new Set(state.roomItems.filter(it=>it.room===room).map(it=>`${it.x},${it.y}`));
-    for (let y=0; y<5; y++) {
-        for (let x=0; x<5; x++) {
+    for (let y=0; y<6; y++) {
+        for (let x=0; x<6; x++) {
             if (!occupied.has(`${x},${y}`)) return {x,y};
         }
     }
@@ -1113,6 +1197,7 @@ function renderShop() {
     else if (currentShopTab === 'food') renderFood();
     else if (currentShopTab === 'room') renderRoomShop();
 }
+
 function renderUpgrades() {
     let html = '<div class="shop-title">⬆️ Бафы и улучшения</div>';
     for (let key in state.upgrades) {
@@ -1135,6 +1220,7 @@ function renderUpgrades() {
         btn.addEventListener('click', () => buyUpgrade(btn.dataset.key));
     });
 }
+
 function renderFood() {
     let html = '<div class="shop-title">🍽️ Еда для котика</div><div class="food-grid">';
     FOOD.forEach(f => {
@@ -1156,6 +1242,7 @@ function renderFood() {
         });
     });
 }
+
 function renderRoomShop() {
     const items = ROOM_CATALOG.filter(i => i.room === currentRoom);
     let html = `<div class="room-tabs">
@@ -1175,6 +1262,7 @@ function renderRoomShop() {
     });
     html += '</div>';
     shopContent.innerHTML = html;
+    // Обработчики табов комнаты
     shopContent.querySelectorAll('.room-tab').forEach(tab => {
         tab.addEventListener('click', () => {
             currentRoom = tab.dataset.r;
@@ -1188,6 +1276,7 @@ function renderRoomShop() {
         });
     });
 }
+
 function buyUpgrade(key) {
     const u = state.upgrades[key];
     const cost = getCost(u);
@@ -1209,6 +1298,7 @@ function buyUpgrade(key) {
         playSound('warning');
     }
 }
+
 function buyFood(id) {
     const f = FOOD.find(x=>x.id===id);
     if (!f || state.balance < f.cost) {
@@ -1231,6 +1321,7 @@ function buyFood(id) {
     checkAchievements();
     showToast(f.emoji, 'Вкусно!', f.desc);
 }
+
 function buyRoomItem(id) {
     const it = ROOM_CATALOG.find(x=>x.id===id);
     if (!it || state.ownedRoomItems[id]) return;
@@ -1255,6 +1346,7 @@ $('feed-btn').addEventListener('click', () => {
     renderFoodModal();
     openModal('food-modal');
 });
+
 function renderFoodModal() {
     const grid = $('food-grid');
     grid.innerHTML = '';
@@ -1289,17 +1381,38 @@ function renderFoodModal() {
         grid.appendChild(card);
     });
 }
+
 function spawnHeart() {
     const rect = gameArea.getBoundingClientRect();
     const catRect = catBtn.getBoundingClientRect();
     const heart = document.createElement('div');
-    heart.className = 'heart-particle';
+    heart.className = 'particle';
     heart.textContent = '❤️';
     heart.style.left = (catRect.left + catRect.width/2 - rect.left - 12) + 'px';
     heart.style.top = (catRect.top - rect.top - 20) + 'px';
+    heart.style.setProperty('--dx', '0px');
+    heart.style.setProperty('--dy', '-80px');
     gameArea.appendChild(heart);
     setTimeout(() => heart.remove(), 1200);
 }
+
+function spawnParticles(x, y) {
+    const emojis = ['❤️', '⭐', '✨', '💫', '🌟'];
+    for (let i = 0; i < 3; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        p.style.left = x + 'px';
+        p.style.top = y + 'px';
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 40 + Math.random() * 40;
+        p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        p.style.setProperty('--dy', Math.sin(angle) * dist - 30 + 'px');
+        gameArea.appendChild(p);
+        setTimeout(() => p.remove(), 1000);
+    }
+}
+
 function updateBuffIndicator() {
     const ind = $('buff-indicator');
     const now = Date.now();
@@ -1309,6 +1422,15 @@ function updateBuffIndicator() {
     const shortest = Math.min(...active.map(b => b.endsAt - now));
     ind.textContent = `×${totalMult.toFixed(1)} ${Math.ceil(shortest/1000)}с`;
     ind.style.display = 'block';
+}
+
+function updatePrestigeProgress() {
+    const ind = $('prestige-progress');
+    const nextCrystal = (Math.floor(Math.sqrt(state.earnedSinceLastPrestige / 10000)) + 1);
+    const needed = nextCrystal * nextCrystal * 10000;
+    const progress = Math.min(100, Math.floor(state.earnedSinceLastPrestige / needed * 100));
+    ind.textContent = `💎 ${progress}%`;
+    ind.style.display = progress > 0 ? 'block' : 'none';
 }
 
 function checkAchievements() {
@@ -1330,6 +1452,7 @@ function checkAchievements() {
     newUnlocks.forEach((id, i) => setTimeout(() => showAchievementToast(id), i*1500));
     if (newUnlocks.length > 0) saveGame();
 }
+
 function claimAchievement(id) {
     const ach = ACHIEVEMENTS[id];
     const sa = state.achievements[id];
@@ -1345,6 +1468,7 @@ function claimAchievement(id) {
     updateAchModal();
     checkAchievements();
 }
+
 function showAchievementToast(id) {
     const ach = ACHIEVEMENTS[id];
     $('toast-icon').textContent = ach.icon;
@@ -1550,8 +1674,10 @@ function updateUI() {
     } else {
         $('crystals-display').style.display = 'none';
     }
+    updatePrestigeProgress();
     renderShop();
 }
+
 function applySkin() {
     const skin = SKINS.find(s => s.id === state.currentSkin) || SKINS[0];
     if (catImage) {
@@ -1561,8 +1687,10 @@ function applySkin() {
         };
     }
 }
+
 function updateSoundBtn() { $('sound-btn').textContent = soundEnabled ? '🔊' : '🔇'; }
 
+// Клик по котику + долгое нажатие для мурчания
 catBtn.addEventListener('click', (e) => {
     initAudio();
     const earned = getEffClick();
@@ -1578,12 +1706,21 @@ catBtn.addEventListener('click', (e) => {
     }
     if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
     playSound('click');
+    
+    // Анимация счастья
+    catBtn.classList.remove('happy');
+    void catBtn.offsetWidth;
+    catBtn.classList.add('happy');
+    setTimeout(() => catBtn.classList.remove('happy'), 500);
+    
     const rect = gameArea.getBoundingClientRect();
     const catRect = catBtn.getBoundingClientRect();
     const cx = catRect.left + catRect.width/2 - rect.left;
     const cy = catRect.top + catRect.height/2 - rect.top;
     const clickX = (e.clientX || (e.touches && e.touches[0].clientX) || rect.width/2) - rect.left;
     const clickY = (e.clientY || (e.touches && e.touches[0].clientY) || rect.height/2) - rect.top;
+    
+    // Летающая рыбка
     const fish = document.createElement('div');
     fish.className = 'flying-fish';
     fish.textContent = '🐟';
@@ -1593,13 +1730,11 @@ catBtn.addEventListener('click', (e) => {
     fish.style.setProperty('--ty', (cy - clickY) + 'px');
     gameArea.appendChild(fish);
     setTimeout(() => fish.remove(), 800);
-    const heart = document.createElement('div');
-    heart.className = 'heart-particle';
-    heart.textContent = '❤️';
-    heart.style.left = (clickX + (Math.random()-0.5)*40) + 'px';
-    heart.style.top = clickY + 'px';
-    gameArea.appendChild(heart);
-    setTimeout(() => heart.remove(), 1000);
+    
+    // Частицы
+    spawnParticles(clickX, clickY);
+    
+    // Текст +earned
     const float = document.createElement('div');
     float.className = 'float-text';
     float.textContent = `+${formatNum(earned)}`;
@@ -1607,9 +1742,40 @@ catBtn.addEventListener('click', (e) => {
     float.style.top = (clickY - 20) + 'px';
     gameArea.appendChild(float);
     setTimeout(() => float.remove(), 1000);
+    
     updateUI();
     checkAchievements();
 });
+
+// Мурчание при долгом нажатии
+catBtn.addEventListener('mousedown', startPurr);
+catBtn.addEventListener('touchstart', startPurr);
+catBtn.addEventListener('mouseup', stopPurr);
+catBtn.addEventListener('mouseleave', stopPurr);
+catBtn.addEventListener('touchend', stopPurr);
+
+function startPurr() {
+    purrTimeout = setTimeout(() => {
+        isPurring = true;
+        playSound('purr');
+        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+    }, 1000);
+}
+function stopPurr() {
+    clearTimeout(purrTimeout);
+    if (isPurring) {
+        isPurring = false;
+        // Бонус за мурчание
+        const bonus = Math.floor(getEffClick() * 0.5);
+        if (bonus > 0) {
+            state.balance += bonus;
+            state.totalEarned += bonus;
+            state.earnedSinceLastPrestige += bonus;
+            showToast('😻', 'Муррр!', `+${formatNum(bonus)} 🐾`);
+            updateUI();
+        }
+    }
+}
 
 function openModal(id) { $(id).classList.add('active'); }
 function closeModal(id) { $(id).classList.remove('active'); }
@@ -1617,6 +1783,7 @@ window.closeModal = closeModal;
 
 $('bonus-btn').addEventListener('click', () => { initAudio(); openBonusModal(); });
 $('ach-btn').addEventListener('click', () => { initAudio(); updateAchModal(); openModal('ach-modal'); });
+
 function updateAchModal() {
     const list = $('ach-list');
     list.innerHTML = '';
@@ -1640,7 +1807,24 @@ function updateAchModal() {
         btn.addEventListener('click', (e) => { e.stopPropagation(); claimAchievement(btn.dataset.id); });
     });
 }
-$('room-btn').addEventListener('click', () => { initAudio(); updateRoomDisplay(); openModal('room-modal'); });
+
+$('room-btn').addEventListener('click', () => { 
+    initAudio(); 
+    currentRoom = 'living'; // Сброс на гостиную при открытии
+    updateRoomDisplay(); 
+    openModal('room-modal'); 
+});
+
+// Обработчики табов в модалке комнаты
+document.querySelectorAll('#room-tabs .room-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('#room-tabs .room-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentRoom = tab.dataset.room;
+        updateRoomDisplay();
+    });
+});
+
 $('skins-btn').addEventListener('click', () => { initAudio(); updateSkinsModal(); openModal('skins-modal'); });
 function updateSkinsModal() {
     const grid = $('skins-grid');
@@ -1676,6 +1860,7 @@ function handleSkinClick(skin) {
         playSound('warning');
     }
 }
+
 $('prestige-btn').addEventListener('click', () => { initAudio(); updatePrestigeModal(); openModal('prestige-modal'); });
 $('do-prestige-btn').addEventListener('click', doPrestige);
 $('sound-btn').addEventListener('click', () => {
@@ -1719,6 +1904,7 @@ setInterval(() => {
     }
     updateBuffIndicator();
 }, 100);
+
 setInterval(saveGame, 5000);
 window.addEventListener('beforeunload', saveGame);
 document.addEventListener('visibilitychange', () => {
