@@ -75,6 +75,7 @@ main {
     min-height: 0;
     background-size: cover;
     background-position: center;
+    background-color: #e8d4b8;
 }
 .room-tabs-top {
     position: absolute;
@@ -96,6 +97,7 @@ main {
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
+    color: var(--text);
 }
 .room-tab-top.active { background: var(--btn); color: white; }
 .cat-container {
@@ -114,6 +116,8 @@ main {
     position: relative;
     animation: catBounce 2.5s ease-in-out infinite;
     padding: 0;
+    font-size: 100px;
+    line-height: 1;
 }
 @keyframes catBounce {
     0%, 100% { transform: translateY(0); }
@@ -132,6 +136,7 @@ main {
     object-fit: cover;
     box-shadow: 0 10px 30px rgba(0,0,0,0.3);
     border: 4px solid white;
+    display: block;
 }
 .cat-glow {
     position: absolute;
@@ -141,6 +146,7 @@ main {
     transform: translate(-50%, -50%);
     pointer-events: none;
     animation: glow 2s ease-in-out infinite;
+    background: radial-gradient(circle, rgba(255,215,0,0.4) 0%, transparent 70%);
 }
 @keyframes glow {
     0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
@@ -262,6 +268,7 @@ main {
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
+    color: var(--text);
 }
 .shop-tab.active { background: var(--btn); color: white; border-color: var(--btn); }
 .shop-title { font-size: 14px; font-weight: bold; margin-bottom: 6px; text-align: center; }
@@ -313,6 +320,7 @@ main {
     max-height: 85vh;
     overflow-y: auto;
     animation: slideUp 0.3s;
+    color: var(--text);
 }
 @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 .modal-title { font-size: 20px; font-weight: bold; text-align: center; margin-bottom: 12px; }
@@ -374,15 +382,16 @@ main {
 .skin-image { width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin: 0 auto 4px; border: 2px solid white; }
 .skin-name, .food-name, .game-name, .case-name, .companion-name { font-size: 12px; font-weight: bold; margin-bottom: 3px; }
 .skin-price, .food-price, .case-price { font-size: 11px; color: var(--hint); }
+.skin-card.selected .skin-price { color: var(--btn); }
 .skin-lock { position: absolute; top: 4px; right: 4px; font-size: 12px; }
 .food-emoji, .game-emoji, .case-emoji, .companion-emoji { font-size: 36px; margin-bottom: 4px; }
 .game-desc { font-size: 10px; color: var(--hint); margin-bottom: 6px; min-height: 24px; }
 .game-cost, .case-cost { font-size: 12px; font-weight: bold; color: var(--accent); }
 .companion-bonus { font-size: 10px; color: var(--success); font-weight: 600; }
 .rarity-common { border-color: #9e9e9e; }
-.rarity-rare { border-color: #2196f3; background: linear-gradient(135deg, #e3f2fd, #bbdefb); }
-.rarity-epic { border-color: #9c27b0; background: linear-gradient(135deg, #f3e5f5, #e1bee7); }
-.rarity-legendary { border-color: #ffd700; background: linear-gradient(135deg, #fff8e1, #ffecb3); box-shadow: 0 0 15px rgba(255,215,0,0.5); }
+.rarity-rare { border-color: #2196f3; }
+.rarity-epic { border-color: #9c27b0; }
+.rarity-legendary { border-color: #ffd700; box-shadow: 0 0 15px rgba(255,215,0,0.5); }
 .prestige-info { text-align: center; padding: 10px 0; }
 .prestige-big-emoji { font-size: 55px; margin-bottom: 10px; }
 .prestige-reward { font-size: 24px; font-weight: bold; color: var(--prestige); margin: 8px 0; }
@@ -539,14 +548,12 @@ main {
     margin-top: 10px;
 }
 .spin-btn:disabled { background: var(--hint); opacity: 0.6; }
-
-/* Мини-игры: 3D стиль */
 .game-3d-container {
     background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
     border-radius: 16px;
     padding: 15px;
     margin: 10px 0;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
     border: 2px solid rgba(255,255,255,0.1);
 }
 .game-hud {
@@ -559,7 +566,6 @@ main {
     font-weight: bold;
     font-size: 14px;
     color: white;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
 }
 .start-game-btn {
     width: 100%;
@@ -572,9 +578,8 @@ main {
     font-size: 15px;
     cursor: pointer;
     margin-top: 10px;
-    box-shadow: 0 4px 12px rgba(52,199,89,0.4);
 }
-.start-game-btn:disabled { background: var(--hint); opacity: 0.6; box-shadow: none; }
+.start-game-btn:disabled { background: var(--hint); opacity: 0.6; }
 .bet-input {
     width: 100%;
     padding: 10px;
@@ -586,8 +591,28 @@ main {
     background: rgba(0,0,0,0.3);
     color: white;
 }
-
-/* Кости 3D */
+.fish-game-area {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    background: linear-gradient(180deg, #87CEEB 0%, #4682B4 100%);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 10px 0;
+    border: 3px solid var(--btn);
+}
+.falling-fish {
+    position: absolute;
+    font-size: 32px;
+    cursor: pointer;
+    user-select: none;
+    animation: fishFall linear forwards;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+@keyframes fishFall {
+    from { transform: translateY(-40px); }
+    to { transform: translateY(320px); }
+}
 .dice-area {
     display: flex;
     justify-content: center;
@@ -612,7 +637,7 @@ main {
     justify-content: center;
     font-size: 32px;
     font-weight: bold;
-    box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+    color: #333;
 }
 .dice-face.front { transform: translateZ(35px); }
 .dice-face.back { transform: rotateY(180deg) translateZ(35px); }
@@ -641,8 +666,6 @@ main {
     border-color: var(--btn);
     box-shadow: 0 0 15px rgba(51,144,236,0.5);
 }
-
-/* Сапёр */
 .mines-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -659,7 +682,7 @@ main {
     justify-content: center;
     font-size: 24px;
     cursor: pointer;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
     transition: all 0.2s;
 }
 .mine-cell:active { transform: scale(0.95); }
@@ -671,15 +694,12 @@ main {
     background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
     box-shadow: 0 0 15px rgba(245,101,101,0.5);
 }
-.mine-cell.disabled { pointer-events: none; opacity: 0.7; }
-
-/* Слоты */
 .slots-machine {
     background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
     border-radius: 16px;
     padding: 15px;
     border: 3px solid #ffd700;
-    box-shadow: 0 0 30px rgba(255,215,0,0.3), inset 0 0 20px rgba(0,0,0,0.5);
+    box-shadow: 0 0 30px rgba(255,215,0,0.3);
 }
 .slots-reels {
     display: flex;
@@ -697,11 +717,8 @@ main {
     font-size: 48px;
     box-shadow: inset 0 0 15px rgba(0,0,0,0.2);
     overflow: hidden;
-    position: relative;
 }
-.slot-reel.spinning {
-    animation: slotSpin 0.1s linear infinite;
-}
+.slot-reel.spinning { animation: slotSpin 0.1s linear infinite; }
 @keyframes slotSpin {
     0% { transform: translateY(0); }
     100% { transform: translateY(-10px); }
@@ -720,8 +737,6 @@ main {
     border-radius: 6px;
     text-align: center;
 }
-
-/* Crash */
 .crash-graph {
     height: 200px;
     background: rgba(0,0,0,0.3);
@@ -763,16 +778,12 @@ main {
     font-weight: bold;
     font-size: 14px;
     cursor: pointer;
+    color: white;
 }
-.crash-btn.start { background: var(--success); color: white; }
-.crash-btn.cashout { background: var(--accent); color: white; }
+.crash-btn.start { background: var(--success); }
+.crash-btn.cashout { background: var(--accent); }
 .crash-btn:disabled { background: var(--hint); opacity: 0.6; }
-
-/* Кейсы */
-.case-opening {
-    text-align: center;
-    padding: 20px;
-}
+.case-opening { text-align: center; padding: 20px; }
 .case-box {
     font-size: 100px;
     animation: caseShake 0.5s ease-in-out infinite;
@@ -793,11 +804,46 @@ main {
     0% { transform: scale(0) rotate(-180deg); opacity: 0; }
     100% { transform: scale(1) rotate(0); opacity: 1; }
 }
-.case-reward-text {
-    font-size: 18px;
-    font-weight: bold;
-    margin: 10px 0;
+.case-reward-text { font-size: 18px; font-weight: bold; margin: 10px 0; }
+.cards-game-area {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 15px 0;
+    perspective: 1000px;
 }
+.flip-card {
+    width: 80px;
+    height: 110px;
+    position: relative;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.6s;
+}
+.card-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    backface-visibility: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.card-front {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-size: 28px;
+}
+.card-back {
+    background: white;
+    transform: rotateY(180deg);
+    border: 3px solid var(--btn);
+    color: #333;
+}
+.card-back.win { border-color: var(--success); background: #e8f5e9; }
+.card-back.lose { border-color: var(--danger); background: #ffebee; }
 </style>
 </head>
 <body>
@@ -848,7 +894,6 @@ main {
     <div id="shop-content"></div>
 </div>
 
-<!-- Модалки -->
 <div class="modal-overlay" id="bonus-modal">
     <div class="modal">
         <div class="modal-title">🎁 Ежедневный бонус</div>
@@ -971,7 +1016,6 @@ main {
     </div>
 </div>
 
-<!-- Мини-игры -->
 <div class="modal-overlay" id="fish-game-modal">
     <div class="modal">
         <div class="modal-title">🐟 Поймай рыбку!</div>
@@ -980,7 +1024,7 @@ main {
                 <div>Поймано: <span id="fish-caught">0</span>/10</div>
                 <div>Время: <span id="fish-time">20</span>с</div>
             </div>
-            <div class="fish-game-area" id="fish-game-area" style="position:relative; width:100%; height:300px; background:linear-gradient(180deg, #87CEEB 0%, #4682B4 100%); border-radius:12px; overflow:hidden; margin:10px 0;"></div>
+            <div class="fish-game-area" id="fish-game-area"></div>
             <div id="fish-result" style="text-align:center; font-size:14px; margin:8px 0; min-height:20px; color:white;"></div>
             <button class="start-game-btn" id="fish-start-btn">🎣 Начать игру (50 🐾)</button>
         </div>
@@ -999,7 +1043,7 @@ main {
                 Ставка: <b id="cards-bet-display">100</b> 🐾
             </div>
             <input type="number" class="bet-input" id="cards-bet" value="100" min="50" step="50">
-            <div class="cards-game-area" id="cards-game-area" style="display:flex; justify-content:center; gap:12px; margin:15px 0; perspective:1000px;"></div>
+            <div class="cards-game-area" id="cards-game-area"></div>
             <div id="cards-result" style="text-align:center; font-size:14px; margin:8px 0; min-height:20px; color:white;"></div>
             <button class="start-game-btn" id="cards-start-btn">🎴 Разложить карточки</button>
         </div>
@@ -1154,7 +1198,7 @@ function playSound(type) {
     if (!soundEnabled || !audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume();
     const now = audioCtx.currentTime;
-    const make = (freq, dur, wave='sine', vol=0.15, delay=0) => {
+    const make = (freq, dur, wave, vol, delay) => {
         const o = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         o.connect(g); g.connect(audioCtx.destination);
@@ -1165,47 +1209,21 @@ function playSound(type) {
         g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
         o.start(now + delay); o.stop(now + delay + dur);
     };
-    if (type === 'click') make(120, 0.1, 'sine', 0.12);
-    else if (type === 'buy') { make(600, 0.15, 'triangle', 0.18); make(900, 0.15, 'triangle', 0.18, 0.08); }
-    else if (type === 'bonus') { make(523, 0.2, 'triangle', 0.15); make(659, 0.2, 'triangle', 0.15, 0.08); make(784, 0.2, 'triangle', 0.15, 0.16); }
+    if (type === 'click') make(120, 0.1, 'sine', 0.12, 0);
+    else if (type === 'buy') { make(600, 0.15, 'triangle', 0.18, 0); make(900, 0.15, 'triangle', 0.18, 0.08); }
+    else if (type === 'bonus') { make(523, 0.2, 'triangle', 0.15, 0); make(659, 0.2, 'triangle', 0.15, 0.08); make(784, 0.2, 'triangle', 0.15, 0.16); }
     else if (type === 'prestige') { [400,500,600,800].forEach((f,i) => make(f, 0.4, 'sawtooth', 0.1, i*0.1)); }
     else if (type === 'achievement') { [523,659,784,1047].forEach((f,i) => make(f, 0.5, 'triangle', 0.18, i*0.1)); }
-    else if (type === 'feed') { make(400, 0.15, 'sine', 0.15); make(600, 0.15, 'sine', 0.15, 0.1); make(800, 0.2, 'sine', 0.15, 0.2); }
-    else if (type === 'warning') make(200, 0.15, 'square', 0.1);
+    else if (type === 'feed') { make(400, 0.15, 'sine', 0.15, 0); make(600, 0.15, 'sine', 0.15, 0.1); make(800, 0.2, 'sine', 0.15, 0.2); }
+    else if (type === 'warning') make(200, 0.15, 'square', 0.1, 0);
     else if (type === 'spin') { for(let i=0;i<8;i++) make(300+i*50, 0.1, 'triangle', 0.1, i*0.1); }
     else if (type === 'purr') { for (let i = 0; i < 10; i++) make(30 + Math.random()*10, 0.1, 'sawtooth', 0.08, i * 0.1); }
-    else if (type === 'catch') { make(800, 0.1, 'sine', 0.2); make(1200, 0.15, 'sine', 0.2, 0.05); }
+    else if (type === 'catch') { make(800, 0.1, 'sine', 0.2, 0); make(1200, 0.15, 'sine', 0.2, 0.05); }
     else if (type === 'win') { [523,659,784,1047].forEach((f,i) => make(f, 0.3, 'triangle', 0.2, i*0.08)); }
-    else if (type === 'lose') { make(300, 0.3, 'sawtooth', 0.15); make(200, 0.3, 'sawtooth', 0.15, 0.2); }
-    else if (type === 'dice') { make(200, 0.1, 'square', 0.2); make(250, 0.1, 'square', 0.2, 0.1); }
-    else if (type === 'slot') { make(400, 0.05, 'square', 0.15); }
-    else if (type === 'crash') { make(600, 0.1, 'sine', 0.2); }
+    else if (type === 'lose') { make(300, 0.3, 'sawtooth', 0.15, 0); make(200, 0.3, 'sawtooth', 0.15, 0.2); }
+    else if (type === 'dice') { make(200, 0.1, 'square', 0.2, 0); make(250, 0.1, 'square', 0.2, 0.1); }
+    else if (type === 'slot') { make(400, 0.05, 'square', 0.15, 0); }
 }
-
-const ACHIEVEMENTS = {
-    first_click: { icon:'🐾', name:'Первые шаги', desc:'Первый клик', reward:10, check: s=>s.totalClicks>=1 },
-    clicks_100: { icon:'👆', name:'Кликоман', desc:'100 кликов', reward:50, check: s=>s.totalClicks>=100 },
-    clicks_1000: { icon:'✋', name:'Мастер глажки', desc:'1000 кликов', reward:200, check: s=>s.totalClicks>=1000 },
-    first_buy: { icon:'🛍️', name:'Первая покупка', desc:'Купить баф', reward:30, check: s=>s.totalBuys>=1 },
-    buys_25: { icon:'💸', name:'Шопоголик', desc:'25 покупок', reward:150, check: s=>s.totalBuys>=25 },
-    earned_1k: { icon:'🐷', name:'Копилка', desc:'Заработать 1K', reward:100, check: s=>s.totalEarned>=1000 },
-    earned_10k: { icon:'💰', name:'Богач', desc:'Заработать 10K', reward:500, check: s=>s.totalEarned>=10000 },
-    earned_100k: { icon:'🏦', name:'Магнат', desc:'Заработать 100K', reward:2000, check: s=>s.totalEarned>=100000 },
-    earned_1m: { icon:'💎', name:'Миллионер', desc:'Заработать 1M', reward:10000, check: s=>s.totalEarned>=1000000 },
-    first_prestige: { icon:'🔄', name:'Перерождение', desc:'Первый престиж', reward:500, check: s=>s.totalPrestiges>=1 },
-    prestiges_5: { icon:'♾️', name:'Вечный кот', desc:'5 престижей', reward:3000, check: s=>s.totalPrestiges>=5 },
-    all_skins: { icon:'🎨', name:'Коллекционер', desc:'Все скины', reward:5000, check: s=>s.ownedSkins.length>=SKINS.length },
-    streak_7: { icon:'📅', name:'Постоянство', desc:'Серия 7 дней', reward:1000, check: s=>s.streak>=7 },
-    passive_10: { icon:'😴', name:'Ленивый кот', desc:'Пассив 10/сек', reward:300, check: s=>s.perSec>=10 },
-    passive_100: { icon:'🏭', name:'Фабрика', desc:'Пассив 100/сек', reward:2000, check: s=>s.perSec>=100 },
-    speed_click: { icon:'⚡', name:'Скорострел', desc:'10 кликов за 5 сек', reward:500, check: s=>s.maxClicksIn5Sec>=10 },
-    first_feed: { icon:'🍽️', name:'Первое кормление', desc:'Покормить котика', reward:50, check: s=>s.fedCount>=1 },
-    feed_10: { icon:'❤️', name:'Заботливый хозяин', desc:'10 кормлений', reward:300, check: s=>s.fedCount>=10 },
-    games_5: { icon:'🎮', name:'Игроман', desc:'Сыграть 5 мини-игр', reward:500, check: s=>s.gamesPlayed>=5 },
-    games_win_3: { icon:'🏆', name:'Победитель', desc:'Выиграть 3 мини-игры', reward:1000, check: s=>s.gamesWon>=3 },
-    first_case: { icon:'📦', name:'Первый кейс', desc:'Открыть кейс', reward:200, check: s=>s.casesOpened>=1 },
-    first_companion: { icon:'🐶', name:'Друг котика', desc:'Получить компаньона', reward:500, check: s=>s.ownedCompanions.length>=1 }
-};
 
 const SKINS = [
     { id:'cat_default', image:'images/cat_default.jpg', emoji:'🐈', name:'Обычный', cost:0 },
@@ -1282,6 +1300,31 @@ const WHEEL_PRIZES = [
     { name:'🐱 Скин', reward:'random_skin', type:'skin' }
 ];
 
+const ACHIEVEMENTS = {
+    first_click: { icon:'🐾', name:'Первые шаги', desc:'Первый клик', reward:10, check: s=>s.totalClicks>=1 },
+    clicks_100: { icon:'👆', name:'Кликоман', desc:'100 кликов', reward:50, check: s=>s.totalClicks>=100 },
+    clicks_1000: { icon:'✋', name:'Мастер глажки', desc:'1000 кликов', reward:200, check: s=>s.totalClicks>=1000 },
+    first_buy: { icon:'🛍️', name:'Первая покупка', desc:'Купить баф', reward:30, check: s=>s.totalBuys>=1 },
+    buys_25: { icon:'💸', name:'Шопоголик', desc:'25 покупок', reward:150, check: s=>s.totalBuys>=25 },
+    earned_1k: { icon:'🐷', name:'Копилка', desc:'Заработать 1K', reward:100, check: s=>s.totalEarned>=1000 },
+    earned_10k: { icon:'💰', name:'Богач', desc:'Заработать 10K', reward:500, check: s=>s.totalEarned>=10000 },
+    earned_100k: { icon:'🏦', name:'Магнат', desc:'Заработать 100K', reward:2000, check: s=>s.totalEarned>=100000 },
+    earned_1m: { icon:'💎', name:'Миллионер', desc:'Заработать 1M', reward:10000, check: s=>s.totalEarned>=1000000 },
+    first_prestige: { icon:'🔄', name:'Перерождение', desc:'Первый престиж', reward:500, check: s=>s.totalPrestiges>=1 },
+    prestiges_5: { icon:'♾️', name:'Вечный кот', desc:'5 престижей', reward:3000, check: s=>s.totalPrestiges>=5 },
+    all_skins: { icon:'🎨', name:'Коллекционер', desc:'Все скины', reward:5000, check: s=>s.ownedSkins.length>=SKINS.length },
+    streak_7: { icon:'📅', name:'Постоянство', desc:'Серия 7 дней', reward:1000, check: s=>s.streak>=7 },
+    passive_10: { icon:'😴', name:'Ленивый кот', desc:'Пассив 10/сек', reward:300, check: s=>s.perSec>=10 },
+    passive_100: { icon:'🏭', name:'Фабрика', desc:'Пассив 100/сек', reward:2000, check: s=>s.perSec>=100 },
+    speed_click: { icon:'⚡', name:'Скорострел', desc:'10 кликов за 5 сек', reward:500, check: s=>s.maxClicksIn5Sec>=10 },
+    first_feed: { icon:'🍽️', name:'Первое кормление', desc:'Покормить котика', reward:50, check: s=>s.fedCount>=1 },
+    feed_10: { icon:'❤️', name:'Заботливый хозяин', desc:'10 кормлений', reward:300, check: s=>s.fedCount>=10 },
+    games_5: { icon:'🎮', name:'Игроман', desc:'Сыграть 5 мини-игр', reward:500, check: s=>s.gamesPlayed>=5 },
+    games_win_3: { icon:'🏆', name:'Победитель', desc:'Выиграть 3 мини-игры', reward:1000, check: s=>s.gamesWon>=3 },
+    first_case: { icon:'📦', name:'Первый кейс', desc:'Открыть кейс', reward:200, check: s=>s.casesOpened>=1 },
+    first_companion: { icon:'🐶', name:'Друг котика', desc:'Получить компаньона', reward:500, check: s=>s.ownedCompanions.length>=1 }
+};
+
 const DEFAULT_STATE = {
     balance: 0, perClick: 1, perSec: 0,
     upgrades: {
@@ -1342,7 +1385,6 @@ function getMult() {
     state.activeBuffs.forEach(b => { m *= b.mult; });
     if (state.luckActive && state.luckEndsAt > now) m *= 2;
     else if (state.luckActive) state.luckActive = false;
-    // Ауры
     state.ownedAuras.forEach(auraId => {
         const aura = AURAS.find(a => a.id === auraId);
         if (aura) m += aura.bonus;
@@ -1352,7 +1394,6 @@ function getMult() {
 function getEffClick() { return state.perClick * getMult(); }
 function getEffSec() {
     let sec = state.perSec * getMult();
-    // Компаньоны
     state.ownedCompanions.forEach(compId => {
         const comp = COMPANIONS.find(c => c.id === compId);
         if (comp) sec += comp.bonus;
@@ -1429,13 +1470,20 @@ function saveGame() {
 }
 
 function updateRoomBackground() {
-    if (state.currentRoom === 'kitchen') {
-        gameArea.style.backgroundImage = "url('images/kitchen_bg.jpg')";
-        feedBtn.style.display = 'flex';
-    } else {
-        gameArea.style.backgroundImage = "url('images/living_bg.jpg')";
-        feedBtn.style.display = 'none';
-    }
+    const bgUrl = state.currentRoom === 'kitchen' ? 'images/kitchen_bg.jpg' : 'images/living_bg.jpg';
+    const fallback = state.currentRoom === 'kitchen'
+        ? 'linear-gradient(180deg, #FFE4B5 0%, #DEB887 100%)'
+        : 'linear-gradient(180deg, #E0F6FF 0%, #B0E0E6 100%)';
+    const testImg = new Image();
+    testImg.onload = () => {
+        gameArea.style.backgroundImage = "url('" + bgUrl + "')";
+    };
+    testImg.onerror = () => {
+        gameArea.style.backgroundImage = 'none';
+        gameArea.style.background = fallback;
+    };
+    testImg.src = bgUrl;
+    feedBtn.style.display = state.currentRoom === 'kitchen' ? 'flex' : 'none';
     document.querySelectorAll('.room-tab-top').forEach(tab => {
         tab.classList.toggle('active', tab.dataset.room === state.currentRoom);
     });
@@ -1477,7 +1525,7 @@ function updateAura() {
                 purple: 'rgba(156,39,176,0.4)',
                 rainbow: 'rgba(255,215,0,0.4)'
             };
-            catGlow.style.background = `radial-gradient(circle, ${colors[lastAura.id] || colors.blue} 0%, transparent 70%)`;
+            catGlow.style.background = 'radial-gradient(circle, ' + (colors[lastAura.id] || colors.blue) + ' 0%, transparent 70%)';
         }
     }
 }
@@ -1489,14 +1537,8 @@ function openTutorial() {
 }
 function renderTutorial() {
     const slide = TUTORIAL_SLIDES[tutorialStep];
-    $('tutorial-slide').innerHTML = `
-        <div class="tutorial-emoji">${slide.emoji}</div>
-        <div class="tutorial-title">${slide.title}</div>
-        <div class="tutorial-text">${slide.text}</div>
-    `;
-    $('tutorial-dots').innerHTML = TUTORIAL_SLIDES.map((_, i) => 
-        `<div class="tutorial-dot ${i===tutorialStep?'active':''}"></div>`
-    ).join('');
+    $('tutorial-slide').innerHTML = '<div class="tutorial-emoji">' + slide.emoji + '</div><div class="tutorial-title">' + slide.title + '</div><div class="tutorial-text">' + slide.text + '</div>';
+    $('tutorial-dots').innerHTML = TUTORIAL_SLIDES.map((_, i) => '<div class="tutorial-dot ' + (i===tutorialStep?'active':'') + '"></div>').join('');
     $('tutorial-btn').textContent = tutorialStep === TUTORIAL_SLIDES.length - 1 ? 'Начать игру! 🎮' : 'Далее →';
 }
 $('tutorial-btn').addEventListener('click', () => {
@@ -1546,7 +1588,7 @@ function updateBuffIndicator() {
     if (active.length === 0) { ind.style.display = 'none'; return; }
     const totalMult = active.reduce((m, b) => m * b.mult, 1);
     const shortest = Math.min(...active.map(b => b.endsAt - now));
-    ind.textContent = `×${totalMult.toFixed(1)} ${Math.ceil(shortest/1000)}с`;
+    ind.textContent = '×' + totalMult.toFixed(1) + ' ' + Math.ceil(shortest/1000) + 'с';
     ind.style.display = 'block';
 }
 
@@ -1556,7 +1598,7 @@ function updatePrestigeProgress() {
     const next = current + 1;
     const needed = next * next * 10000;
     const progress = Math.min(100, Math.floor(state.earnedSinceLastPrestige / needed * 100));
-    ind.textContent = `💎 ${progress}%`;
+    ind.textContent = '💎 ' + progress + '%';
     ind.style.display = progress > 0 ? 'block' : 'none';
 }
 
@@ -1567,7 +1609,7 @@ function updateLuckIndicator() {
         const remaining = Math.ceil((state.luckEndsAt - now) / 1000);
         const min = Math.floor(remaining / 60);
         const sec = remaining % 60;
-        ind.textContent = `🍀 ×2 (${min}:${sec.toString().padStart(2,'0')})`;
+        ind.textContent = '🍀 ×2 (' + min + ':' + String(sec).padStart(2,'0') + ')';
         ind.style.display = 'block';
     } else ind.style.display = 'none';
 }
@@ -1625,7 +1667,7 @@ function showAchievementToast(id) {
     const ach = ACHIEVEMENTS[id];
     $('toast-icon').textContent = ach.icon;
     $('toast-title').textContent = ach.name;
-    $('toast-sub').textContent = `+${formatNum(ach.reward)} 🐾 (нажми 🏆)`;
+    $('toast-sub').textContent = '+' + formatNum(ach.reward) + ' 🐾 (нажми 🏆)';
     $('toast').classList.add('show');
     playSound('achievement');
     if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
@@ -1645,7 +1687,7 @@ function checkOfflineEarnings() {
             $('offline-amount').textContent = '+' + formatNum(earned);
             const min = Math.floor(eff/60);
             const h = Math.floor(min/60);
-            $('offline-time').textContent = h > 0 ? `за ${h}ч ${min%60}м` : `за ${min}м`;
+            $('offline-time').textContent = h > 0 ? 'за ' + h + 'ч ' + (min%60) + 'м' : 'за ' + min + 'м';
             openModal('offline-modal');
             playSound('bonus');
             saveGame();
@@ -1656,11 +1698,11 @@ function checkOfflineEarnings() {
 
 function getTodayStr() {
     const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 }
 function getYesterdayStr() {
     const d = new Date(); d.setDate(d.getDate()-1);
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 }
 function isBonusAvailable() { return state.lastBonusDate !== getTodayStr(); }
 function getCurrentBonusReward() {
@@ -1709,7 +1751,7 @@ function updateBonusModal() {
         const isToday = !claimed && i === cur;
         const div = document.createElement('div');
         div.className = 'bonus-day' + (isClaimed?' claimed':'') + (isToday?' today':'');
-        div.innerHTML = `<div class="day-num">День ${i+1}</div><div class="day-reward">🐾 ${formatNum(reward)}</div>`;
+        div.innerHTML = '<div class="day-num">День ' + (i+1) + '</div><div class="day-reward">🐾 ' + formatNum(reward) + '</div>';
         days.appendChild(div);
     }
     if (claimed) {
@@ -1718,8 +1760,8 @@ function updateBonusModal() {
         $('claim-btn').textContent = 'Уже получено';
         $('claim-btn').disabled = true;
     } else {
-        $('bonus-amount').textContent = `+${formatNum(getCurrentBonusReward())}`;
-        $('bonus-status').textContent = state.streak===0 ? 'Заходи каждый день!' : `Серия: ${state.streak} дн.`;
+        $('bonus-amount').textContent = '+' + formatNum(getCurrentBonusReward());
+        $('bonus-status').textContent = state.streak===0 ? 'Заходи каждый день!' : 'Серия: ' + state.streak + ' дн.';
         $('claim-btn').textContent = 'Забрать!';
         $('claim-btn').disabled = false;
     }
@@ -1729,7 +1771,7 @@ $('claim-btn').addEventListener('click', claimBonus);
 function doPrestige() {
     const reward = getPrestigeReward();
     if (reward <= 0) return;
-    if (!confirm(`Получите 💎 ${reward} кристаллов.\nПрогресс (кроме скинов и серии) будет сброшен.\n\nПродолжить?`)) return;
+    if (!confirm('Получите 💎 ' + reward + ' кристаллов.\nПрогресс (кроме скинов и серии) будет сброшен.\n\nПродолжить?')) return;
     state.crystals += reward;
     state.balance = 0;
     state.perClick = 1;
@@ -1752,7 +1794,7 @@ function updatePrestigeModal() {
     $('prestige-current-mult').textContent = (1 + state.crystals * 0.05).toFixed(2);
     const btn = $('do-prestige-btn');
     btn.disabled = reward <= 0;
-    btn.textContent = reward > 0 ? `Сбросить и получить 💎 ${reward}` : 'Недостаточно прогресса';
+    btn.textContent = reward > 0 ? 'Сбросить и получить 💎 ' + reward : 'Недостаточно прогресса';
 }
 
 let wheelSpinning = false;
@@ -1778,20 +1820,20 @@ $('spin-btn').addEventListener('click', () => {
     const wheel = $('wheel');
     const prizeIdx = Math.floor(Math.random() * WHEEL_PRIZES.length);
     const degrees = 360 * 5 + (360 - prizeIdx * 45 - 22);
-    wheel.style.transform = `rotate(${degrees}deg)`;
+    wheel.style.transform = 'rotate(' + degrees + 'deg)';
     setTimeout(() => {
         const prize = WHEEL_PRIZES[prizeIdx];
         if (prize.type === 'balance') {
             state.balance += prize.reward;
             state.totalEarned += prize.reward;
             state.earnedSinceLastPrestige += prize.reward;
-            $('wheel-result').textContent = `🎉 ${prize.name}!`;
+            $('wheel-result').textContent = '🎉 ' + prize.name + '!';
         } else if (prize.type === 'crystal') {
             state.crystals += prize.reward;
-            $('wheel-result').textContent = `🎉 ${prize.name}!`;
+            $('wheel-result').textContent = '🎉 ' + prize.name + '!';
         } else if (prize.type === 'buff') {
             state.activeBuffs.push({type:'all', mult:2, endsAt:Date.now()+prize.reward*1000});
-            $('wheel-result').textContent = `🎉 ${prize.name}!`;
+            $('wheel-result').textContent = '🎉 ' + prize.name + '!';
         } else if (prize.type === 'skin') {
             const unowned = SKINS.filter(s => !state.ownedSkins.includes(s.id));
             if (unowned.length > 0) {
@@ -1799,12 +1841,12 @@ $('spin-btn').addEventListener('click', () => {
                 state.ownedSkins.push(skin.id);
                 state.currentSkin = skin.id;
                 applySkin();
-                $('wheel-result').textContent = `🎉 Скин: ${skin.name}!`;
+                $('wheel-result').textContent = '🎉 Скин: ' + skin.name + '!';
             } else {
                 state.balance += 5000;
                 state.totalEarned += 5000;
                 state.earnedSinceLastPrestige += 5000;
-                $('wheel-result').textContent = `🎉 5000 🐾 (все скины!)`;
+                $('wheel-result').textContent = '🎉 5000 🐾 (все скины!)';
             }
         }
         state.lastWheelSpin = today;
@@ -1835,12 +1877,17 @@ function updateUI() {
 
 function applySkin() {
     const skin = SKINS.find(s => s.id === state.currentSkin) || SKINS[0];
-    if (catImage) {
-        catImage.src = skin.image;
-        catImage.onerror = () => {
-            catBtn.innerHTML = `<div style="font-size:80px">${skin.emoji}</div>`;
-        };
-    }
+    if (!catImage) return;
+    catImage.style.display = 'block';
+    catImage.onerror = () => {
+        catImage.style.display = 'none';
+        catBtn.textContent = skin.emoji;
+    };
+    catImage.onload = () => {
+        catImage.style.display = 'block';
+        catBtn.textContent = '';
+    };
+    catImage.src = skin.image;
 }
 
 function updateSoundBtn() { $('sound-btn').textContent = soundEnabled ? '🔊' : '🔇'; }
@@ -1851,35 +1898,29 @@ catBtn.addEventListener('pointerdown', (e) => {
     const now = Date.now();
     if (now - lastClickTime < 50) return;
     lastClickTime = now;
-    
     initAudio();
     const earned = getEffClick();
     state.balance += earned;
     state.totalEarned += earned;
     state.earnedSinceLastPrestige += earned;
     state.totalClicks++;
-    
     clickTimestamps.push(now);
     clickTimestamps = clickTimestamps.filter(t => now - t < 5000);
     if (clickTimestamps.length > state.maxClicksIn5Sec) {
         state.maxClicksIn5Sec = clickTimestamps.length;
     }
-    
     if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
     playSound('click');
-    
     catBtn.classList.remove('happy');
     void catBtn.offsetWidth;
     catBtn.classList.add('happy');
     setTimeout(() => catBtn.classList.remove('happy'), 500);
-    
     const rect = gameArea.getBoundingClientRect();
     const catRect = catBtn.getBoundingClientRect();
     const cx = catRect.left + catRect.width/2 - rect.left;
     const cy = catRect.top + catRect.height/2 - rect.top;
     const clickX = (e.clientX || rect.width/2) - rect.left;
     const clickY = (e.clientY || rect.height/2) - rect.top;
-    
     const fish = document.createElement('div');
     fish.className = 'flying-fish';
     fish.textContent = '🐟';
@@ -1889,17 +1930,14 @@ catBtn.addEventListener('pointerdown', (e) => {
     fish.style.setProperty('--ty', (cy - clickY) + 'px');
     gameArea.appendChild(fish);
     setTimeout(() => fish.remove(), 800);
-    
     spawnParticles(clickX, clickY);
-    
     const float = document.createElement('div');
     float.className = 'float-text';
-    float.textContent = `+${formatNum(earned)}`;
+    float.textContent = '+' + formatNum(earned);
     float.style.left = clickX + 'px';
     float.style.top = (clickY - 20) + 'px';
     gameArea.appendChild(float);
     setTimeout(() => float.remove(), 1000);
-    
     updateUI();
     checkAchievements();
 });
@@ -1922,7 +1960,7 @@ catBtn.addEventListener('pointerup', () => {
             state.balance += bonus;
             state.totalEarned += bonus;
             state.earnedSinceLastPrestige += bonus;
-            showToast('😻', 'Муррр!', `+${formatNum(bonus)} 🐾`);
+            showToast('😻', 'Муррр!', '+' + formatNum(bonus) + ' 🐾');
             updateUI();
         }
     }
@@ -1960,7 +1998,6 @@ function renderFoodModal() {
     grid.innerHTML = '';
     const now = Date.now();
     const activeBuffs = state.activeBuffs.filter(b => b.endsAt > now);
-    
     FOOD.forEach(f => {
         let buffType = 'click';
         if (f.name === 'Молоко') buffType = 'sec';
@@ -1968,18 +2005,9 @@ function renderFoodModal() {
         const sameTypeCount = activeBuffs.filter(b => b.type === buffType).length;
         const can = state.balance >= f.cost && sameTypeCount < 2 && activeBuffs.length < 4;
         const limitReached = sameTypeCount >= 2;
-        
         const card = document.createElement('div');
         card.className = 'food-card';
-        card.innerHTML = `
-            <div class="food-emoji">${f.emoji}</div>
-            <div class="food-name">${f.name}</div>
-            <div class="food-price" style="font-size:9px">${f.desc}</div>
-            <div class="food-price">🐾 ${formatNum(f.cost)} ${limitReached ? '(лимит)' : `(${sameTypeCount}/2)`}</div>
-            <button class="buy-btn" ${!can?'disabled':''} style="margin-top:4px;width:100%" data-id="${f.id}">
-                ${limitReached ? 'Максимум' : 'Покормить'}
-            </button>
-        `;
+        card.innerHTML = '<div class="food-emoji">' + f.emoji + '</div><div class="food-name">' + f.name + '</div><div class="food-price" style="font-size:9px">' + f.desc + '</div><div class="food-price">🐾 ' + formatNum(f.cost) + ' ' + (limitReached ? '(лимит)' : '(' + sameTypeCount + '/2)') + '</div><button class="buy-btn" ' + (!can?'disabled':'') + ' style="margin-top:4px;width:100%">' + (limitReached ? 'Максимум' : 'Покормить') + '</button>';
         card.querySelector('button').addEventListener('click', () => {
             if (!can) return;
             buyFood(f.id);
@@ -2002,16 +2030,7 @@ function renderUpgrades() {
         const u = state.upgrades[key];
         const cost = getCost(u);
         const can = state.balance >= cost;
-        html += `<div class="upgrade-item">
-            <div class="upgrade-info">
-                <div class="upgrade-icon">${u.icon}</div>
-                <div>
-                    <div class="upgrade-name">${u.name} (Ур.${u.lvl})</div>
-                    <div class="upgrade-desc">${u.desc}</div>
-                </div>
-            </div>
-            <button class="buy-btn" ${!can?'disabled':''} data-key="${key}">🐾 ${formatNum(cost)}</button>
-        </div>`;
+        html += '<div class="upgrade-item"><div class="upgrade-info"><div class="upgrade-icon">' + u.icon + '</div><div><div class="upgrade-name">' + u.name + ' (Ур.' + u.lvl + ')</div><div class="upgrade-desc">' + u.desc + '</div></div></div><button class="buy-btn" ' + (!can?'disabled':'') + ' data-key="' + key + '">🐾 ' + formatNum(cost) + '</button></div>';
     }
     shopContent.innerHTML = html;
     shopContent.querySelectorAll('.buy-btn').forEach(btn => {
@@ -2022,13 +2041,9 @@ function renderUpgrades() {
 function renderFoodShop() {
     const now = Date.now();
     const activeBuffs = state.activeBuffs.filter(b => b.endsAt > now);
-    
     let html = '<div class="shop-title">🍽️ Быстрое кормление</div>';
-    html += `<div style="text-align:center; font-size:11px; color:var(--hint); margin-bottom:8px;">
-        Активных баффов: <b>${activeBuffs.length}/4</b>
-    </div>`;
+    html += '<div style="text-align:center; font-size:11px; color:var(--hint); margin-bottom:8px;">Активных баффов: <b>' + activeBuffs.length + '/4</b></div>';
     html += '<div class="food-grid">';
-    
     FOOD.slice(0, 4).forEach(f => {
         let buffType = 'click';
         if (f.name === 'Молоко') buffType = 'sec';
@@ -2036,15 +2051,7 @@ function renderFoodShop() {
         const sameTypeCount = activeBuffs.filter(b => b.type === buffType).length;
         const can = state.balance >= f.cost && sameTypeCount < 2 && activeBuffs.length < 4;
         const limitReached = sameTypeCount >= 2;
-        
-        html += `<div class="food-card">
-            <div class="food-emoji">${f.emoji}</div>
-            <div class="food-name">${f.name}</div>
-            <div class="food-price">🐾 ${formatNum(f.cost)} ${limitReached ? '(лимит)' : `(${sameTypeCount}/2)`}</div>
-            <button class="buy-btn" ${!can?'disabled':''} style="margin-top:4px;width:100%" data-id="${f.id}">
-                ${limitReached ? 'Максимум' : 'Купить'}
-            </button>
-        </div>`;
+        html += '<div class="food-card"><div class="food-emoji">' + f.emoji + '</div><div class="food-name">' + f.name + '</div><div class="food-price">🐾 ' + formatNum(f.cost) + ' ' + (limitReached ? '(лимит)' : '(' + sameTypeCount + '/2)') + '</div><button class="buy-btn" ' + (!can?'disabled':'') + ' style="margin-top:4px;width:100%" data-id="' + f.id + '">' + (limitReached ? 'Максимум' : 'Купить') + '</button></div>';
     });
     html += '</div>';
     shopContent.innerHTML = html;
@@ -2057,13 +2064,7 @@ function renderFoodShop() {
 }
 
 function renderFoodHint() {
-    shopContent.innerHTML = `
-        <div style="text-align:center; padding:20px; color:var(--hint);">
-            <div style="font-size:40px; margin-bottom:10px;">🍳</div>
-            <div style="font-size:14px; font-weight:bold; margin-bottom:6px;">Еда доступна на Кухне</div>
-            <div style="font-size:12px;">Переключись на вкладку «Кухня» вверху</div>
-        </div>
-    `;
+    shopContent.innerHTML = '<div style="text-align:center; padding:20px; color:var(--hint);"><div style="font-size:40px; margin-bottom:10px;">🍳</div><div style="font-size:14px; font-weight:bold; margin-bottom:6px;">Еда доступна на Кухне</div><div style="font-size:12px;">Переключись на вкладку «Кухня» вверху</div></div>';
 }
 
 function buyUpgrade(key) {
@@ -2094,18 +2095,15 @@ function buyFood(id) {
         playSound('warning');
         return;
     }
-    
     let buffType = 'click';
     if (f.name === 'Молоко') buffType = 'sec';
     else if (f.name === 'Лакомство') buffType = 'all';
-    
     const now = Date.now();
     const activeBuffs = state.activeBuffs.filter(b => b.endsAt > now);
     const sameTypeCount = activeBuffs.filter(b => b.type === buffType).length;
     const totalCount = activeBuffs.length;
-    
     if (sameTypeCount >= 2) {
-        showToast('⚠️', 'Лимит!', `Максимум 2 баффа "${f.name}"`);
+        showToast('⚠️', 'Лимит!', 'Максимум 2 баффа "' + f.name + '"');
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
         playSound('warning');
         return;
@@ -2116,11 +2114,9 @@ function buyFood(id) {
         playSound('warning');
         return;
     }
-    
     state.balance -= f.cost;
     state.totalBuys++;
     state.activeBuffs.push({type: buffType, mult: f.buff, endsAt: now + f.duration * 1000});
-    
     if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     playSound('feed');
     spawnHeart();
@@ -2130,7 +2126,7 @@ function buyFood(id) {
     renderShop();
     updateBuffIndicator();
     checkAchievements();
-    showToast(f.emoji, 'Вкусно!', `${f.desc} (${sameTypeCount + 1}/2)`);
+    showToast(f.emoji, 'Вкусно!', f.desc + ' (' + (sameTypeCount + 1) + '/2)');
 }
 
 document.querySelectorAll('.shop-tab').forEach(tab => {
@@ -2150,8 +2146,8 @@ function updateSkinsModal() {
         const selected = state.currentSkin === skin.id;
         const card = document.createElement('div');
         card.className = 'skin-card' + (selected?' selected':'') + (!owned?' locked':'');
-        let priceText = owned && selected ? '✓ Выбран' : owned ? 'Выбрать' : skin.cost===0 ? 'Бесплатно' : `🐾 ${formatNum(skin.cost)}`;
-        card.innerHTML = `${!owned?'<div class="skin-lock">🔒</div>':''}<img src="${skin.image}" class="skin-image" onerror="this.style.display='none'; this.parentElement.innerHTML += '<div style=\\'font-size:36px\\'>${skin.emoji}</div>'"><div class="skin-name">${skin.name}</div><div class="skin-price">${priceText}</div>`;
+        let priceText = owned && selected ? '✓ Выбран' : owned ? 'Выбрать' : skin.cost===0 ? 'Бесплатно' : '🐾 ' + formatNum(skin.cost);
+        card.innerHTML = (owned ? '' : '<div class="skin-lock">🔒</div>') + '<div class="food-emoji">' + skin.emoji + '</div><div class="skin-name">' + skin.name + '</div><div class="skin-price">' + priceText + '</div>';
         card.addEventListener('click', () => handleSkinClick(skin));
         grid.appendChild(card);
     });
@@ -2188,10 +2184,10 @@ function updateAchModal() {
         const item = document.createElement('div');
         item.className = 'ach-item' + (sa.unlocked?' unlocked':'') + (sa.unlocked&&!sa.claimed?' claimable':'');
         let action = '';
-        if (sa.unlocked && !sa.claimed) action = `<button class="ach-action" data-id="${id}">+${formatNum(ach.reward)} 🐾</button>`;
-        else if (sa.claimed) action = `<button class="ach-action" disabled>✓</button>`;
-        else action = `<button class="ach-action" disabled>🔒</button>`;
-        item.innerHTML = `<div class="ach-icon">${ach.icon}</div><div class="ach-info"><div class="ach-name">${ach.name}</div><div class="ach-desc">${ach.desc}</div><div class="ach-reward">Награда: ${formatNum(ach.reward)} 🐾</div></div>${action}`;
+        if (sa.unlocked && !sa.claimed) action = '<button class="ach-action" data-id="' + id + '">+' + formatNum(ach.reward) + ' 🐾</button>';
+        else if (sa.claimed) action = '<button class="ach-action" disabled>✓</button>';
+        else action = '<button class="ach-action" disabled>🔒</button>';
+        item.innerHTML = '<div class="ach-icon">' + ach.icon + '</div><div class="ach-info"><div class="ach-name">' + ach.name + '</div><div class="ach-desc">' + ach.desc + '</div><div class="ach-reward">Награда: ' + formatNum(ach.reward) + ' 🐾</div></div>' + action;
         list.appendChild(item);
     }
     $('ach-count').textContent = count;
@@ -2201,7 +2197,6 @@ function updateAchModal() {
     });
 }
 
-// МИНИ-ИГРЫ
 $('games-btn').addEventListener('click', () => {
     initAudio();
     updateGamesModal();
@@ -2214,12 +2209,7 @@ function updateGamesModal() {
     MINI_GAMES.forEach(g => {
         const card = document.createElement('div');
         card.className = 'game-card';
-        card.innerHTML = `
-            <div class="game-emoji">${g.emoji}</div>
-            <div class="game-name">${g.name}</div>
-            <div class="game-desc">${g.desc}</div>
-            <div class="game-cost">Вход: ${g.cost} 🐾</div>
-        `;
+        card.innerHTML = '<div class="game-emoji">' + g.emoji + '</div><div class="game-name">' + g.name + '</div><div class="game-desc">' + g.desc + '</div><div class="game-cost">Вход: ' + g.cost + ' 🐾</div>';
         card.addEventListener('click', () => openMiniGame(g.id));
         grid.appendChild(card);
     });
@@ -2234,7 +2224,7 @@ function openMiniGame(id) {
     else if (id === 'crash') openCrashGame();
 }
 
-// ИГРА 1: ПОЙМАЙ РЫБКУ
+// === ИГРА 1: РЫБКА ===
 let fishGameActive = false;
 let fishCaught = 0;
 let fishTimeLeft = 0;
@@ -2264,13 +2254,11 @@ $('fish-start-btn').addEventListener('click', () => {
     $('fish-result').textContent = '';
     saveGame();
     updateUI();
-    
     fishInterval = setInterval(() => {
         fishTimeLeft--;
         $('fish-time').textContent = fishTimeLeft;
         if (fishTimeLeft <= 0) endFishGame();
     }, 1000);
-    
     fishSpawnInterval = setInterval(() => {
         if (!fishGameActive) return;
         spawnFallingFish();
@@ -2281,13 +2269,11 @@ function spawnFallingFish() {
     const area = $('fish-game-area');
     const fish = document.createElement('div');
     fish.className = 'falling-fish';
-    fish.style.cssText = 'position:absolute; font-size:32px; cursor:pointer; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3)); animation:fishFall linear forwards;';
     const fishes = ['🐟', '🐠', '🐡', '🦐'];
     fish.textContent = fishes[Math.floor(Math.random() * fishes.length)];
     fish.style.left = (Math.random() * 80 + 5) + '%';
     const duration = 1.5 + Math.random() * 1;
     fish.style.animationDuration = duration + 's';
-    
     fish.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
         if (!fishGameActive) return;
@@ -2297,7 +2283,6 @@ function spawnFallingFish() {
         if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
         fish.remove();
     });
-    
     fish.addEventListener('animationend', () => fish.remove());
     area.appendChild(fish);
 }
@@ -2307,14 +2292,12 @@ function endFishGame() {
     clearInterval(fishInterval);
     clearInterval(fishSpawnInterval);
     $('fish-game-area').innerHTML = '';
-    
     state.gamesPlayed++;
     let reward = fishCaught * 15;
-    let msg = `Поймано: ${fishCaught}/10. Награда: ${reward} 🐾`;
-    
+    let msg = 'Поймано: ' + fishCaught + '/10. Награда: ' + reward + ' 🐾';
     if (fishCaught >= 10) {
         reward *= 2;
-        msg = `🎉 ИДЕАЛЬНО! ${fishCaught}/10. Награда: ${reward} 🐾 (×2 бонус!)`;
+        msg = '🎉 ИДЕАЛЬНО! ' + fishCaught + '/10. Награда: ' + reward + ' 🐾 (×2 бонус!)';
         state.gamesWon++;
         playSound('win');
     } else if (fishCaught >= 5) {
@@ -2323,15 +2306,12 @@ function endFishGame() {
     } else {
         playSound('lose');
     }
-    
     state.balance += reward;
     state.totalEarned += reward;
     state.earnedSinceLastPrestige += reward;
-    
     $('fish-result').textContent = msg;
     $('fish-start-btn').disabled = false;
     $('fish-start-btn').textContent = '🎣 Играть ещё (50 🐾)';
-    
     saveGame();
     updateUI();
     checkAchievements();
@@ -2346,13 +2326,14 @@ function closeFishGame() {
     closeModal('fish-game-modal');
 }
 
-// ИГРА 2: УГАДАЙ КАРТОЧКУ
+// === ИГРА 2: КАРТОЧКИ ===
 let cardsGameActive = false;
 let cardsPrizeIndex = -1;
 
 function openCardsGame() {
     closeModal('games-modal');
     $('cards-bet').value = 100;
+    $('cards-bet').disabled = false;
     $('cards-bet-display').textContent = '100';
     $('cards-result').textContent = '';
     $('cards-game-area').innerHTML = '';
@@ -2374,7 +2355,7 @@ $('cards-start-btn').addEventListener('click', () => {
     if (cardsGameActive) return;
     const bet = parseInt($('cards-bet').value) || 100;
     if (bet < 50 || bet > state.balance) {
-        showToast('⚠️', 'Неверная ставка', `Мин: 50, Макс: ${formatNum(state.balance)}`);
+        showToast('⚠️', 'Неверная ставка', 'Мин: 50, Макс: ' + formatNum(state.balance));
         return;
     }
     state.balance -= bet;
@@ -2385,35 +2366,28 @@ $('cards-start-btn').addEventListener('click', () => {
     $('cards-result').textContent = 'Выбери карточку!';
     saveGame();
     updateUI();
-    
     const area = $('cards-game-area');
     area.innerHTML = '';
     for (let i = 0; i < 3; i++) {
         const card = document.createElement('div');
         card.className = 'flip-card';
-        card.style.cssText = 'width:80px; height:110px; position:relative; cursor:pointer; transform-style:preserve-3d; transition:transform 0.6s;';
-        card.innerHTML = `
-            <div style="position:absolute; inset:0; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:28px; background:linear-gradient(135deg, #667eea, #764ba2); color:white; backface-visibility:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.2);">❓</div>
-            <div class="card-back" data-idx="${i}" style="position:absolute; inset:0; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:36px; backface-visibility:hidden; transform:rotateY(180deg); border:3px solid var(--btn); background:white;"></div>
-        `;
+        card.innerHTML = '<div class="card-face card-front">❓</div><div class="card-face card-back" data-idx="' + i + '"></div>';
         card.addEventListener('click', () => flipCard(i, card, bet));
         area.appendChild(card);
     }
-}
+});
 
 function flipCard(idx, cardEl, bet) {
     if (!cardsGameActive || cardEl.classList.contains('flipped')) return;
     cardsGameActive = false;
-    
     const isWin = idx === cardsPrizeIndex;
     const back = cardEl.querySelector('.card-back');
     back.classList.add(isWin ? 'win' : 'lose');
     back.textContent = isWin ? '🏆' : '❌';
     cardEl.style.transform = 'rotateY(180deg)';
     cardEl.classList.add('flipped');
-    
     setTimeout(() => {
-        document.querySelectorAll('.flip-card').forEach((c, i) => {
+        document.querySelectorAll('#cards-game-area .flip-card').forEach((c, i) => {
             if (i !== idx) {
                 const b = c.querySelector('.card-back');
                 b.classList.add(i === cardsPrizeIndex ? 'win' : 'lose');
@@ -2423,7 +2397,6 @@ function flipCard(idx, cardEl, bet) {
             c.style.pointerEvents = 'none';
         });
     }, 400);
-    
     state.gamesPlayed++;
     if (isWin) {
         const winAmount = bet * 3;
@@ -2431,19 +2404,17 @@ function flipCard(idx, cardEl, bet) {
         state.totalEarned += winAmount;
         state.earnedSinceLastPrestige += winAmount;
         state.gamesWon++;
-        $('cards-result').textContent = `🎉 ПОБЕДА! +${formatNum(winAmount)} 🐾 (×3)`;
+        $('cards-result').textContent = '🎉 ПОБЕДА! +' + formatNum(winAmount) + ' 🐾 (×3)';
         playSound('win');
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     } else {
-        $('cards-result').textContent = `😿 Не повезло. -${formatNum(bet)} 🐾`;
+        $('cards-result').textContent = '😿 Не повезло. -' + formatNum(bet) + ' 🐾';
         playSound('lose');
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
     }
-    
     $('cards-start-btn').disabled = false;
     $('cards-start-btn').textContent = '🎴 Играть ещё';
     $('cards-bet').disabled = false;
-    
     saveGame();
     updateUI();
     checkAchievements();
@@ -2454,17 +2425,18 @@ function closeCardsGame() {
     closeModal('cards-game-modal');
 }
 
-// ИГРА 3: КОСТИ
+// === ИГРА 3: КОСТИ ===
 let diceGameActive = false;
 let diceBetType = null;
 
 function openDiceGame() {
     closeModal('games-modal');
     $('dice-bet').value = 100;
+    $('dice-bet').disabled = false;
     $('dice-bet-display').textContent = '100';
     $('dice-result').textContent = '';
     diceBetType = null;
-    document.querySelectorAll('.dice-bet-btn').forEach(btn => btn.classList.remove('selected'));
+    document.querySelectorAll('.dice-bet-btn').forEach(btn => { btn.classList.remove('selected'); btn.disabled = false; });
     const btn = $('dice-start-btn');
     btn.disabled = state.balance < 100;
     btn.textContent = state.balance >= 100 ? '🎲 Бросить кости' : 'Не хватает мурчиков!';
@@ -2481,6 +2453,7 @@ $('dice-bet').addEventListener('input', (e) => {
 
 document.querySelectorAll('.dice-bet-btn').forEach(btn => {
     btn.addEventListener('click', () => {
+        if (diceGameActive) return;
         document.querySelectorAll('.dice-bet-btn').forEach(b => b.classList.remove('selected'));
         btn.classList.add('selected');
         diceBetType = btn.dataset.bet;
@@ -2494,7 +2467,7 @@ $('dice-start-btn').addEventListener('click', () => {
     }
     const bet = parseInt($('dice-bet').value) || 100;
     if (bet < 50 || bet > state.balance) {
-        showToast('⚠️', 'Неверная ставка', `Мин: 50, Макс: ${formatNum(state.balance)}`);
+        showToast('⚠️', 'Неверная ставка', 'Мин: 50, Макс: ' + formatNum(state.balance));
         return;
     }
     state.balance -= bet;
@@ -2506,54 +2479,45 @@ $('dice-start-btn').addEventListener('click', () => {
     saveGame();
     updateUI();
     playSound('dice');
-    
     const dice1 = $('dice1');
     const dice2 = $('dice2');
-    const rotations = [
-        [0, 0], [0, -90], [0, -180], [0, 90], [-90, 0], [90, 0]
-    ];
-    
-    // Анимация броска
+    const rotations = [[0, 0], [0, -90], [0, -180], [0, 90], [-90, 0], [90, 0]];
     let spins = 0;
     const spinInterval = setInterval(() => {
         const r1 = Math.floor(Math.random() * 360);
         const r2 = Math.floor(Math.random() * 360);
-        dice1.style.transform = `rotateX(${r1}deg) rotateY(${r2}deg)`;
-        dice2.style.transform = `rotateX(${r2}deg) rotateY(${r1}deg)`;
+        dice1.style.transform = 'rotateX(' + r1 + 'deg) rotateY(' + r2 + 'deg)';
+        dice2.style.transform = 'rotateX(' + r2 + 'deg) rotateY(' + r1 + 'deg)';
         spins++;
         if (spins > 10) {
             clearInterval(spinInterval);
             const result1 = Math.floor(Math.random() * 6) + 1;
             const result2 = Math.floor(Math.random() * 6) + 1;
-            const [rx1, ry1] = rotations[result1 - 1];
-            const [rx2, ry2] = rotations[result2 - 1];
-            dice1.style.transform = `rotateX(${rx1}deg) rotateY(${ry1}deg)`;
-            dice2.style.transform = `rotateX(${rx2}deg) rotateY(${ry2}deg)`;
-            
+            const rot1 = rotations[result1 - 1];
+            const rot2 = rotations[result2 - 1];
+            dice1.style.transform = 'rotateX(' + rot1[0] + 'deg) rotateY(' + rot1[1] + 'deg)';
+            dice2.style.transform = 'rotateX(' + rot2[0] + 'deg) rotateY(' + rot2[1] + 'deg)';
             const sum = result1 + result2;
             state.gamesPlayed++;
-            
             let win = false;
             let multiplier = 0;
             if (diceBetType === 'low' && sum < 7) { win = true; multiplier = 2; }
             else if (diceBetType === 'high' && sum > 7) { win = true; multiplier = 2; }
             else if (diceBetType === 'seven' && sum === 7) { win = true; multiplier = 5; }
-            
             if (win) {
                 const winAmount = bet * multiplier;
                 state.balance += winAmount;
                 state.totalEarned += winAmount;
                 state.earnedSinceLastPrestige += winAmount;
                 state.gamesWon++;
-                $('dice-result').textContent = `🎉 ${result1}+${result2}=${sum}! +${formatNum(winAmount)} 🐾 (×${multiplier})`;
+                $('dice-result').textContent = '🎉 ' + result1 + '+' + result2 + '=' + sum + '! +' + formatNum(winAmount) + ' 🐾 (×' + multiplier + ')';
                 playSound('win');
                 if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
             } else {
-                $('dice-result').textContent = `😿 ${result1}+${result2}=${sum}. -${formatNum(bet)} 🐾`;
+                $('dice-result').textContent = '😿 ' + result1 + '+' + result2 + '=' + sum + '. -' + formatNum(bet) + ' 🐾';
                 playSound('lose');
                 if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
             }
-            
             diceGameActive = false;
             $('dice-start-btn').disabled = false;
             $('dice-start-btn').textContent = '🎲 Бросить ещё';
@@ -2571,7 +2535,7 @@ function closeDiceGame() {
     closeModal('dice-game-modal');
 }
 
-// ИГРА 4: САПЁР
+// === ИГРА 4: САПЁР ===
 let minesGameActive = false;
 let minesBet = 0;
 let minesRevealed = 0;
@@ -2581,6 +2545,7 @@ let minesField = [];
 function openMinesGame() {
     closeModal('games-modal');
     $('mines-bet').value = 100;
+    $('mines-bet').disabled = false;
     $('mines-bet-display').textContent = '100';
     $('mines-mult').textContent = '1.0';
     $('mines-result').textContent = '';
@@ -2617,7 +2582,7 @@ function renderMinesGrid() {
 $('mines-start-btn').addEventListener('click', () => {
     const bet = parseInt($('mines-bet').value) || 100;
     if (bet < 50 || bet > state.balance) {
-        showToast('⚠️', 'Неверная ставка', `Мин: 50, Макс: ${formatNum(state.balance)}`);
+        showToast('⚠️', 'Неверная ставка', 'Мин: 50, Макс: ' + formatNum(state.balance));
         return;
     }
     state.balance -= bet;
@@ -2625,8 +2590,6 @@ $('mines-start-btn').addEventListener('click', () => {
     minesRevealed = 0;
     minesMultiplier = 1;
     minesGameActive = true;
-    
-    // Генерируем поле с 5 минами
     minesField = Array(25).fill(false);
     let minesPlaced = 0;
     while (minesPlaced < 5) {
@@ -2636,11 +2599,12 @@ $('mines-start-btn').addEventListener('click', () => {
             minesPlaced++;
         }
     }
-    
     $('mines-start-btn').style.display = 'none';
     $('mines-cashout-btn').style.display = 'block';
     $('mines-bet').disabled = true;
     $('mines-result').textContent = '';
+    $('mines-mult').textContent = '1.0';
+    $('mines-cashout').textContent = '0';
     renderMinesGrid();
     saveGame();
     updateUI();
@@ -2651,23 +2615,18 @@ function revealMineCell(idx) {
     const cells = document.querySelectorAll('.mine-cell');
     const cell = cells[idx];
     if (cell.classList.contains('revealed') || cell.classList.contains('mine')) return;
-    
     if (minesField[idx]) {
-        // Мина!
         cell.classList.add('mine');
         cell.textContent = '💣';
         minesGameActive = false;
-        
-        // Показать все мины
         minesField.forEach((isMine, i) => {
             if (isMine) {
                 cells[i].classList.add('mine');
                 cells[i].textContent = '💣';
             }
         });
-        
         state.gamesPlayed++;
-        $('mines-result').textContent = `💥 БУМ! -${formatNum(minesBet)} 🐾`;
+        $('mines-result').textContent = '💥 БУМ! -' + formatNum(minesBet) + ' 🐾';
         $('mines-start-btn').style.display = 'block';
         $('mines-cashout-btn').style.display = 'none';
         $('mines-bet').disabled = false;
@@ -2677,7 +2636,6 @@ function revealMineCell(idx) {
         updateUI();
         checkAchievements();
     } else {
-        // Безопасно
         cell.classList.add('revealed');
         cell.textContent = '💎';
         minesRevealed++;
@@ -2699,8 +2657,7 @@ $('mines-cashout-btn').addEventListener('click', () => {
     state.earnedSinceLastPrestige += winAmount;
     state.gamesPlayed++;
     state.gamesWon++;
-    
-    $('mines-result').textContent = `💰 Забрал ${formatNum(winAmount)} 🐾 (×${minesMultiplier.toFixed(1)})`;
+    $('mines-result').textContent = '💰 Забрал ' + formatNum(winAmount) + ' 🐾 (×' + minesMultiplier.toFixed(1) + ')';
     $('mines-start-btn').style.display = 'block';
     $('mines-cashout-btn').style.display = 'none';
     $('mines-bet').disabled = false;
@@ -2716,12 +2673,13 @@ function closeMinesGame() {
     closeModal('mines-game-modal');
 }
 
-// ИГРА 5: СЛОТЫ
+// === ИГРА 5: СЛОТЫ ===
 let slotsSpinning = false;
 
 function openSlotsGame() {
     closeModal('games-modal');
     $('slots-bet').value = 100;
+    $('slots-bet').disabled = false;
     $('slots-bet-display').textContent = '100';
     $('slots-result').textContent = '';
     $('slot1').textContent = '❓';
@@ -2745,7 +2703,7 @@ $('slots-start-btn').addEventListener('click', () => {
     if (slotsSpinning) return;
     const bet = parseInt($('slots-bet').value) || 100;
     if (bet < 50 || bet > state.balance) {
-        showToast('⚠️', 'Неверная ставка', `Мин: 50, Макс: ${formatNum(state.balance)}`);
+        showToast('⚠️', 'Неверная ставка', 'Мин: 50, Макс: ' + formatNum(state.balance));
         return;
     }
     state.balance -= bet;
@@ -2755,11 +2713,8 @@ $('slots-start-btn').addEventListener('click', () => {
     $('slots-result').textContent = 'Крутим...';
     saveGame();
     updateUI();
-    
     const symbols = ['🍒', '🍋', '🍊', '🍇', '💎', '7️⃣'];
     const reels = [$('slot1'), $('slot2'), $('slot3')];
-    
-    // Анимация
     let spins = 0;
     const spinInterval = setInterval(() => {
         reels.forEach(reel => {
@@ -2771,20 +2726,16 @@ $('slots-start-btn').addEventListener('click', () => {
         if (spins > 20) {
             clearInterval(spinInterval);
             reels.forEach(reel => reel.classList.remove('spinning'));
-            
             const results = [
                 symbols[Math.floor(Math.random() * symbols.length)],
                 symbols[Math.floor(Math.random() * symbols.length)],
                 symbols[Math.floor(Math.random() * symbols.length)]
             ];
             reels.forEach((reel, i) => reel.textContent = results[i]);
-            
             state.gamesPlayed++;
-            
             let win = false;
             let multiplier = 0;
             if (results[0] === results[1] && results[1] === results[2]) {
-                // Джекпот
                 if (results[0] === '7️⃣') multiplier = 50;
                 else if (results[0] === '💎') multiplier = 20;
                 else multiplier = 10;
@@ -2793,22 +2744,20 @@ $('slots-start-btn').addEventListener('click', () => {
                 multiplier = 2;
                 win = true;
             }
-            
             if (win) {
                 const winAmount = bet * multiplier;
                 state.balance += winAmount;
                 state.totalEarned += winAmount;
                 state.earnedSinceLastPrestige += winAmount;
                 state.gamesWon++;
-                $('slots-result').textContent = `🎉 ${results.join(' ')}! +${formatNum(winAmount)} 🐾 (×${multiplier})`;
+                $('slots-result').textContent = '🎉 ' + results.join(' ') + '! +' + formatNum(winAmount) + ' 🐾 (×' + multiplier + ')';
                 playSound('win');
                 if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
             } else {
-                $('slots-result').textContent = `😿 ${results.join(' ')}. -${formatNum(bet)} 🐾`;
+                $('slots-result').textContent = '😿 ' + results.join(' ') + '. -' + formatNum(bet) + ' 🐾';
                 playSound('lose');
                 if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
             }
-            
             slotsSpinning = false;
             $('slots-start-btn').disabled = false;
             $('slots-start-btn').textContent = '🎰 Крутить ещё';
@@ -2825,7 +2774,7 @@ function closeSlotsGame() {
     closeModal('slots-game-modal');
 }
 
-// ИГРА 6: CRASH
+// === ИГРА 6: CRASH ===
 let crashActive = false;
 let crashMultiplier = 1;
 let crashInterval = null;
@@ -2835,6 +2784,7 @@ let crashPoint = 0;
 function openCrashGame() {
     closeModal('games-modal');
     $('crash-bet').value = 100;
+    $('crash-bet').disabled = false;
     $('crash-bet-display').textContent = '100';
     $('crash-result').textContent = '';
     $('crash-multiplier').textContent = '1.00×';
@@ -2856,35 +2806,30 @@ $('crash-start-btn').addEventListener('click', () => {
     if (crashActive) return;
     const bet = parseInt($('crash-bet').value) || 100;
     if (bet < 50 || bet > state.balance) {
-        showToast('⚠️', 'Неверная ставка', `Мин: 50, Макс: ${formatNum(state.balance)}`);
+        showToast('⚠️', 'Неверная ставка', 'Мин: 50, Макс: ' + formatNum(state.balance));
         return;
     }
     state.balance -= bet;
     crashBet = bet;
     crashActive = true;
     crashMultiplier = 1;
-    // Точка краша (экспоненциальное распределение)
     crashPoint = 1 + Math.random() * 5;
-    if (Math.random() < 0.1) crashPoint = 10 + Math.random() * 10; // 10% шанс на большой краш
-    
+    if (Math.random() < 0.1) crashPoint = 10 + Math.random() * 10;
     $('crash-start-btn').disabled = true;
     $('crash-cashout-btn').disabled = false;
     $('crash-bet').disabled = true;
     $('crash-result').textContent = '';
     saveGame();
     updateUI();
-    
     crashInterval = setInterval(() => {
         crashMultiplier += 0.05;
         $('crash-multiplier').textContent = crashMultiplier.toFixed(2) + '×';
         $('crash-line').style.height = Math.min(100, (crashMultiplier - 1) * 20) + '%';
-        
         if (crashMultiplier >= crashPoint) {
-            // Краш!
             clearInterval(crashInterval);
             crashActive = false;
             state.gamesPlayed++;
-            $('crash-result').textContent = `💥 КРАШ на ${crashPoint.toFixed(2)}×! -${formatNum(crashBet)} 🐾`;
+            $('crash-result').textContent = '💥 КРАШ на ' + crashPoint.toFixed(2) + '×! -' + formatNum(crashBet) + ' 🐾';
             $('crash-start-btn').disabled = false;
             $('crash-cashout-btn').disabled = true;
             $('crash-bet').disabled = false;
@@ -2907,8 +2852,7 @@ $('crash-cashout-btn').addEventListener('click', () => {
     state.earnedSinceLastPrestige += winAmount;
     state.gamesPlayed++;
     state.gamesWon++;
-    
-    $('crash-result').textContent = `💰 Забрал на ${crashMultiplier.toFixed(2)}×! +${formatNum(winAmount)} 🐾`;
+    $('crash-result').textContent = '💰 Забрал на ' + crashMultiplier.toFixed(2) + '×! +' + formatNum(winAmount) + ' 🐾';
     $('crash-start-btn').disabled = false;
     $('crash-cashout-btn').disabled = true;
     $('crash-bet').disabled = false;
@@ -2927,7 +2871,7 @@ function closeCrashGame() {
     closeModal('crash-game-modal');
 }
 
-// КЕЙСЫ
+// === КЕЙСЫ ===
 $('cases-btn').addEventListener('click', () => {
     initAudio();
     updateCasesModal();
@@ -2942,12 +2886,7 @@ function updateCasesModal() {
         const card = document.createElement('div');
         card.className = 'case-card';
         card.style.borderColor = c.color;
-        card.innerHTML = `
-            <div class="case-emoji">${c.emoji}</div>
-            <div class="case-name">${c.name}</div>
-            <div class="case-cost">🐾 ${formatNum(c.cost)}</div>
-            <button class="buy-btn" ${!can?'disabled':''} style="margin-top:8px;width:100%" data-id="${c.id}">Открыть</button>
-        `;
+        card.innerHTML = '<div class="case-emoji">' + c.emoji + '</div><div class="case-name">' + c.name + '</div><div class="case-cost">🐾 ' + formatNum(c.cost) + '</div><button class="buy-btn" ' + (!can?'disabled':'') + ' style="margin-top:8px;width:100%" data-id="' + c.id + '">Открыть</button>';
         card.querySelector('button').addEventListener('click', () => openCase(c.id));
         grid.appendChild(card);
     });
@@ -2960,24 +2899,14 @@ function openCase(caseId) {
     state.casesOpened++;
     saveGame();
     updateUI();
-    
     closeModal('cases-modal');
-    
-    // Анимация открытия
     const content = $('case-opening-content');
-    content.innerHTML = `
-        <div class="case-box">${caseData.emoji}</div>
-        <div style="font-size:16px; font-weight:bold;">Открываем...</div>
-    `;
+    content.innerHTML = '<div class="case-box">' + caseData.emoji + '</div><div style="font-size:16px; font-weight:bold;">Открываем...</div>';
     openModal('case-opening-modal');
-    
     setTimeout(() => {
-        // Определяем награду
         const roll = Math.random();
         let reward = null;
         let rewardType = '';
-        
-        // Компаньоны
         let cumulativeChance = 0;
         for (const comp of COMPANIONS) {
             cumulativeChance += comp.chance;
@@ -2987,8 +2916,6 @@ function openCase(caseId) {
                 break;
             }
         }
-        
-        // Ауры
         if (!reward) {
             cumulativeChance = 0;
             for (const aura of AURAS) {
@@ -3000,17 +2927,13 @@ function openCase(caseId) {
                 }
             }
         }
-        
-        // Мурчики (если ничего не выпало)
         if (!reward) {
             const amounts = [100, 500, 1000, 5000, 10000];
             const amount = amounts[Math.floor(Math.random() * amounts.length)];
-            reward = { emoji:'🐾', name:`${formatNum(amount)} мурчиков`, rarity:'common' };
+            reward = { emoji:'🐾', name: formatNum(amount) + ' мурчиков', rarity:'common' };
             rewardType = 'balance';
             reward.amount = amount;
         }
-        
-        // Добавляем в инвентарь
         if (rewardType === 'companion') {
             state.ownedCompanions.push(reward.id);
             updateCompanions();
@@ -3022,13 +2945,10 @@ function openCase(caseId) {
             state.totalEarned += reward.amount;
             state.earnedSinceLastPrestige += reward.amount;
         }
-        
-        content.innerHTML = `
-            <div class="case-reveal">${reward.emoji}</div>
-            <div class="case-reward-text rarity-${reward.rarity}">${reward.name}</div>
-            <div style="font-size:12px; color:var(--hint);">${rewardType === 'companion' ? `+${reward.bonus}/сек пассивно` : rewardType === 'aura' ? `+${(reward.bonus*100).toFixed(0)}% к доходу` : ''}</div>
-        `;
-        
+        let bonusText = '';
+        if (rewardType === 'companion') bonusText = '+' + reward.bonus + '/сек пассивно';
+        else if (rewardType === 'aura') bonusText = '+' + (reward.bonus*100).toFixed(0) + '% к доходу';
+        content.innerHTML = '<div class="case-reveal">' + reward.emoji + '</div><div class="case-reward-text rarity-' + reward.rarity + '">' + reward.name + '</div><div style="font-size:12px; color:var(--hint);">' + bonusText + '</div>';
         playSound('win');
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         saveGame();
@@ -3037,7 +2957,7 @@ function openCase(caseId) {
     }, 2000);
 }
 
-// КОМПАНЬОНЫ
+// === КОМПАНЬОНЫ ===
 $('companions-btn').addEventListener('click', () => {
     initAudio();
     updateCompanionsModal();
@@ -3047,37 +2967,22 @@ $('companions-btn').addEventListener('click', () => {
 function updateCompanionsModal() {
     const grid = $('companions-grid');
     grid.innerHTML = '';
-    
-    // Компаньоны
     COMPANIONS.forEach(comp => {
         const owned = state.ownedCompanions.includes(comp.id);
         const card = document.createElement('div');
-        card.className = `companion-card rarity-${comp.rarity} ${owned ? '' : 'locked'}`;
-        card.innerHTML = `
-            <div class="companion-emoji">${comp.emoji}</div>
-            <div class="companion-name">${comp.name}</div>
-            <div class="companion-bonus">+${comp.bonus}/сек</div>
-            <div style="font-size:10px; color:var(--hint); margin-top:4px;">${owned ? '✓ Есть' : 'Из кейса'}</div>
-        `;
+        card.className = 'companion-card rarity-' + comp.rarity + (owned ? '' : ' locked');
+        card.innerHTML = '<div class="companion-emoji">' + comp.emoji + '</div><div class="companion-name">' + comp.name + '</div><div class="companion-bonus">+' + comp.bonus + '/сек</div><div style="font-size:10px; color:var(--hint); margin-top:4px;">' + (owned ? '✓ Есть' : 'Из кейса') + '</div>';
         grid.appendChild(card);
     });
-    
-    // Ауры
     AURAS.forEach(aura => {
         const owned = state.ownedAuras.includes(aura.id);
         const card = document.createElement('div');
-        card.className = `companion-card rarity-${aura.rarity} ${owned ? '' : 'locked'}`;
-        card.innerHTML = `
-            <div class="companion-emoji">${aura.emoji}</div>
-            <div class="companion-name">${aura.name}</div>
-            <div class="companion-bonus">+${(aura.bonus*100).toFixed(0)}% доход</div>
-            <div style="font-size:10px; color:var(--hint); margin-top:4px;">${owned ? '✓ Есть' : 'Из кейса'}</div>
-        `;
+        card.className = 'companion-card rarity-' + aura.rarity + (owned ? '' : ' locked');
+        card.innerHTML = '<div class="companion-emoji">' + aura.emoji + '</div><div class="companion-name">' + aura.name + '</div><div class="companion-bonus">+' + (aura.bonus*100).toFixed(0) + '% доход</div><div style="font-size:10px; color:var(--hint); margin-top:4px;">' + (owned ? '✓ Есть' : 'Из кейса') + '</div>';
         grid.appendChild(card);
     });
 }
 
-// ОБЩИЕ МОДАЛКИ
 function openModal(id) { $(id).classList.add('active'); }
 function closeModal(id) { $(id).classList.remove('active'); }
 window.closeModal = closeModal;
