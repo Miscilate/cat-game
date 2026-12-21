@@ -94,111 +94,45 @@ main {
     position: relative;
     overflow: hidden;
     min-height: 0;
-    perspective: 800px;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    transition: background-image 0.5s ease;
 }
-/* 3D-фон комнаты */
-.room-3d {
+.room-tabs-top {
     position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, #f5e6d3 0%, #e8d4b8 100%);
-    transform-style: preserve-3d;
-}
-.room-wall {
-    position: absolute;
-    inset: 0;
-    background: 
-        repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(139,69,19,0.03) 50px, rgba(139,69,19,0.03) 51px),
-        repeating-linear-gradient(0deg, transparent, transparent 50px, rgba(139,69,19,0.03) 50px, rgba(139,69,19,0.03) 51px),
-        linear-gradient(180deg, #f5e6d3 0%, #e8d4b8 100%);
-    transform: translateZ(-50px) scale(1.1);
-}
-.room-floor {
-    position: absolute;
-    bottom: 0;
-    left: -10%;
-    right: -10%;
-    height: 35%;
-    background: 
-        repeating-linear-gradient(90deg, #DEB887 0px, #DEB887 40px, #C19A6B 40px, #C19A6B 42px),
-        linear-gradient(180deg, #DEB887 0%, #A0825A 100%);
-    transform: rotateX(45deg);
-    transform-origin: bottom;
-    box-shadow: 0 -10px 30px rgba(0,0,0,0.2);
-    border-top: 3px solid #8B4513;
-}
-.room-floor::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 15px;
-    background: linear-gradient(180deg, rgba(0,0,0,0.15), transparent);
-}
-.window-3d {
-    position: absolute;
-    top: 20px; left: 50%;
-    transform: translateX(-50%) translateZ(10px);
-    width: 120px; height: 90px;
-    background: linear-gradient(180deg, #87CEEB 0%, #B0E0E6 50%, #E0F6FF 100%);
-    border: 5px solid #8B4513;
-    border-radius: 10px;
-    box-shadow: 
-        inset 0 0 20px rgba(255,255,255,0.5),
-        0 8px 20px rgba(0,0,0,0.2),
-        0 0 0 3px #654321;
-    overflow: hidden;
-}
-.window-3d::before {
-    content: '';
-    position: absolute;
-    top: 50%; left: 0; right: 0;
-    height: 4px;
-    background: #8B4513;
-    transform: translateY(-50%);
-}
-.window-3d::after {
-    content: '';
-    position: absolute;
-    left: 50%; top: 0; bottom: 0;
-    width: 4px;
-    background: #8B4513;
+    top: 10px;
+    left: 50%;
     transform: translateX(-50%);
-}
-.cloud {
-    position: absolute;
-    background: white;
-    border-radius: 50px;
-    opacity: 0.8;
-    animation: cloudFloat 20s linear infinite;
-}
-.cloud:nth-child(1) { width: 40px; height: 20px; top: 15px; left: 10px; animation-duration: 25s; }
-.cloud:nth-child(2) { width: 30px; height: 15px; top: 35px; left: 60px; animation-duration: 30s; animation-delay: -10s; }
-@keyframes cloudFloat {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(150px); }
-}
-.room-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.room-item-placed {
-    position: absolute;
-    cursor: pointer;
-    pointer-events: auto;
-    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
-    animation: itemAppear 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     display: flex;
-    align-items: center;
-    justify-content: center;
+    gap: 6px;
+    z-index: 5;
+    background: rgba(255,255,255,0.85);
+    padding: 4px;
+    border-radius: 14px;
+    backdrop-filter: blur(10px);
 }
-@keyframes itemAppear {
-    from { transform: scale(0) rotate(-180deg); opacity: 0; }
-    to { transform: scale(1) rotate(0); opacity: 1; }
+.room-tab-top {
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
 }
-.room-item-placed:active { transform: scale(1.15); }
+.room-tab-top.active {
+    background: var(--btn);
+    color: white;
+}
 .cat-container {
     position: relative;
     z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: center;
+    margin-top: 40px;
 }
 .cat-btn {
     width: 130px; height: 130px;
@@ -298,7 +232,7 @@ main {
 }
 .buff-indicator {
     position: absolute;
-    top: 10px; left: 10px;
+    top: 50px; left: 10px;
     background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
     color: white;
     padding: 6px 12px;
@@ -310,7 +244,7 @@ main {
 }
 .prestige-progress {
     position: absolute;
-    top: 10px; right: 10px;
+    top: 50px; right: 10px;
     background: rgba(175,82,222,0.9);
     color: white;
     padding: 6px 12px;
@@ -322,7 +256,7 @@ main {
 }
 .luck-indicator {
     position: absolute;
-    top: 45px; right: 10px;
+    top: 85px; right: 10px;
     background: linear-gradient(135deg, #ffd93d, #ff9500);
     color: white;
     padding: 6px 12px;
@@ -469,8 +403,8 @@ main {
     margin-top: 8px;
 }
 .claim-btn:disabled { background: var(--hint); opacity: 0.6; cursor: not-allowed; }
-.skins-grid, .room-grid, .food-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.skin-card, .room-item-card, .food-card {
+.skins-grid, .food-grid, .games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.skin-card, .food-card, .game-card {
     background: var(--sec);
     border-radius: 12px;
     padding: 10px;
@@ -480,14 +414,16 @@ main {
     transition: all 0.2s;
     position: relative;
 }
-.skin-card.selected, .room-item-card.selected { border-color: var(--btn); background: var(--bg); }
-.skin-card.locked, .room-item-card.locked { opacity: 0.7; }
+.skin-card.selected { border-color: var(--btn); background: var(--bg); }
+.skin-card.locked { opacity: 0.7; }
 .skin-image { width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin: 0 auto 4px; border: 2px solid white; }
-.skin-name, .room-item-name, .food-name { font-size: 12px; font-weight: bold; margin-bottom: 3px; }
-.skin-price, .room-item-price, .food-price { font-size: 11px; color: var(--hint); }
+.skin-name, .food-name, .game-name { font-size: 12px; font-weight: bold; margin-bottom: 3px; }
+.skin-price, .food-price { font-size: 11px; color: var(--hint); }
 .skin-card.selected .skin-price { color: var(--btn); }
 .skin-lock { position: absolute; top: 4px; right: 4px; font-size: 12px; }
-.room-item-emoji, .food-emoji { font-size: 36px; margin-bottom: 4px; }
+.food-emoji, .game-emoji { font-size: 36px; margin-bottom: 4px; }
+.game-desc { font-size: 10px; color: var(--hint); margin-bottom: 6px; min-height: 24px; }
+.game-cost { font-size: 12px; font-weight: bold; color: var(--accent); }
 .prestige-info { text-align: center; padding: 10px 0; }
 .prestige-big-emoji { font-size: 55px; margin-bottom: 10px; }
 .prestige-reward { font-size: 24px; font-weight: bold; color: var(--prestige); margin: 8px 0; }
@@ -618,17 +554,6 @@ main {
     box-shadow: 0 8px 30px rgba(0,0,0,0.3), inset 0 0 20px rgba(0,0,0,0.1);
     transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
 }
-.wheel::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: repeating-conic-gradient(
-        from 0deg,
-        transparent 0deg 44deg,
-        rgba(255,255,255,0.3) 44deg 46deg
-    );
-}
 .wheel-center {
     position: absolute;
     top: 50%; left: 50%;
@@ -665,107 +590,105 @@ main {
     margin-top: 10px;
 }
 .spin-btn:disabled { background: var(--hint); opacity: 0.6; cursor: not-allowed; }
-.placement-grid {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 4px;
-    margin: 12px 0;
+
+/* Мини-игра: Поймай рыбку */
+.fish-game-area {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    background: linear-gradient(180deg, #87CEEB 0%, #4682B4 100%);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 10px 0;
+    border: 3px solid var(--btn);
 }
-.placement-cell {
-    aspect-ratio: 1;
-    background: transparent;
-    border: 2px dashed rgba(255,255,255,0.4);
-    border-radius: 6px;
+.falling-fish {
+    position: absolute;
+    font-size: 32px;
+    cursor: pointer;
+    user-select: none;
+    animation: fishFall linear forwards;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+@keyframes fishFall {
+    from { transform: translateY(-40px); }
+    to { transform: translateY(320px); }
+}
+.fish-game-hud {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: var(--sec);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-weight: bold;
+    font-size: 14px;
+}
+.start-game-btn {
+    width: 100%;
+    background: var(--success);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+.start-game-btn:disabled { background: var(--hint); opacity: 0.6; }
+
+/* Мини-игра: Угадай карточку */
+.cards-game-area {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 15px 0;
+    perspective: 1000px;
+}
+.flip-card {
+    width: 80px;
+    height: 110px;
+    position: relative;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.6s;
+}
+.flip-card.flipped { transform: rotateY(180deg); }
+.flip-card.disabled { pointer-events: none; opacity: 0.7; }
+.card-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 16px;
-    cursor: pointer;
-    transition: all 0.2s;
-    position: relative;
+    font-size: 36px;
+    backface-visibility: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
-.placement-cell:hover { 
-    border-color: var(--btn); 
-    background: rgba(51,144,236,0.15);
+.card-front {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-size: 28px;
 }
-.placement-cell.occupied { 
-    background: rgba(52,199,89,0.2); 
-    border-color: var(--success);
-    border-style: solid;
+.card-back {
+    background: white;
+    transform: rotateY(180deg);
+    border: 3px solid var(--btn);
 }
-.room-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
-.room-tab {
-    flex: 1;
-    background: var(--sec);
-    border: 2px solid transparent;
-    border-radius: 10px;
-    padding: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-.room-tab.active { background: var(--btn); color: white; border-color: var(--btn); }
-.remove-actions { display: flex; gap: 8px; margin-top: 12px; }
-.remove-actions button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; }
-.btn-keep { background: var(--success); color: white; }
-.btn-sell { background: var(--accent); color: white; }
-.edit-toggle {
+.card-back.win { border-color: var(--success); background: #e8f5e9; }
+.card-back.lose { border-color: var(--danger); background: #ffebee; }
+.bet-input {
     width: 100%;
-    background: var(--btn);
-    color: white;
-    border: none;
-    border-radius: 10px;
     padding: 10px;
-    font-weight: bold;
-    font-size: 14px;
-    cursor: pointer;
-    margin-bottom: 10px;
-}
-.edit-toggle.active {
-    background: var(--accent);
-}
-.inventory-section {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(0,0,0,0.1);
-}
-.inventory-title {
-    font-size: 13px;
-    font-weight: bold;
-    margin-bottom: 8px;
-    color: var(--hint);
-}
-.inventory-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-}
-.inventory-item {
-    background: var(--sec);
-    border-radius: 8px;
-    padding: 6px;
+    border: 2px solid var(--sec);
+    border-radius: 10px;
+    font-size: 16px;
     text-align: center;
-    cursor: pointer;
-    border: 2px solid transparent;
-    transition: all 0.2s;
-    position: relative;
-}
-.inventory-item.selected {
-    border-color: var(--accent);
-    background: rgba(255,149,0,0.1);
-}
-.inventory-item .inv-emoji { font-size: 24px; }
-.inventory-item .inv-count {
-    position: absolute;
-    top: -4px; right: -4px;
-    background: var(--accent);
-    color: white;
-    font-size: 10px;
-    font-weight: bold;
-    border-radius: 8px;
-    padding: 1px 5px;
-    min-width: 16px;
+    margin: 10px 0;
+    background: var(--bg);
+    color: var(--text);
 }
 </style>
 </head>
@@ -780,7 +703,7 @@ main {
         <div class="header-actions">
             <button class="icon-btn" id="bonus-btn">🎁<span class="badge" id="bonus-badge" style="display:none">!</span></button>
             <button class="icon-btn" id="ach-btn">🏆<span class="badge" id="ach-badge" style="display:none">!</span></button>
-            <button class="icon-btn" id="room-btn">🏠</button>
+            <button class="icon-btn" id="games-btn">🎮</button>
             <button class="icon-btn" id="skins-btn">🎨</button>
             <button class="icon-btn" id="wheel-btn">🎰</button>
             <button class="icon-btn" id="prestige-btn">💎</button>
@@ -791,25 +714,19 @@ main {
 </header>
 
 <main id="game-area">
+    <div class="room-tabs-top">
+        <button class="room-tab-top active" data-room="living">🛋️ Гостиная</button>
+        <button class="room-tab-top" data-room="kitchen">🍳 Кухня</button>
+    </div>
     <div class="buff-indicator" id="buff-indicator" style="display:none"></div>
     <div class="prestige-progress" id="prestige-progress" style="display:none">💎 0%</div>
     <div class="luck-indicator" id="luck-indicator" style="display:none">🍀 ×2</div>
-    <div class="room-bg" id="room-bg">
-        <div class="room-3d">
-            <div class="room-wall"></div>
-            <div class="room-floor"></div>
-        </div>
-        <div class="window-3d">
-            <div class="cloud"></div>
-            <div class="cloud"></div>
-        </div>
-    </div>
     <div class="cat-container">
         <div class="cat-glow"></div>
         <button class="cat-btn" id="cat-btn">
             <img id="cat-image" src="" alt="Cat">
         </button>
-        <button class="feed-btn" id="feed-btn">🍽️ Покормить</button>
+        <button class="feed-btn" id="feed-btn" style="display:none">🍽️ Покормить</button>
     </div>
 </main>
 
@@ -817,11 +734,11 @@ main {
     <div class="shop-tabs">
         <button class="shop-tab active" data-tab="upgrades">⬆️ Бафы</button>
         <button class="shop-tab" data-tab="food">🍽️ Еда</button>
-        <button class="shop-tab" data-tab="room">🏠 Комната</button>
     </div>
     <div id="shop-content"></div>
 </div>
 
+<!-- Модалки -->
 <div class="modal-overlay" id="bonus-modal">
     <div class="modal">
         <div class="modal-title">🎁 Ежедневный бонус</div>
@@ -844,50 +761,6 @@ main {
     </div>
 </div>
 
-<div class="modal-overlay" id="room-modal">
-    <div class="modal">
-        <div class="modal-title">🏠 Моя комната</div>
-        <div class="room-tabs" id="room-tabs">
-            <button class="room-tab active" data-room="living">🛋️ Гостиная</button>
-            <button class="room-tab" data-room="kitchen">🍳 Кухня</button>
-        </div>
-        <button class="edit-toggle" id="edit-toggle">✏️ Режим редактирования</button>
-        <div id="room-placed"></div>
-        <div class="inventory-section">
-            <div class="inventory-title">📦 Инвентарь:</div>
-            <div class="inventory-grid" id="inventory-grid"></div>
-        </div>
-        <button class="modal-close" onclick="closeModal('room-modal')">Закрыть</button>
-    </div>
-</div>
-
-<div class="modal-overlay" id="placement-modal">
-    <div class="modal">
-        <div class="modal-title">📍 Тапни по клетке</div>
-        <div style="text-align:center; font-size: 40px; margin: 8px 0;" id="placement-emoji"></div>
-        <div style="text-align:center; font-size: 13px; color: var(--hint); margin-bottom: 8px;" id="placement-name"></div>
-        <div class="placement-grid" id="placement-grid"></div>
-        <button class="modal-close" onclick="closeModal('placement-modal')">Отмена</button>
-    </div>
-</div>
-
-<div class="modal-overlay" id="remove-modal">
-    <div class="modal">
-        <div class="modal-title">🗑️ Убрать предмет</div>
-        <div style="text-align: center; font-size: 55px; margin: 12px 0;" id="remove-emoji"></div>
-        <div style="text-align: center; font-size: 15px; margin-bottom: 12px;" id="remove-name"></div>
-        <div style="text-align: center; font-size: 12px; color: var(--hint); margin-bottom: 12px;">
-            Сохранить = вернуть в инвентарь<br>
-            Продать = получить 50% стоимости
-        </div>
-        <div class="remove-actions">
-            <button class="btn-keep" id="btn-keep">📦 Сохранить</button>
-            <button class="btn-sell" id="btn-sell">💰 Продать 50%</button>
-        </div>
-        <button class="modal-close" onclick="closeModal('remove-modal')">Отмена</button>
-    </div>
-</div>
-
 <div class="modal-overlay" id="food-modal">
     <div class="modal">
         <div class="modal-title">🍽️ Покормить котика</div>
@@ -906,7 +779,7 @@ main {
             <div class="prestige-desc">Каждый кристалл = <b>+5%</b> к доходу навсегда.</div>
             <div class="prestige-current">У вас: 💎 <span id="prestige-current-crystals">0</span> (×<span id="prestige-current-mult">1.00</span>)</div>
             <button class="prestige-btn" id="do-prestige-btn">Сбросить и получить 💎</button>
-            <div class="warning-text">⚠️ Сбросятся: мурчики, уровни бафов.<br>Останутся: скины, кристаллы, комната.</div>
+            <div class="warning-text">⚠️ Сбросятся: мурчики, уровни бафов.<br>Останутся: скины, кристаллы, серия бонусов.</div>
         </div>
         <button class="modal-close" onclick="closeModal('prestige-modal')">Закрыть</button>
     </div>
@@ -928,7 +801,7 @@ main {
 <div class="modal-overlay" id="ach-modal">
     <div class="modal">
         <div class="modal-title">🏆 Достижения</div>
-        <div class="ach-progress">Открыто: <b><span id="ach-count">0</span> / <span id="ach-total">20</span></b></div>
+        <div class="ach-progress">Открыто: <b><span id="ach-count">0</span> / <span id="ach-total">18</span></b></div>
         <div class="ach-list" id="ach-list"></div>
         <button class="modal-close" onclick="closeModal('ach-modal')">Закрыть</button>
     </div>
@@ -948,6 +821,45 @@ main {
             <button class="spin-btn" id="spin-btn">🎲 Крутить!</button>
         </div>
         <button class="modal-close" onclick="closeModal('wheel-modal')">Закрыть</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="games-modal">
+    <div class="modal">
+        <div class="modal-title">🎮 Мини-игры</div>
+        <div class="games-grid" id="games-grid"></div>
+        <button class="modal-close" onclick="closeModal('games-modal')">Закрыть</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="fish-game-modal">
+    <div class="modal">
+        <div class="modal-title">🐟 Поймай рыбку!</div>
+        <div class="fish-game-hud">
+            <div>Поймано: <span id="fish-caught">0</span>/10</div>
+            <div>Время: <span id="fish-time">20</span>с</div>
+        </div>
+        <div class="fish-game-area" id="fish-game-area"></div>
+        <div id="fish-result" style="text-align:center; font-size:14px; margin:8px 0; min-height:20px;"></div>
+        <button class="start-game-btn" id="fish-start-btn">🎣 Начать игру (50 🐾)</button>
+        <button class="modal-close" onclick="closeFishGame()">Закрыть</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="cards-game-modal">
+    <div class="modal">
+        <div class="modal-title">🃏 Угадай карточку</div>
+        <div style="text-align:center; font-size:13px; color:var(--hint); margin-bottom:10px;">
+            Одна карточка скрывает приз ×3 от ставки!<br>Шанс 1 из 3.
+        </div>
+        <div style="text-align:center; font-size:13px; margin-bottom:8px;">
+            Твоя ставка: <b id="cards-bet-display">100</b> 🐾
+        </div>
+        <input type="number" class="bet-input" id="cards-bet" value="100" min="50" step="50">
+        <div class="cards-game-area" id="cards-game-area"></div>
+        <div id="cards-result" style="text-align:center; font-size:14px; margin:8px 0; min-height:20px;"></div>
+        <button class="start-game-btn" id="cards-start-btn">🎴 Разложить карточки</button>
+        <button class="modal-close" onclick="closeCardsGame()">Закрыть</button>
     </div>
 </div>
 
@@ -974,8 +886,6 @@ tg.ready();
 
 let audioCtx = null;
 let soundEnabled = true;
-let purrTimeout = null;
-let isPurring = false;
 
 function initAudio() {
     if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
@@ -1004,10 +914,11 @@ function playSound(type) {
     else if (type === 'warning') make(200, 0.15, 'square', 0.1);
     else if (type === 'spin') { for(let i=0;i<8;i++) make(300+i*50, 0.1, 'triangle', 0.1, i*0.1); }
     else if (type === 'purr') {
-        for (let i = 0; i < 10; i++) {
-            make(30 + Math.random()*10, 0.1, 'sawtooth', 0.08, i * 0.1);
-        }
+        for (let i = 0; i < 10; i++) make(30 + Math.random()*10, 0.1, 'sawtooth', 0.08, i * 0.1);
     }
+    else if (type === 'catch') { make(800, 0.1, 'sine', 0.2); make(1200, 0.15, 'sine', 0.2, 0.05); }
+    else if (type === 'win') { [523,659,784,1047].forEach((f,i) => make(f, 0.3, 'triangle', 0.2, i*0.08)); }
+    else if (type === 'lose') { make(300, 0.3, 'sawtooth', 0.15); make(200, 0.3, 'sawtooth', 0.15, 0.2); }
 }
 
 const ACHIEVEMENTS = {
@@ -1029,8 +940,8 @@ const ACHIEVEMENTS = {
     speed_click: { icon:'⚡', name:'Скорострел', desc:'10 кликов за 5 сек', reward:500, check: s=>s.maxClicksIn5Sec>=10 },
     first_feed: { icon:'🍽️', name:'Первое кормление', desc:'Покормить котика', reward:50, check: s=>s.fedCount>=1 },
     feed_10: { icon:'❤️', name:'Заботливый хозяин', desc:'10 кормлений', reward:300, check: s=>s.fedCount>=10 },
-    first_room_item: { icon:'🏠', name:'Дизайнер', desc:'Купить предмет', reward:200, check: s=>Object.values(s.ownedRoomItems).reduce((a,b)=>a+b,0)>=1 },
-    room_full: { icon:'🎨', name:'Уютный дом', desc:'10 предметов', reward:2000, check: s=>s.placedRoomItems.length>=10 }
+    games_5: { icon:'🎮', name:'Игроман', desc:'Сыграть 5 мини-игр', reward:500, check: s=>s.gamesPlayed>=5 },
+    games_win_3: { icon:'🏆', name:'Победитель', desc:'Выиграть 3 мини-игры', reward:1000, check: s=>s.gamesWon>=3 }
 };
 
 const SKINS = [
@@ -1053,51 +964,30 @@ const FOOD = [
     { id:'treat', emoji:'🍖', name:'Лакомство', cost:500, buff:3, duration:180, desc:'×3 всё на 3мин' }
 ];
 
-const ROOM_CATALOG = {
-    plant:   { emoji:'🪴', name:'Растение', cost:200, room:'living', size:1 },
-    bamboo:  { emoji:'🎍', name:'Бамбук', cost:400, room:'living', size:1 },
-    tree:    { emoji:'🌳', name:'Дерево', cost:800, room:'living', size:2 },
-    lamp:    { emoji:'💡', name:'Лампа', cost:500, room:'living', size:1 },
-    picture: { emoji:'🖼️', name:'Картина', cost:1000, room:'living', size:1 },
-    bookshelf:{ emoji:'📚', name:'Книжный шкаф', cost:2000, room:'living', size:2 },
-    clock:   { emoji:'🕰️', name:'Часы', cost:3000, room:'living', size:2 },
-    rug:     { emoji:'🟫', name:'Ковёр', cost:1500, room:'living', size:3, flat:true },
-    sofa:    { emoji:'🛋️', name:'Диван', cost:5000, room:'living', size:2 },
-    teddy:   { emoji:'🧸', name:'Мишка', cost:2500, room:'living', size:1 },
-    mirror:  { emoji:'🪞', name:'Зеркало', cost:3500, room:'living', size:2 },
-    balloon: { emoji:'🎈', name:'Шарик', cost:300, room:'living', size:0 },
-    nest:    { emoji:'🪹', name:'Гнездо', cost:4000, room:'living', size:1 },
-    tv:      { emoji:'📺', name:'Телевизор', cost:6000, room:'living', size:2 },
-    candle:  { emoji:'🕯️', name:'Свеча', cost:700, room:'living', size:0 },
-    fridge:  { emoji:'🧊', name:'Холодильник', cost:3000, room:'kitchen', size:2 },
-    stove:   { emoji:'🍳', name:'Плита', cost:4000, room:'kitchen', size:2 },
-    cake:    { emoji:'🎂', name:'Торт', cost:2000, room:'kitchen', size:1 },
-    coffee:  { emoji:'☕', name:'Кофе', cost:1500, room:'kitchen', size:0 },
-    bowl:    { emoji:'🥣', name:'Миска', cost:800, room:'kitchen', size:1 },
-    plates:  { emoji:'🍽️', name:'Сервиз', cost:1200, room:'kitchen', size:1 },
-    teapot:  { emoji:'🫖', name:'Чайник', cost:1800, room:'kitchen', size:1 }
-};
+const MINI_GAMES = [
+    { id:'fish', emoji:'🐟', name:'Поймай рыбку', desc:'Лови падающих рыбок! 10 за раунд', cost:50 },
+    { id:'cards', emoji:'🃏', name:'Угадай карточку', desc:'Найди приз среди 3 карточек', cost:100 }
+];
 
 const BONUS_REWARDS = [20, 50, 100, 200, 400, 800, 2000];
 
 const TUTORIAL_SLIDES = [
-    { emoji:'🐱', title:'Привет!', text:'Мурчальный Котик — твой виртуальный питомец. Гладь, корми, обустраивай!' },
-    { emoji:'👆', title:'Кликай!', text:'Тапай по котику для мурчиков 🐾. Покупай бафы в магазине.' },
-    { emoji:'🍽️', title:'Корми!', text:'Кнопка «Покормить» даёт баффы. Удерживай котика 1 сек для мурчания!' },
-    { emoji:'🏠', title:'Обустраивай!', text:'Покупай украшения, размещай в комнате. Лежанка появится на ур.10!' },
-    { emoji:'💎', title:'Престиж!', text:'Сбрось прогресс ради кристаллов 💎 (+5% к доходу навсегда)!' }
+    { emoji:'🐱', title:'Привет!', text:'Мурчальный Котик — твой виртуальный питомец. Гладь, корми, играй!' },
+    { emoji:'🛋️', title:'Две комнаты', text:'Гостиная — для отдыха и мини-игр. Кухня — чтобы покормить котика!' },
+    { emoji:'👆', title:'Кликай!', text:'Тапай по котику для мурчиков 🐾. Удерживай 1 сек для мурчания!' },
+    { emoji:'🎮', title:'Мини-игры', text:'Играй и зарабатывай бонусные мурчики. Удачи! 🍀' },
+    { emoji:'💎', title:'Престиж', text:'Сбрось прогресс ради кристаллов 💎 (+5% к доходу навсегда)!' }
 ];
 
-// 8 секторов колеса
 const WHEEL_PRIZES = [
-    { name:'100 🐾', reward:100, type:'balance', color:'#ff6b6b' },
-    { name:'500 🐾', reward:500, type:'balance', color:'#ffd93d' },
-    { name:'×2 на 1ч', reward:3600, type:'buff', color:'#6bcb77' },
-    { name:'1 💎', reward:1, type:'crystal', color:'#4d96ff' },
-    { name:'1000 🐾', reward:1000, type:'balance', color:'#af52de' },
-    { name:'Джекпот 5K', reward:5000, type:'balance', color:'#ff9500' },
-    { name:'3 💎', reward:3, type:'crystal', color:'#ff6b9d' },
-    { name:'🐱 Скин', reward:'random_skin', type:'skin', color:'#00d4aa' }
+    { name:'100 🐾', reward:100, type:'balance' },
+    { name:'500 🐾', reward:500, type:'balance' },
+    { name:'×2 на 1ч', reward:3600, type:'buff' },
+    { name:'1 💎', reward:1, type:'crystal' },
+    { name:'1000 🐾', reward:1000, type:'balance' },
+    { name:'Джекпот 5K', reward:5000, type:'balance' },
+    { name:'3 💎', reward:3, type:'crystal' },
+    { name:'🐱 Скин', reward:'random_skin', type:'skin' }
 ];
 
 const DEFAULT_STATE = {
@@ -1117,35 +1007,30 @@ const DEFAULT_STATE = {
     totalClicks: 0, totalBuys: 0, totalPrestiges: 0,
     lastSaveTime: Date.now(), soundEnabled: true,
     achievements: {},
-    placedRoomItems: [],
-    ownedRoomItems: {},
     fedCount: 0,
     tutorialShown: false,
     lastWheelSpin: null,
-    referralCount: 0,
     activeBuffs: [],
     maxClicksIn5Sec: 0,
-    bedAutoPlaced: false,
     luckActive: false,
     luckEndsAt: 0,
-    lastLuckTime: 0
+    lastLuckTime: 0,
+    currentRoom: 'living',
+    gamesPlayed: 0,
+    gamesWon: 0
 };
 
 let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
 let clickTimestamps = [];
 let currentShopTab = 'upgrades';
-let currentRoom = 'living';
-let editMode = false;
-let selectedInventoryItem = null;
-let pendingRemoval = null;
 let tutorialStep = 0;
-let uidCounter = 1;
 
 const $ = id => document.getElementById(id);
 const balanceEl = $('balance'), perSecEl = $('per-sec'), perClickEl = $('per-click');
 const shopContent = $('shop-content');
 const catBtn = $('cat-btn'), catImage = $('cat-image');
-const gameArea = $('game-area'), roomBg = $('room-bg');
+const gameArea = $('game-area');
+const feedBtn = $('feed-btn');
 
 function formatNum(n) {
     n = Math.floor(n);
@@ -1159,12 +1044,8 @@ function getMult() {
     const now = Date.now();
     state.activeBuffs = state.activeBuffs.filter(b => b.endsAt > now);
     state.activeBuffs.forEach(b => { m *= b.mult; });
-    // Удача дня
-    if (state.luckActive && state.luckEndsAt > now) {
-        m *= 2;
-    } else if (state.luckActive) {
-        state.luckActive = false;
-    }
+    if (state.luckActive && state.luckEndsAt > now) m *= 2;
+    else if (state.luckActive) state.luckActive = false;
     return m;
 }
 function getEffClick() { return state.perClick * getMult(); }
@@ -1195,41 +1076,21 @@ function loadGame() {
                 if (typeof state.lastSaveTime !== 'number') state.lastSaveTime = Date.now();
                 if (typeof state.soundEnabled !== 'boolean') state.soundEnabled = true;
                 if (!state.achievements || typeof state.achievements !== 'object') state.achievements = {};
-                if (!Array.isArray(state.placedRoomItems)) {
-                    if (Array.isArray(state.roomItems)) {
-                        state.placedRoomItems = state.roomItems.map((it, i) => ({
-                            id: it.id, x: it.x, y: it.y, room: it.room || 'living', uid: Date.now() + i
-                        }));
-                    } else {
-                        state.placedRoomItems = [];
-                    }
-                }
-                if (typeof state.ownedRoomItems !== 'object' || state.ownedRoomItems === null) {
-                    state.ownedRoomItems = {};
-                } else {
-                    for (let k in state.ownedRoomItems) {
-                        if (state.ownedRoomItems[k] === true) state.ownedRoomItems[k] = 1;
-                        if (typeof state.ownedRoomItems[k] !== 'number') state.ownedRoomItems[k] = 0;
-                    }
-                }
-                state.placedRoomItems.forEach(it => {
-                    if (!state.ownedRoomItems[it.id]) state.ownedRoomItems[it.id] = 0;
-                });
                 if (typeof state.fedCount !== 'number') state.fedCount = 0;
                 if (typeof state.tutorialShown !== 'boolean') state.tutorialShown = false;
-                if (typeof state.referralCount !== 'number') state.referralCount = 0;
                 if (!Array.isArray(state.activeBuffs)) state.activeBuffs = [];
                 if (typeof state.maxClicksIn5Sec !== 'number') state.maxClicksIn5Sec = 0;
-                if (typeof state.bedAutoPlaced !== 'boolean') state.bedAutoPlaced = false;
                 if (typeof state.luckActive !== 'boolean') state.luckActive = false;
                 if (typeof state.luckEndsAt !== 'number') state.luckEndsAt = 0;
                 if (typeof state.lastLuckTime !== 'number') state.lastLuckTime = 0;
-                uidCounter = Date.now();
+                if (typeof state.currentRoom !== 'string') state.currentRoom = 'living';
+                if (typeof state.gamesPlayed !== 'number') state.gamesPlayed = 0;
+                if (typeof state.gamesWon !== 'number') state.gamesWon = 0;
                 soundEnabled = state.soundEnabled;
             } catch(e) { console.error(e); }
         }
         applySkin();
-        updateRoomDisplay();
+        updateRoomBackground();
         updateSoundBtn();
         updateUI();
         checkOfflineEarnings();
@@ -1237,9 +1098,7 @@ function loadGame() {
         checkAchievements();
         updateBuffIndicator();
         updateLuckIndicator();
-        if (!state.tutorialShown) {
-            setTimeout(() => openTutorial(), 500);
-        }
+        if (!state.tutorialShown) setTimeout(() => openTutorial(), 500);
     };
     if (tg.CloudStorage) {
         tg.CloudStorage.getItem(SAVE_KEY, (err, value) => { if (!err) doLoad(value); else doLoad(null); });
@@ -1254,6 +1113,28 @@ function saveGame() {
     if (tg.CloudStorage) tg.CloudStorage.setItem(SAVE_KEY, data);
     else localStorage.setItem(SAVE_KEY, data);
 }
+
+function updateRoomBackground() {
+    if (state.currentRoom === 'kitchen') {
+        gameArea.style.backgroundImage = "url('images/kitchen_bg.jpg')";
+        feedBtn.style.display = 'flex';
+    } else {
+        gameArea.style.backgroundImage = "url('images/living_bg.jpg')";
+        feedBtn.style.display = 'none';
+    }
+    document.querySelectorAll('.room-tab-top').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.room === state.currentRoom);
+    });
+}
+
+document.querySelectorAll('.room-tab-top').forEach(tab => {
+    tab.addEventListener('click', () => {
+        state.currentRoom = tab.dataset.room;
+        updateRoomBackground();
+        saveGame();
+        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+    });
+});
 
 function openTutorial() {
     tutorialStep = 0;
@@ -1278,340 +1159,8 @@ $('tutorial-btn').addEventListener('click', () => {
         state.tutorialShown = true;
         saveGame();
         closeModal('tutorial-modal');
-    } else {
-        renderTutorial();
-    }
+    } else renderTutorial();
 });
-
-function getItemPixelSize(size) {
-    const sizes = { 0: 26, 1: 38, 2: 50, 3: 64 };
-    return sizes[size] || 38;
-}
-
-function updateRoomDisplay() {
-    roomBg.querySelectorAll('.room-item-placed').forEach(el => el.remove());
-    state.placedRoomItems.filter(it => it.room === currentRoom).forEach(it => {
-        const catalog = ROOM_CATALOG[it.id];
-        if (!catalog) return;
-        const el = document.createElement('div');
-        el.className = 'room-item-placed';
-        el.textContent = catalog.emoji;
-        const pxSize = getItemPixelSize(catalog.size);
-        el.style.fontSize = pxSize + 'px';
-        el.style.width = pxSize + 'px';
-        el.style.height = pxSize + 'px';
-        el.style.left = (it.x * 16 + 2) + '%';
-        el.style.top = (it.y * 14 + 8) + '%';
-        if (catalog.flat) {
-            el.style.fontSize = (pxSize * 1.5) + 'px';
-            el.style.bottom = '3%';
-            el.style.top = 'auto';
-        }
-        el.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (editMode) {
-                openRemoveModal(it);
-            }
-        });
-        roomBg.appendChild(el);
-    });
-}
-
-function openPlacementModal(itemId) {
-    const catalog = ROOM_CATALOG[itemId];
-    if (!catalog) return;
-    $('placement-emoji').textContent = catalog.emoji;
-    $('placement-name').textContent = catalog.name;
-    
-    const grid = $('placement-grid');
-    grid.innerHTML = '';
-    const occupied = new Set(state.placedRoomItems.filter(it=>it.room===currentRoom).map(it=>`${it.x},${it.y}`));
-    
-    for (let y=0; y<6; y++) {
-        for (let x=0; x<6; x++) {
-            const cell = document.createElement('div');
-            const key = `${x},${y}`;
-            cell.className = 'placement-cell' + (occupied.has(key)?' occupied':'');
-            if (occupied.has(key)) {
-                const occ = state.placedRoomItems.find(it=>it.room===currentRoom && it.x===x && it.y===y);
-                const cat = ROOM_CATALOG[occ?.id];
-                cell.textContent = cat?.emoji || '❓';
-            }
-            cell.addEventListener('click', () => {
-                if (occupied.has(key)) return;
-                state.placedRoomItems.push({ 
-                    id: itemId, x, y, room: currentRoom, uid: uidCounter++ 
-                });
-                state.ownedRoomItems[itemId] = (state.ownedRoomItems[itemId] || 1) - 1;
-                if (state.ownedRoomItems[itemId] <= 0) delete state.ownedRoomItems[itemId];
-                
-                selectedInventoryItem = null;
-                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                playSound('buy');
-                saveGame();
-                updateRoomDisplay();
-                updateInventoryDisplay();
-                closeModal('placement-modal');
-                checkAchievements();
-            });
-            grid.appendChild(cell);
-        }
-    }
-    openModal('placement-modal');
-}
-
-function openRemoveModal(item) {
-    pendingRemoval = item;
-    const catalog = ROOM_CATALOG[item.id];
-    $('remove-emoji').textContent = catalog?.emoji || '❓';
-    $('remove-name').textContent = catalog?.name || '';
-    openModal('remove-modal');
-}
-
-$('btn-keep').addEventListener('click', () => {
-    if (!pendingRemoval) return;
-    state.ownedRoomItems[pendingRemoval.id] = (state.ownedRoomItems[pendingRemoval.id] || 0) + 1;
-    state.placedRoomItems = state.placedRoomItems.filter(it => it.uid !== pendingRemoval.uid);
-    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-    playSound('buy');
-    saveGame();
-    updateRoomDisplay();
-    updateInventoryDisplay();
-    closeModal('remove-modal');
-    pendingRemoval = null;
-    showToast('📦', 'Сохранено', 'В инвентаре');
-});
-
-$('btn-sell').addEventListener('click', () => {
-    if (!pendingRemoval) return;
-    const catalog = ROOM_CATALOG[pendingRemoval.id];
-    const refund = Math.floor((catalog?.cost || 0) * 0.5);
-    state.balance += refund;
-    state.placedRoomItems = state.placedRoomItems.filter(it => it.uid !== pendingRemoval.uid);
-    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-    playSound('buy');
-    saveGame();
-    updateRoomDisplay();
-    updateInventoryDisplay();
-    updateUI();
-    closeModal('remove-modal');
-    pendingRemoval = null;
-    showToast('💰', 'Продано!', `+${refund} 🐾`);
-});
-
-function checkAutoBed() {
-    if (state.bedAutoPlaced) return;
-    if (state.upgrades.bed.lvl >= 10) {
-        const freeCell = findFreeCell('living');
-        if (freeCell) {
-            state.placedRoomItems.push({ id:'bed', x:freeCell.x, y:freeCell.y, room:'living', uid: uidCounter++ });
-            state.bedAutoPlaced = true;
-            showToast('🛌', 'Лежанка!', 'Появилась (ур.10)');
-            saveGame();
-            updateRoomDisplay();
-        }
-    }
-}
-
-function findFreeCell(room) {
-    const occupied = new Set(state.placedRoomItems.filter(it=>it.room===room).map(it=>`${it.x},${it.y}`));
-    for (let y=0; y<6; y++) {
-        for (let x=0; x<6; x++) {
-            if (!occupied.has(`${x},${y}`)) return {x,y};
-        }
-    }
-    return null;
-}
-
-function renderShop() {
-    if (currentShopTab === 'upgrades') renderUpgrades();
-    else if (currentShopTab === 'food') renderFood();
-    else if (currentShopTab === 'room') renderRoomShop();
-}
-
-function renderUpgrades() {
-    let html = '<div class="shop-title">⬆️ Бафы</div>';
-    for (let key in state.upgrades) {
-        const u = state.upgrades[key];
-        const cost = getCost(u);
-        const can = state.balance >= cost;
-        html += `<div class="upgrade-item">
-            <div class="upgrade-info">
-                <div class="upgrade-icon">${u.icon}</div>
-                <div>
-                    <div class="upgrade-name">${u.name} (Ур.${u.lvl})</div>
-                    <div class="upgrade-desc">${u.desc}</div>
-                </div>
-            </div>
-            <button class="buy-btn" ${!can?'disabled':''} data-key="${key}">🐾 ${formatNum(cost)}</button>
-        </div>`;
-    }
-    shopContent.innerHTML = html;
-    shopContent.querySelectorAll('.buy-btn').forEach(btn => {
-        btn.addEventListener('click', () => buyUpgrade(btn.dataset.key));
-    });
-}
-
-function renderFood() {
-    let html = '<div class="shop-title">🍽️ Еда</div><div class="food-grid">';
-    FOOD.forEach(f => {
-        const can = state.balance >= f.cost;
-        html += `<div class="food-card">
-            <div class="food-emoji">${f.emoji}</div>
-            <div class="food-name">${f.name}</div>
-            <div class="food-price" style="font-size:9px">${f.desc}</div>
-            <div class="food-price">🐾 ${formatNum(f.cost)}</div>
-            <button class="buy-btn" ${!can?'disabled':''} style="margin-top:4px;width:100%" data-id="${f.id}">Купить</button>
-        </div>`;
-    });
-    html += '</div>';
-    shopContent.innerHTML = html;
-    shopContent.querySelectorAll('.food-card .buy-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            buyFood(btn.dataset.id);
-        });
-    });
-}
-
-function renderRoomShop() {
-    const items = Object.entries(ROOM_CATALOG).filter(([_, i]) => i.room === currentRoom);
-    let html = `<div class="room-tabs">
-        <button class="room-tab ${currentRoom==='living'?'active':''}" data-r="living">🛋️ Гостиная</button>
-        <button class="room-tab ${currentRoom==='kitchen'?'active':''}" data-r="kitchen">🍳 Кухня</button>
-    </div>
-    <div class="shop-title">🏠 Купить</div><div class="room-grid">`;
-    items.forEach(([id, it]) => {
-        const can = state.balance >= it.cost;
-        html += `<div class="room-item-card">
-            <div class="room-item-emoji">${it.emoji}</div>
-            <div class="room-item-name">${it.name}</div>
-            <div class="room-item-price">🐾 ${formatNum(it.cost)}</div>
-            <button class="buy-btn" ${!can?'disabled':''} style="margin-top:4px;width:100%" data-id="${id}">Купить</button>
-        </div>`;
-    });
-    html += '</div>';
-    shopContent.innerHTML = html;
-    shopContent.querySelectorAll('.room-tab').forEach(tab => {
-        tab.addEventListener('click', () => {
-            currentRoom = tab.dataset.r;
-            renderRoomShop();
-        });
-    });
-    shopContent.querySelectorAll('.room-item-card .buy-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            buyRoomItem(btn.dataset.id);
-        });
-    });
-}
-
-function buyUpgrade(key) {
-    const u = state.upgrades[key];
-    const cost = getCost(u);
-    if (state.balance >= cost) {
-        state.balance -= cost;
-        u.lvl++;
-        if (u.type==='click') state.perClick += u.val;
-        if (u.type==='sec') state.perSec += u.val;
-        state.totalBuys++;
-        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-        playSound('buy');
-        saveGame();
-        updateUI();
-        renderShop();
-        checkAchievements();
-        checkAutoBed();
-    } else {
-        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
-        playSound('warning');
-    }
-}
-
-function buyFood(id) {
-    const f = FOOD.find(x=>x.id===id);
-    if (!f || state.balance < f.cost) {
-        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
-        playSound('warning');
-        return;
-    }
-    state.balance -= f.cost;
-    state.totalBuys++;
-    const now = Date.now();
-    if (f.name === 'Молоко') state.activeBuffs.push({type:'sec', mult:f.buff, endsAt:now+f.duration*1000});
-    else if (f.name === 'Лакомство') state.activeBuffs.push({type:'all', mult:f.buff, endsAt:now+f.duration*1000});
-    else state.activeBuffs.push({type:'click', mult:f.buff, endsAt:now+f.duration*1000});
-    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-    playSound('feed');
-    saveGame();
-    updateUI();
-    renderShop();
-    updateBuffIndicator();
-    checkAchievements();
-    showToast(f.emoji, 'Вкусно!', f.desc);
-}
-
-function buyRoomItem(id) {
-    const it = ROOM_CATALOG[id];
-    if (!it) return;
-    if (state.balance >= it.cost) {
-        state.balance -= it.cost;
-        state.totalBuys++;
-        state.ownedRoomItems[id] = (state.ownedRoomItems[id] || 0) + 1;
-        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-        playSound('buy');
-        saveGame();
-        updateUI();
-        renderShop();
-        selectedInventoryItem = id;
-        openPlacementModal(id);
-        checkAchievements();
-    } else {
-        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
-        playSound('warning');
-    }
-}
-
-$('feed-btn').addEventListener('click', () => {
-    initAudio();
-    renderFoodModal();
-    openModal('food-modal');
-});
-
-function renderFoodModal() {
-    const grid = $('food-grid');
-    grid.innerHTML = '';
-    FOOD.forEach(f => {
-        const can = state.balance >= f.cost;
-        const card = document.createElement('div');
-        card.className = 'food-card';
-        card.innerHTML = `
-            <div class="food-emoji">${f.emoji}</div>
-            <div class="food-name">${f.name}</div>
-            <div class="food-price" style="font-size:9px">${f.desc}</div>
-            <div class="food-price">🐾 ${formatNum(f.cost)}</div>
-            <button class="buy-btn" ${!can?'disabled':''} style="margin-top:4px;width:100%" data-id="${f.id}">Покормить</button>
-        `;
-        card.querySelector('button').addEventListener('click', () => {
-            if (state.balance < f.cost) return;
-            state.balance -= f.cost;
-            state.fedCount++;
-            const now = Date.now();
-            if (f.name === 'Молоко') state.activeBuffs.push({type:'sec', mult:f.buff, endsAt:now+f.duration*1000});
-            else if (f.name === 'Лакомство') state.activeBuffs.push({type:'all', mult:f.buff, endsAt:now+f.duration*1000});
-            else state.activeBuffs.push({type:'click', mult:f.buff, endsAt:now+f.duration*1000});
-            playSound('feed');
-            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-            spawnHeart();
-            saveGame();
-            updateUI();
-            renderFoodModal();
-            updateBuffIndicator();
-            checkAchievements();
-        });
-        grid.appendChild(card);
-    });
-}
 
 function spawnHeart() {
     const rect = gameArea.getBoundingClientRect();
@@ -1674,18 +1223,15 @@ function updateLuckIndicator() {
         const sec = remaining % 60;
         ind.textContent = `🍀 ×2 (${min}:${sec.toString().padStart(2,'0')})`;
         ind.style.display = 'block';
-    } else {
-        ind.style.display = 'none';
-    }
+    } else ind.style.display = 'none';
 }
 
 function tryActivateLuck() {
     const now = Date.now();
     const hoursSinceLast = (now - state.lastLuckTime) / (1000 * 60 * 60);
-    // Удача появляется раз в 2-4 часа
     if (hoursSinceLast >= 2 && Math.random() < 0.3 && !state.luckActive) {
         state.luckActive = true;
-        state.luckEndsAt = now + 5 * 60 * 1000; // 5 минут
+        state.luckEndsAt = now + 5 * 60 * 1000;
         state.lastLuckTime = now;
         showToast('🍀', 'Удача дня!', '×2 доход на 5 минут!');
         playSound('bonus');
@@ -1837,7 +1383,7 @@ $('claim-btn').addEventListener('click', claimBonus);
 function doPrestige() {
     const reward = getPrestigeReward();
     if (reward <= 0) return;
-    if (!confirm(`Получите 💎 ${reward} кристаллов.\nПрогресс (кроме скинов и комнаты) будет сброшен.\n\nПродолжить?`)) return;
+    if (!confirm(`Получите 💎 ${reward} кристаллов.\nПрогресс (кроме скинов и серии) будет сброшен.\n\nПродолжить?`)) return;
     state.crystals += reward;
     state.balance = 0;
     state.perClick = 1;
@@ -1885,7 +1431,6 @@ $('spin-btn').addEventListener('click', () => {
     playSound('spin');
     const wheel = $('wheel');
     const prizeIdx = Math.floor(Math.random() * WHEEL_PRIZES.length);
-    // 8 секторов по 45 градусов
     const degrees = 360 * 5 + (360 - prizeIdx * 45 - 22);
     wheel.style.transform = `rotate(${degrees}deg)`;
     setTimeout(() => {
@@ -1899,7 +1444,6 @@ $('spin-btn').addEventListener('click', () => {
             state.crystals += prize.reward;
             $('wheel-result').textContent = `🎉 ${prize.name}!`;
         } else if (prize.type === 'buff') {
-            // ×2 на час
             state.activeBuffs.push({type:'all', mult:2, endsAt:Date.now()+prize.reward*1000});
             $('wheel-result').textContent = `🎉 ${prize.name}!`;
         } else if (prize.type === 'skin') {
@@ -1955,12 +1499,11 @@ function applySkin() {
 
 function updateSoundBtn() { $('sound-btn').textContent = soundEnabled ? '🔊' : '🔇'; }
 
-// БЫСТРЫЙ КЛИК: используем pointerdown вместо click
+// КЛИК ПО КОТИКУ
 let lastClickTime = 0;
 catBtn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     const now = Date.now();
-    // Защита от двойного срабатывания (pointerdown + click)
     if (now - lastClickTime < 50) return;
     lastClickTime = now;
     
@@ -2016,10 +1559,10 @@ catBtn.addEventListener('pointerdown', (e) => {
     checkAchievements();
 });
 
-// Мурчание при долгом нажатии
-let purrStart = null;
+// МУРЧАНИЕ
+let purrTimeout = null;
+let isPurring = false;
 catBtn.addEventListener('pointerdown', () => {
-    purrStart = Date.now();
     purrTimeout = setTimeout(() => {
         isPurring = true;
         playSound('purr');
@@ -2039,111 +1582,192 @@ catBtn.addEventListener('pointerup', () => {
             updateUI();
         }
     }
-    purrStart = null;
 });
 catBtn.addEventListener('pointerleave', () => {
     clearTimeout(purrTimeout);
     isPurring = false;
 });
 
-function openModal(id) { $(id).classList.add('active'); }
-function closeModal(id) { $(id).classList.remove('active'); }
-window.closeModal = closeModal;
-
+// КНОПКИ ХЕДЕРА
 $('bonus-btn').addEventListener('click', () => { initAudio(); openBonusModal(); });
 $('ach-btn').addEventListener('click', () => { initAudio(); updateAchModal(); openModal('ach-modal'); });
-
-function updateAchModal() {
-    const list = $('ach-list');
-    list.innerHTML = '';
-    let count = 0;
-    for (let id in ACHIEVEMENTS) {
-        const ach = ACHIEVEMENTS[id];
-        const sa = state.achievements[id] || { unlocked:false, claimed:false };
-        if (sa.unlocked) count++;
-        const item = document.createElement('div');
-        item.className = 'ach-item' + (sa.unlocked?' unlocked':'') + (sa.unlocked&&!sa.claimed?' claimable':'');
-        let action = '';
-        if (sa.unlocked && !sa.claimed) action = `<button class="ach-action" data-id="${id}">+${formatNum(ach.reward)} 🐾</button>`;
-        else if (sa.claimed) action = `<button class="ach-action" disabled>✓</button>`;
-        else action = `<button class="ach-action" disabled>🔒</button>`;
-        item.innerHTML = `<div class="ach-icon">${ach.icon}</div><div class="ach-info"><div class="ach-name">${ach.name}</div><div class="ach-desc">${ach.desc}</div><div class="ach-reward">Награда: ${formatNum(ach.reward)} 🐾</div></div>${action}`;
-        list.appendChild(item);
-    }
-    $('ach-count').textContent = count;
-    $('ach-total').textContent = Object.keys(ACHIEVEMENTS).length;
-    list.querySelectorAll('.ach-action:not([disabled])').forEach(btn => {
-        btn.addEventListener('click', (e) => { e.stopPropagation(); claimAchievement(btn.dataset.id); });
-    });
-}
-
-$('room-btn').addEventListener('click', () => { 
-    initAudio(); 
-    currentRoom = 'living';
-    editMode = false;
-    selectedInventoryItem = null;
-    $('edit-toggle').classList.remove('active');
-    $('edit-toggle').textContent = '✏️ Режим редактирования';
-    updateRoomDisplay();
-    updateInventoryDisplay();
-    openModal('room-modal'); 
+$('skins-btn').addEventListener('click', () => { initAudio(); updateSkinsModal(); openModal('skins-modal'); });
+$('prestige-btn').addEventListener('click', () => { initAudio(); updatePrestigeModal(); openModal('prestige-modal'); });
+$('do-prestige-btn').addEventListener('click', doPrestige);
+$('sound-btn').addEventListener('click', () => {
+    initAudio();
+    soundEnabled = !soundEnabled;
+    updateSoundBtn();
+    if (soundEnabled) playSound('click');
+    saveGame();
 });
 
-document.querySelectorAll('#room-tabs .room-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-        document.querySelectorAll('#room-tabs .room-tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        currentRoom = tab.dataset.room;
-        selectedInventoryItem = null;
-        updateRoomDisplay();
-        updateInventoryDisplay();
-    });
-});
-
-$('edit-toggle').addEventListener('click', () => {
-    editMode = !editMode;
-    $('edit-toggle').classList.toggle('active', editMode);
-    $('edit-toggle').textContent = editMode ? '✓ Редактирование ВКЛ' : '✏️ Режим редактирования';
-    if (editMode) {
-        showToast('✏️', 'Режим редактирования', 'Тапни по предмету');
-    }
-});
-
-function updateInventoryDisplay() {
-    const grid = $('inventory-grid');
-    grid.innerHTML = '';
-    const items = Object.entries(state.ownedRoomItems).filter(([_, count]) => count > 0);
-    
-    if (items.length === 0) {
-        grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--hint); font-size: 12px; padding: 10px;">Пусто. Купи предметы!</div>';
+// КОРМЛЕНИЕ (только на кухне)
+feedBtn.addEventListener('click', () => {
+    if (state.currentRoom !== 'kitchen') {
+        showToast('🍳', 'Нужна кухня', 'Переключись на кухню');
         return;
     }
-    
-    items.forEach(([id, count]) => {
-        const catalog = ROOM_CATALOG[id];
-        if (!catalog) return;
+    initAudio();
+    renderFoodModal();
+    openModal('food-modal');
+});
+
+function renderFoodModal() {
+    const grid = $('food-grid');
+    grid.innerHTML = '';
+    FOOD.forEach(f => {
+        const can = state.balance >= f.cost;
         const card = document.createElement('div');
-        card.className = 'inventory-item' + (selectedInventoryItem === id ? ' selected' : '');
+        card.className = 'food-card';
         card.innerHTML = `
-            <div class="inv-emoji">${catalog.emoji}</div>
-            <div class="inv-count">${count}</div>
+            <div class="food-emoji">${f.emoji}</div>
+            <div class="food-name">${f.name}</div>
+            <div class="food-price" style="font-size:9px">${f.desc}</div>
+            <div class="food-price">🐾 ${formatNum(f.cost)}</div>
+            <button class="buy-btn" ${!can?'disabled':''} style="margin-top:4px;width:100%" data-id="${f.id}">Покормить</button>
         `;
-        card.addEventListener('click', () => {
-            if (selectedInventoryItem === id) {
-                selectedInventoryItem = null;
-            } else {
-                selectedInventoryItem = id;
-            }
-            updateInventoryDisplay();
-            if (selectedInventoryItem) {
-                openPlacementModal(selectedInventoryItem);
-            }
+        card.querySelector('button').addEventListener('click', () => {
+            if (state.balance < f.cost) return;
+            state.balance -= f.cost;
+            state.fedCount++;
+            const now = Date.now();
+            if (f.name === 'Молоко') state.activeBuffs.push({type:'sec', mult:f.buff, endsAt:now+f.duration*1000});
+            else if (f.name === 'Лакомство') state.activeBuffs.push({type:'all', mult:f.buff, endsAt:now+f.duration*1000});
+            else state.activeBuffs.push({type:'click', mult:f.buff, endsAt:now+f.duration*1000});
+            playSound('feed');
+            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+            spawnHeart();
+            saveGame();
+            updateUI();
+            renderFoodModal();
+            updateBuffIndicator();
+            checkAchievements();
         });
         grid.appendChild(card);
     });
 }
 
-$('skins-btn').addEventListener('click', () => { initAudio(); updateSkinsModal(); openModal('skins-modal'); });
+// МАГАЗИН
+function renderShop() {
+    if (currentShopTab === 'upgrades') renderUpgrades();
+    else if (currentShopTab === 'food') {
+        // На кухне — еда, на гостиной — подсказка
+        if (state.currentRoom === 'kitchen') renderFoodShop();
+        else renderFoodHint();
+    }
+}
+
+function renderUpgrades() {
+    let html = '<div class="shop-title">⬆️ Бафы</div>';
+    for (let key in state.upgrades) {
+        const u = state.upgrades[key];
+        const cost = getCost(u);
+        const can = state.balance >= cost;
+        html += `<div class="upgrade-item">
+            <div class="upgrade-info">
+                <div class="upgrade-icon">${u.icon}</div>
+                <div>
+                    <div class="upgrade-name">${u.name} (Ур.${u.lvl})</div>
+                    <div class="upgrade-desc">${u.desc}</div>
+                </div>
+            </div>
+            <button class="buy-btn" ${!can?'disabled':''} data-key="${key}">🐾 ${formatNum(cost)}</button>
+        </div>`;
+    }
+    shopContent.innerHTML = html;
+    shopContent.querySelectorAll('.buy-btn').forEach(btn => {
+        btn.addEventListener('click', () => buyUpgrade(btn.dataset.key));
+    });
+}
+
+function renderFoodShop() {
+    let html = '<div class="shop-title">🍽️ Быстрое кормление</div><div class="food-grid">';
+    FOOD.slice(0, 4).forEach(f => {
+        const can = state.balance >= f.cost;
+        html += `<div class="food-card">
+            <div class="food-emoji">${f.emoji}</div>
+            <div class="food-name">${f.name}</div>
+            <div class="food-price">🐾 ${formatNum(f.cost)}</div>
+            <button class="buy-btn" ${!can?'disabled':''} style="margin-top:4px;width:100%" data-id="${f.id}">Купить</button>
+        </div>`;
+    });
+    html += '</div>';
+    shopContent.innerHTML = html;
+    shopContent.querySelectorAll('.food-card .buy-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            buyFood(btn.dataset.id);
+        });
+    });
+}
+
+function renderFoodHint() {
+    shopContent.innerHTML = `
+        <div style="text-align:center; padding:20px; color:var(--hint);">
+            <div style="font-size:40px; margin-bottom:10px;">🍳</div>
+            <div style="font-size:14px; font-weight:bold; margin-bottom:6px;">Еда доступна на Кухне</div>
+            <div style="font-size:12px;">Переключись на вкладку «Кухня» вверху</div>
+        </div>
+    `;
+}
+
+function buyUpgrade(key) {
+    const u = state.upgrades[key];
+    const cost = getCost(u);
+    if (state.balance >= cost) {
+        state.balance -= cost;
+        u.lvl++;
+        if (u.type==='click') state.perClick += u.val;
+        if (u.type==='sec') state.perSec += u.val;
+        state.totalBuys++;
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        playSound('buy');
+        saveGame();
+        updateUI();
+        renderShop();
+        checkAchievements();
+    } else {
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
+        playSound('warning');
+    }
+}
+
+function buyFood(id) {
+    const f = FOOD.find(x=>x.id===id);
+    if (!f || state.balance < f.cost) {
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
+        playSound('warning');
+        return;
+    }
+    state.balance -= f.cost;
+    state.totalBuys++;
+    const now = Date.now();
+    if (f.name === 'Молоко') state.activeBuffs.push({type:'sec', mult:f.buff, endsAt:now+f.duration*1000});
+    else if (f.name === 'Лакомство') state.activeBuffs.push({type:'all', mult:f.buff, endsAt:now+f.duration*1000});
+    else state.activeBuffs.push({type:'click', mult:f.buff, endsAt:now+f.duration*1000});
+    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    playSound('feed');
+    spawnHeart();
+    state.fedCount++;
+    saveGame();
+    updateUI();
+    renderShop();
+    updateBuffIndicator();
+    checkAchievements();
+    showToast(f.emoji, 'Вкусно!', f.desc);
+}
+
+document.querySelectorAll('.shop-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.shop-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentShopTab = tab.dataset.tab;
+        renderShop();
+    });
+});
+
+// СКИНЫ
 function updateSkinsModal() {
     const grid = $('skins-grid');
     grid.innerHTML = '';
@@ -2179,28 +1803,290 @@ function handleSkinClick(skin) {
     }
 }
 
-$('prestige-btn').addEventListener('click', () => { initAudio(); updatePrestigeModal(); openModal('prestige-modal'); });
-$('do-prestige-btn').addEventListener('click', doPrestige);
-$('sound-btn').addEventListener('click', () => {
+// ДОСТИЖЕНИЯ
+function updateAchModal() {
+    const list = $('ach-list');
+    list.innerHTML = '';
+    let count = 0;
+    for (let id in ACHIEVEMENTS) {
+        const ach = ACHIEVEMENTS[id];
+        const sa = state.achievements[id] || { unlocked:false, claimed:false };
+        if (sa.unlocked) count++;
+        const item = document.createElement('div');
+        item.className = 'ach-item' + (sa.unlocked?' unlocked':'') + (sa.unlocked&&!sa.claimed?' claimable':'');
+        let action = '';
+        if (sa.unlocked && !sa.claimed) action = `<button class="ach-action" data-id="${id}">+${formatNum(ach.reward)} 🐾</button>`;
+        else if (sa.claimed) action = `<button class="ach-action" disabled>✓</button>`;
+        else action = `<button class="ach-action" disabled>🔒</button>`;
+        item.innerHTML = `<div class="ach-icon">${ach.icon}</div><div class="ach-info"><div class="ach-name">${ach.name}</div><div class="ach-desc">${ach.desc}</div><div class="ach-reward">Награда: ${formatNum(ach.reward)} 🐾</div></div>${action}`;
+        list.appendChild(item);
+    }
+    $('ach-count').textContent = count;
+    $('ach-total').textContent = Object.keys(ACHIEVEMENTS).length;
+    list.querySelectorAll('.ach-action:not([disabled])').forEach(btn => {
+        btn.addEventListener('click', (e) => { e.stopPropagation(); claimAchievement(btn.dataset.id); });
+    });
+}
+
+// МИНИ-ИГРЫ
+$('games-btn').addEventListener('click', () => {
     initAudio();
-    soundEnabled = !soundEnabled;
-    updateSoundBtn();
-    if (soundEnabled) playSound('click');
-    saveGame();
+    updateGamesModal();
+    openModal('games-modal');
 });
 
-document.querySelectorAll('.shop-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-        document.querySelectorAll('.shop-tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        currentShopTab = tab.dataset.tab;
-        renderShop();
+function updateGamesModal() {
+    const grid = $('games-grid');
+    grid.innerHTML = '';
+    MINI_GAMES.forEach(g => {
+        const card = document.createElement('div');
+        card.className = 'game-card';
+        card.innerHTML = `
+            <div class="game-emoji">${g.emoji}</div>
+            <div class="game-name">${g.name}</div>
+            <div class="game-desc">${g.desc}</div>
+            <div class="game-cost">Вход: ${g.cost} 🐾</div>
+        `;
+        card.addEventListener('click', () => openMiniGame(g.id));
+        grid.appendChild(card);
     });
+}
+
+function openMiniGame(id) {
+    if (id === 'fish') openFishGame();
+    else if (id === 'cards') openCardsGame();
+}
+
+// === ИГРА 1: ПОЙМАЙ РЫБКУ ===
+let fishGameActive = false;
+let fishCaught = 0;
+let fishTimeLeft = 0;
+let fishInterval = null;
+let fishSpawnInterval = null;
+
+function openFishGame() {
+    closeModal('games-modal');
+    $('fish-caught').textContent = '0';
+    $('fish-time').textContent = '20';
+    $('fish-result').textContent = '';
+    $('fish-game-area').innerHTML = '';
+    const btn = $('fish-start-btn');
+    btn.disabled = state.balance < 50;
+    btn.textContent = state.balance >= 50 ? '🎣 Начать игру (50 🐾)' : 'Не хватает мурчиков!';
+    openModal('fish-game-modal');
+}
+
+$('fish-start-btn').addEventListener('click', () => {
+    if (fishGameActive || state.balance < 50) return;
+    state.balance -= 50;
+    fishCaught = 0;
+    fishTimeLeft = 20;
+    fishGameActive = true;
+    $('fish-start-btn').disabled = true;
+    $('fish-game-area').innerHTML = '';
+    $('fish-result').textContent = '';
+    saveGame();
+    updateUI();
+    
+    fishInterval = setInterval(() => {
+        fishTimeLeft--;
+        $('fish-time').textContent = fishTimeLeft;
+        if (fishTimeLeft <= 0) endFishGame();
+    }, 1000);
+    
+    fishSpawnInterval = setInterval(() => {
+        if (!fishGameActive) return;
+        spawnFallingFish();
+    }, 800);
 });
+
+function spawnFallingFish() {
+    const area = $('fish-game-area');
+    const fish = document.createElement('div');
+    fish.className = 'falling-fish';
+    const fishes = ['🐟', '🐠', '🐡', '🦐'];
+    fish.textContent = fishes[Math.floor(Math.random() * fishes.length)];
+    fish.style.left = (Math.random() * 80 + 5) + '%';
+    const duration = 1.5 + Math.random() * 1;
+    fish.style.animationDuration = duration + 's';
+    
+    fish.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (!fishGameActive) return;
+        fishCaught++;
+        $('fish-caught').textContent = fishCaught;
+        playSound('catch');
+        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+        fish.remove();
+    });
+    
+    fish.addEventListener('animationend', () => fish.remove());
+    area.appendChild(fish);
+}
+
+function endFishGame() {
+    fishGameActive = false;
+    clearInterval(fishInterval);
+    clearInterval(fishSpawnInterval);
+    $('fish-game-area').innerHTML = '';
+    
+    state.gamesPlayed++;
+    let reward = fishCaught * 15;
+    let msg = `Поймано: ${fishCaught}/10. Награда: ${reward} 🐾`;
+    
+    if (fishCaught >= 10) {
+        reward *= 2;
+        msg = `🎉 ИДЕАЛЬНО! ${fishCaught}/10. Награда: ${reward} 🐾 (×2 бонус!)`;
+        state.gamesWon++;
+        playSound('win');
+    } else if (fishCaught >= 5) {
+        state.gamesWon++;
+        playSound('win');
+    } else {
+        playSound('lose');
+    }
+    
+    state.balance += reward;
+    state.totalEarned += reward;
+    state.earnedSinceLastPrestige += reward;
+    
+    $('fish-result').textContent = msg;
+    $('fish-start-btn').disabled = false;
+    $('fish-start-btn').textContent = '🎣 Играть ещё (50 🐾)';
+    
+    saveGame();
+    updateUI();
+    checkAchievements();
+}
+
+function closeFishGame() {
+    if (fishGameActive) {
+        fishGameActive = false;
+        clearInterval(fishInterval);
+        clearInterval(fishSpawnInterval);
+    }
+    closeModal('fish-game-modal');
+}
+
+// === ИГРА 2: УГАДАЙ КАРТОЧКУ ===
+let cardsGameActive = false;
+let cardsPrizeIndex = -1;
+
+function openCardsGame() {
+    closeModal('games-modal');
+    $('cards-bet').value = 100;
+    $('cards-bet-display').textContent = '100';
+    $('cards-result').textContent = '';
+    $('cards-game-area').innerHTML = '';
+    const btn = $('cards-start-btn');
+    btn.disabled = state.balance < 100;
+    btn.textContent = state.balance >= 100 ? '🎴 Разложить карточки' : 'Не хватает мурчиков!';
+    openModal('cards-game-modal');
+}
+
+$('cards-bet').addEventListener('input', (e) => {
+    let val = parseInt(e.target.value) || 0;
+    if (val < 50) val = 50;
+    if (val > state.balance) val = state.balance;
+    e.target.value = val;
+    $('cards-bet-display').textContent = val;
+});
+
+$('cards-start-btn').addEventListener('click', () => {
+    if (cardsGameActive) return;
+    const bet = parseInt($('cards-bet').value) || 100;
+    if (bet < 50 || bet > state.balance) {
+        showToast('⚠️', 'Неверная ставка', `Мин: 50, Макс: ${formatNum(state.balance)}`);
+        return;
+    }
+    state.balance -= bet;
+    cardsGameActive = true;
+    cardsPrizeIndex = Math.floor(Math.random() * 3);
+    $('cards-start-btn').disabled = true;
+    $('cards-bet').disabled = true;
+    $('cards-result').textContent = 'Выбери карточку!';
+    saveGame();
+    updateUI();
+    
+    const area = $('cards-game-area');
+    area.innerHTML = '';
+    for (let i = 0; i < 3; i++) {
+        const card = document.createElement('div');
+        card.className = 'flip-card';
+        card.innerHTML = `
+            <div class="card-face card-front">❓</div>
+            <div class="card-face card-back" data-idx="${i}"></div>
+        `;
+        card.addEventListener('click', () => flipCard(i, card, bet));
+        area.appendChild(card);
+    }
+});
+
+function flipCard(idx, cardEl, bet) {
+    if (!cardsGameActive || cardEl.classList.contains('flipped')) return;
+    cardsGameActive = false;
+    
+    const isWin = idx === cardsPrizeIndex;
+    const back = cardEl.querySelector('.card-back');
+    back.classList.add(isWin ? 'win' : 'lose');
+    back.textContent = isWin ? '🏆' : '❌';
+    cardEl.classList.add('flipped');
+    
+    // Показать остальные
+    setTimeout(() => {
+        document.querySelectorAll('.flip-card').forEach((c, i) => {
+            if (i !== idx) {
+                const b = c.querySelector('.card-back');
+                b.classList.add(i === cardsPrizeIndex ? 'win' : 'lose');
+                b.textContent = i === cardsPrizeIndex ? '🏆' : '❌';
+                c.classList.add('flipped', 'disabled');
+            }
+            c.classList.add('disabled');
+        });
+    }, 400);
+    
+    state.gamesPlayed++;
+    if (isWin) {
+        const winAmount = bet * 3;
+        state.balance += winAmount;
+        state.totalEarned += winAmount;
+        state.earnedSinceLastPrestige += winAmount;
+        state.gamesWon++;
+        $('cards-result').textContent = `🎉 ПОБЕДА! +${formatNum(winAmount)} 🐾 (×3)`;
+        playSound('win');
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    } else {
+        $('cards-result').textContent = `😿 Не повезло. -${formatNum(bet)} 🐾`;
+        playSound('lose');
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+    }
+    
+    $('cards-start-btn').disabled = false;
+    $('cards-start-btn').textContent = '🎴 Играть ещё';
+    $('cards-bet').disabled = false;
+    
+    saveGame();
+    updateUI();
+    checkAchievements();
+}
+
+function closeCardsGame() {
+    cardsGameActive = false;
+    closeModal('cards-game-modal');
+}
+
+// ОБЩИЕ МОДАЛКИ
+function openModal(id) { $(id).classList.add('active'); }
+function closeModal(id) { $(id).classList.remove('active'); }
+window.closeModal = closeModal;
 
 document.querySelectorAll('.modal-overlay').forEach(overlay => {
     overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) overlay.classList.remove('active');
+        if (e.target === overlay) {
+            if (overlay.id === 'fish-game-modal') closeFishGame();
+            else if (overlay.id === 'cards-game-modal') closeCardsGame();
+            else overlay.classList.remove('active');
+        }
     });
 });
 
@@ -2224,11 +2110,7 @@ setInterval(() => {
     updateLuckIndicator();
 }, 100);
 
-// Проверка удачи раз в минуту
-setInterval(() => {
-    tryActivateLuck();
-}, 60000);
-
+setInterval(() => { tryActivateLuck(); }, 60000);
 setInterval(saveGame, 5000);
 window.addEventListener('beforeunload', saveGame);
 document.addEventListener('visibilitychange', () => {
