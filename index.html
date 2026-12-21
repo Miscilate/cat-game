@@ -94,7 +94,6 @@ main {
     overflow: hidden;
     min-height: 0;
 }
-/* Фон комнаты - обои */
 .room-wall {
     position: absolute;
     inset: 0;
@@ -270,6 +269,7 @@ main {
     font-size: 11px;
     font-weight: bold;
     z-index: 5;
+    backdrop-filter: blur(10px);
 }
 .shop {
     background: var(--sec);
@@ -569,7 +569,7 @@ main {
 .placement-cell {
     aspect-ratio: 1;
     background: var(--sec);
-    border: 2px solid transparent;
+    border: 2px dashed rgba(0,0,0,0.1);
     border-radius: 6px;
     display: flex;
     align-items: center;
@@ -577,9 +577,19 @@ main {
     font-size: 16px;
     cursor: pointer;
     transition: all 0.2s;
+    position: relative;
 }
 .placement-cell:hover { border-color: var(--btn); background: rgba(51,144,236,0.1); }
-.placement-cell.occupied { background: rgba(52,199,89,0.15); border-color: var(--success); }
+.placement-cell.occupied { 
+    background: rgba(52,199,89,0.15); 
+    border-color: var(--success);
+    border-style: solid;
+}
+.placement-cell.selected {
+    border-color: var(--accent);
+    background: rgba(255,149,0,0.15);
+    border-style: solid;
+}
 .room-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
 .room-tab {
     flex: 1;
@@ -597,6 +607,63 @@ main {
 .remove-actions button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; }
 .btn-keep { background: var(--success); color: white; }
 .btn-sell { background: var(--accent); color: white; }
+.edit-toggle {
+    width: 100%;
+    background: var(--btn);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+.edit-toggle.active {
+    background: var(--accent);
+}
+.inventory-section {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0,0,0,0.1);
+}
+.inventory-title {
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: var(--hint);
+}
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+.inventory-item {
+    background: var(--sec);
+    border-radius: 8px;
+    padding: 6px;
+    text-align: center;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+    position: relative;
+}
+.inventory-item.selected {
+    border-color: var(--accent);
+    background: rgba(255,149,0,0.1);
+}
+.inventory-item .inv-emoji { font-size: 24px; }
+.inventory-item .inv-count {
+    position: absolute;
+    top: -4px; right: -4px;
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    border-radius: 8px;
+    padding: 1px 5px;
+    min-width: 16px;
+}
 </style>
 </head>
 <body>
@@ -675,14 +742,21 @@ main {
             <button class="room-tab active" data-room="living">🛋️ Гостиная</button>
             <button class="room-tab" data-room="kitchen">🍳 Кухня</button>
         </div>
+        <button class="edit-toggle" id="edit-toggle">✏️ Режим редактирования</button>
         <div id="room-placed"></div>
+        <div class="inventory-section">
+            <div class="inventory-title">📦 Инвентарь (купи и размести):</div>
+            <div class="inventory-grid" id="inventory-grid"></div>
+        </div>
         <button class="modal-close" onclick="closeModal('room-modal')">Закрыть</button>
     </div>
 </div>
 
 <div class="modal-overlay" id="placement-modal">
     <div class="modal">
-        <div class="modal-title">📍 Выбери место</div>
+        <div class="modal-title">📍 Тапни по клетке</div>
+        <div style="text-align:center; font-size: 40px; margin: 8px 0;" id="placement-emoji"></div>
+        <div style="text-align:center; font-size: 13px; color: var(--hint); margin-bottom: 8px;" id="placement-name"></div>
         <div class="placement-grid" id="placement-grid"></div>
         <button class="modal-close" onclick="closeModal('placement-modal')">Отмена</button>
     </div>
@@ -693,6 +767,10 @@ main {
         <div class="modal-title">🗑️ Убрать предмет</div>
         <div style="text-align: center; font-size: 55px; margin: 12px 0;" id="remove-emoji"></div>
         <div style="text-align: center; font-size: 15px; margin-bottom: 12px;" id="remove-name"></div>
+        <div style="text-align: center; font-size: 12px; color: var(--hint); margin-bottom: 12px;">
+            Сохранить = вернуть в инвентарь<br>
+            Продать = получить 50% стоимости
+        </div>
         <div class="remove-actions">
             <button class="btn-keep" id="btn-keep">📦 Сохранить</button>
             <button class="btn-sell" id="btn-sell">💰 Продать 50%</button>
@@ -816,7 +894,6 @@ function playSound(type) {
     else if (type === 'warning') make(200, 0.15, 'square', 0.1);
     else if (type === 'spin') { for(let i=0;i<8;i++) make(300+i*50, 0.1, 'triangle', 0.1, i*0.1); }
     else if (type === 'purr') {
-        // Мурчание - низкая частота с модуляцией
         for (let i = 0; i < 10; i++) {
             make(30 + Math.random()*10, 0.1, 'sawtooth', 0.08, i * 0.1);
         }
@@ -842,8 +919,8 @@ const ACHIEVEMENTS = {
     speed_click: { icon:'⚡', name:'Скорострел', desc:'10 кликов за 5 сек', reward:500, check: s=>s.maxClicksIn5Sec>=10 },
     first_feed: { icon:'🍽️', name:'Первое кормление', desc:'Покормить котика', reward:50, check: s=>s.fedCount>=1 },
     feed_10: { icon:'❤️', name:'Заботливый хозяин', desc:'10 кормлений', reward:300, check: s=>s.fedCount>=10 },
-    first_room_item: { icon:'🏠', name:'Дизайнер', desc:'Купить предмет в комнату', reward:200, check: s=>Object.keys(s.ownedRoomItems).length>=1 },
-    room_full: { icon:'🎨', name:'Уютный дом', desc:'10 предметов в комнате', reward:2000, check: s=>s.roomItems.length>=10 }
+    first_room_item: { icon:'🏠', name:'Дизайнер', desc:'Купить предмет в комнату', reward:200, check: s=>Object.values(s.ownedRoomItems).reduce((a,b)=>a+b,0)>=1 },
+    room_full: { icon:'🎨', name:'Уютный дом', desc:'10 предметов в комнате', reward:2000, check: s=>s.placedRoomItems.length>=10 }
 };
 
 const SKINS = [
@@ -866,28 +943,31 @@ const FOOD = [
     { id:'treat', emoji:'🍖', name:'Лакомство', cost:500, buff:3, duration:180, desc:'×3 всё на 3мин' }
 ];
 
-const ROOM_CATALOG = [
-    // Гостиная - разные размеры
-    { id:'plant', emoji:'🪴', name:'Растение', cost:200, room:'living', size:1 },
-    { id:'bamboo', emoji:'🎍', name:'Бамбук', cost:400, room:'living', size:1 },
-    { id:'tree', emoji:'🌳', name:'Дерево', cost:800, room:'living', size:2 },
-    { id:'lamp', emoji:'💡', name:'Лампа', cost:500, room:'living', size:1 },
-    { id:'picture', emoji:'🖼️', name:'Картина', cost:1000, room:'living', size:1 },
-    { id:'bookshelf', emoji:'📚', name:'Книги', cost:2000, room:'living', size:2 },
-    { id:'clock', emoji:'🕐', name:'Часы', cost:3000, room:'living', size:1 },
-    { id:'rug', emoji:'🟫', name:'Ковёр', cost:1500, room:'living', size:3, flat:true },
-    { id:'sofa', emoji:'🛋️', name:'Диван', cost:5000, room:'living', size:2 },
-    { id:'teddy', emoji:'🧸', name:'Мишка', cost:2500, room:'living', size:1 },
-    { id:'mirror', emoji:'🪞', name:'Зеркало', cost:3500, room:'living', size:2 },
-    { id:'balloon', emoji:'🎈', name:'Шарик', cost:300, room:'living', size:0 },
-    { id:'nest', emoji:'🪹', name:'Гнёздышко', cost:4000, room:'living', size:1 },
-    // Кухня
-    { id:'fridge', emoji:'🧊', name:'Холодильник', cost:3000, room:'kitchen', size:2 },
-    { id:'stove', emoji:'🍳', name:'Плита', cost:4000, room:'kitchen', size:2 },
-    { id:'cake', emoji:'🎂', name:'Торт', cost:2000, room:'kitchen', size:1 },
-    { id:'coffee', emoji:'☕', name:'Кофе', cost:1500, room:'kitchen', size:0 },
-    { id:'bowl', emoji:'🥣', name:'Миска', cost:800, room:'kitchen', size:1 }
-];
+// КАТАЛОГ: эмодзи точно соответствует названию
+const ROOM_CATALOG = {
+    plant:   { emoji:'🪴', name:'Растение в горшке', cost:200, room:'living', size:1 },
+    bamboo:  { emoji:'🎍', name:'Бамбук', cost:400, room:'living', size:1 },
+    tree:    { emoji:'🌳', name:'Дерево', cost:800, room:'living', size:2 },
+    lamp:    { emoji:'💡', name:'Настольная лампа', cost:500, room:'living', size:1 },
+    picture: { emoji:'🖼️', name:'Картина на стене', cost:1000, room:'living', size:1 },
+    bookshelf:{ emoji:'📚', name:'Книжный шкаф', cost:2000, room:'living', size:2 },
+    clock:   { emoji:'🕰️', name:'Напольные часы', cost:3000, room:'living', size:2 },
+    rug:     { emoji:'🟫', name:'Ковёр', cost:1500, room:'living', size:3, flat:true },
+    sofa:    { emoji:'🛋️', name:'Диван', cost:5000, room:'living', size:2 },
+    teddy:   { emoji:'🧸', name:'Плюшевый мишка', cost:2500, room:'living', size:1 },
+    mirror:  { emoji:'🪞', name:'Настенное зеркало', cost:3500, room:'living', size:2 },
+    balloon: { emoji:'🎈', name:'Воздушный шарик', cost:300, room:'living', size:0 },
+    nest:    { emoji:'🪹', name:'Гнездо', cost:4000, room:'living', size:1 },
+    tv:      { emoji:'📺', name:'Телевизор', cost:6000, room:'living', size:2 },
+    candle:  { emoji:'🕯️', name:'Свеча', cost:700, room:'living', size:0 },
+    fridge:  { emoji:'🧊', name:'Холодильник', cost:3000, room:'kitchen', size:2 },
+    stove:   { emoji:'🍳', name:'Сковорода на плите', cost:4000, room:'kitchen', size:2 },
+    cake:    { emoji:'🎂', name:'Торт', cost:2000, room:'kitchen', size:1 },
+    coffee:  { emoji:'☕', name:'Чашка кофе', cost:1500, room:'kitchen', size:0 },
+    bowl:    { emoji:'🥣', name:'Миска', cost:800, room:'kitchen', size:1 },
+    plates:  { emoji:'🍽️', name:'Сервиз', cost:1200, room:'kitchen', size:1 },
+    teapot:  { emoji:'🫖', name:'Чайник', cost:1800, room:'kitchen', size:1 }
+};
 
 const BONUS_REWARDS = [20, 50, 100, 200, 400, 800, 2000];
 
@@ -895,7 +975,7 @@ const TUTORIAL_SLIDES = [
     { emoji:'🐱', title:'Привет!', text:'Это Мурчальный Котик — твой виртуальный питомец. Гладь его, корми и обустраивай комнату!' },
     { emoji:'👆', title:'Кликай!', text:'Нажимай на котика, чтобы получать мурчики 🐾. Покупай бафы в магазине — они увеличат доход.' },
     { emoji:'🍽️', title:'Корми!', text:'Нажми «Покормить» и выбери еду. Котик получит бафф и покажет сердечко ❤️' },
-    { emoji:'🏠', title:'Обустраивай!', text:'Покупай украшения для комнаты. Лежанка появится сама на 10 уровне! Можешь двигать предметы.' },
+    { emoji:'🏠', title:'Обустраивай!', text:'Покупай украшения, размещай в комнате. Лежанка появится сама на 10 уровне! Удерживай котика для мурчания.' },
     { emoji:'💎', title:'Престиж!', text:'Когда упрёшься в потолок — сделай престиж. Получишь кристаллы 💎 с бонусом +5% навсегда!' }
 ];
 
@@ -925,8 +1005,8 @@ const DEFAULT_STATE = {
     totalClicks: 0, totalBuys: 0, totalPrestiges: 0,
     lastSaveTime: Date.now(), soundEnabled: true,
     achievements: {},
-    roomItems: [],
-    ownedRoomItems: {},
+    placedRoomItems: [],  // [{id, x, y, room, uid}]
+    ownedRoomItems: {},   // {id: count}
     fedCount: 0,
     tutorialShown: false,
     lastWheelSpin: null,
@@ -940,9 +1020,11 @@ let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
 let clickTimestamps = [];
 let currentShopTab = 'upgrades';
 let currentRoom = 'living';
-let pendingPlacement = null;
+let editMode = false;
+let selectedInventoryItem = null;
 let pendingRemoval = null;
 let tutorialStep = 0;
+let uidCounter = 1;
 
 const $ = id => document.getElementById(id);
 const balanceEl = $('balance'), perSecEl = $('per-sec'), perClickEl = $('per-click');
@@ -992,25 +1074,40 @@ function loadGame() {
                 if (typeof state.lastSaveTime !== 'number') state.lastSaveTime = Date.now();
                 if (typeof state.soundEnabled !== 'boolean') state.soundEnabled = true;
                 if (!state.achievements || typeof state.achievements !== 'object') state.achievements = {};
-                if (!Array.isArray(state.roomItems)) {
-                    if (state.roomDecorations) {
-                        state.roomItems = Object.keys(state.roomDecorations).map((id, i) => ({
-                            id, x: (i%6), y: Math.floor(i/6), room: 'living'
+                
+                // Миграция: старые roomItems → placedRoomItems
+                if (!Array.isArray(state.placedRoomItems)) {
+                    if (Array.isArray(state.roomItems)) {
+                        state.placedRoomItems = state.roomItems.map((it, i) => ({
+                            id: it.id, x: it.x, y: it.y, room: it.room || 'living', uid: Date.now() + i
                         }));
                     } else {
-                        state.roomItems = [];
+                        state.placedRoomItems = [];
                     }
                 }
-                if (!state.ownedRoomItems || typeof state.ownedRoomItems !== 'object') {
+                // Миграция: ownedRoomItems из boolean в count
+                if (typeof state.ownedRoomItems !== 'object' || state.ownedRoomItems === null) {
                     state.ownedRoomItems = {};
-                    state.roomItems.forEach(it => state.ownedRoomItems[it.id] = true);
+                } else {
+                    // Конвертируем boolean в count
+                    for (let k in state.ownedRoomItems) {
+                        if (state.ownedRoomItems[k] === true) state.ownedRoomItems[k] = 1;
+                        if (typeof state.ownedRoomItems[k] !== 'number') state.ownedRoomItems[k] = 0;
+                    }
                 }
+                // Убеждаемся, что все размещённые предметы есть в инвентаре (для старых сейвов)
+                state.placedRoomItems.forEach(it => {
+                    if (!state.ownedRoomItems[it.id]) state.ownedRoomItems[it.id] = 0;
+                });
+                
                 if (typeof state.fedCount !== 'number') state.fedCount = 0;
                 if (typeof state.tutorialShown !== 'boolean') state.tutorialShown = false;
                 if (typeof state.referralCount !== 'number') state.referralCount = 0;
                 if (!Array.isArray(state.activeBuffs)) state.activeBuffs = [];
                 if (typeof state.maxClicksIn5Sec !== 'number') state.maxClicksIn5Sec = 0;
                 if (typeof state.bedAutoPlaced !== 'boolean') state.bedAutoPlaced = false;
+                
+                uidCounter = Date.now();
                 soundEnabled = state.soundEnabled;
             } catch(e) { console.error(e); }
         }
@@ -1068,16 +1165,15 @@ $('tutorial-btn').addEventListener('click', () => {
     }
 });
 
-// Размер предмета в пикселях в зависимости от size
 function getItemPixelSize(size) {
-    const sizes = { 0: 24, 1: 36, 2: 48, 3: 60 };
-    return sizes[size] || 36;
+    const sizes = { 0: 26, 1: 38, 2: 50, 3: 64 };
+    return sizes[size] || 38;
 }
 
 function updateRoomDisplay() {
     roomBg.querySelectorAll('.room-item-placed').forEach(el => el.remove());
-    state.roomItems.filter(it => it.room === currentRoom).forEach(it => {
-        const catalog = ROOM_CATALOG.find(c => c.id === it.id);
+    state.placedRoomItems.filter(it => it.room === currentRoom).forEach(it => {
+        const catalog = ROOM_CATALOG[it.id];
         if (!catalog) return;
         const el = document.createElement('div');
         el.className = 'room-item-placed';
@@ -1086,7 +1182,6 @@ function updateRoomDisplay() {
         el.style.fontSize = pxSize + 'px';
         el.style.width = pxSize + 'px';
         el.style.height = pxSize + 'px';
-        // Позиционирование в сетке 6x6
         el.style.left = (it.x * 16 + 2) + '%';
         el.style.top = (it.y * 14 + 8) + '%';
         if (catalog.flat) {
@@ -1096,36 +1191,52 @@ function updateRoomDisplay() {
         }
         el.addEventListener('click', (e) => {
             e.stopPropagation();
-            openRemoveModal(it);
+            if (editMode) {
+                openRemoveModal(it);
+            }
         });
         roomBg.appendChild(el);
     });
 }
 
 function openPlacementModal(itemId) {
-    pendingPlacement = itemId;
+    const catalog = ROOM_CATALOG[itemId];
+    if (!catalog) return;
+    $('placement-emoji').textContent = catalog.emoji;
+    $('placement-name').textContent = catalog.name;
+    
     const grid = $('placement-grid');
     grid.innerHTML = '';
-    const occupied = new Set(state.roomItems.filter(it=>it.room===currentRoom).map(it=>`${it.x},${it.y}`));
+    const occupied = new Set(state.placedRoomItems.filter(it=>it.room===currentRoom).map(it=>`${it.x},${it.y}`));
+    
     for (let y=0; y<6; y++) {
         for (let x=0; x<6; x++) {
             const cell = document.createElement('div');
-            cell.className = 'placement-cell' + (occupied.has(`${x},${y}`)?' occupied':'');
-            if (occupied.has(`${x},${y}`)) {
-                const occ = state.roomItems.find(it=>it.room===currentRoom && it.x===x && it.y===y);
-                const cat = ROOM_CATALOG.find(c=>c.id===occ?.id);
+            const key = `${x},${y}`;
+            cell.className = 'placement-cell' + (occupied.has(key)?' occupied':'');
+            if (occupied.has(key)) {
+                const occ = state.placedRoomItems.find(it=>it.room===currentRoom && it.x===x && it.y===y);
+                const cat = ROOM_CATALOG[occ?.id];
                 cell.textContent = cat?.emoji || '❓';
             }
             cell.addEventListener('click', () => {
-                if (occupied.has(`${x},${y}`)) return;
-                state.roomItems.push({ id: itemId, x, y, room: currentRoom });
-                state.ownedRoomItems[itemId] = true;
+                if (occupied.has(key)) return;
+                // Размещаем предмет
+                state.placedRoomItems.push({ 
+                    id: itemId, x, y, room: currentRoom, uid: uidCounter++ 
+                });
+                // Уменьшаем инвентарь
+                state.ownedRoomItems[itemId] = (state.ownedRoomItems[itemId] || 1) - 1;
+                if (state.ownedRoomItems[itemId] <= 0) delete state.ownedRoomItems[itemId];
+                
+                selectedInventoryItem = null;
                 if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
                 playSound('buy');
                 saveGame();
                 updateRoomDisplay();
+                updateInventoryDisplay();
                 closeModal('placement-modal');
-                renderShop();
+                checkAchievements();
             });
             grid.appendChild(cell);
         }
@@ -1135,32 +1246,40 @@ function openPlacementModal(itemId) {
 
 function openRemoveModal(item) {
     pendingRemoval = item;
-    const cat = ROOM_CATALOG.find(c=>c.id===item.id);
-    $('remove-emoji').textContent = cat?.emoji || '❓';
-    $('remove-name').textContent = cat?.name || '';
+    const catalog = ROOM_CATALOG[item.id];
+    $('remove-emoji').textContent = catalog?.emoji || '❓';
+    $('remove-name').textContent = catalog?.name || '';
     openModal('remove-modal');
 }
 
 $('btn-keep').addEventListener('click', () => {
     if (!pendingRemoval) return;
-    state.roomItems = state.roomItems.filter(it => !(it.x===pendingRemoval.x && it.y===pendingRemoval.y && it.room===pendingRemoval.room));
-    saveGame();
-    updateRoomDisplay();
-    closeModal('remove-modal');
-    pendingRemoval = null;
-});
-
-$('btn-sell').addEventListener('click', () => {
-    if (!pendingRemoval) return;
-    const cat = ROOM_CATALOG.find(c=>c.id===pendingRemoval.id);
-    const refund = Math.floor((cat?.cost || 0) * 0.5);
-    state.balance += refund;
-    state.roomItems = state.roomItems.filter(it => !(it.x===pendingRemoval.x && it.y===pendingRemoval.y && it.room===pendingRemoval.room));
-    delete state.ownedRoomItems[pendingRemoval.id];
+    // Возвращаем в инвентарь
+    state.ownedRoomItems[pendingRemoval.id] = (state.ownedRoomItems[pendingRemoval.id] || 0) + 1;
+    // Удаляем из размещённых
+    state.placedRoomItems = state.placedRoomItems.filter(it => it.uid !== pendingRemoval.uid);
     if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     playSound('buy');
     saveGame();
     updateRoomDisplay();
+    updateInventoryDisplay();
+    closeModal('remove-modal');
+    pendingRemoval = null;
+    showToast('📦', 'Сохранено', 'Предмет в инвентаре');
+});
+
+$('btn-sell').addEventListener('click', () => {
+    if (!pendingRemoval) return;
+    const catalog = ROOM_CATALOG[pendingRemoval.id];
+    const refund = Math.floor((catalog?.cost || 0) * 0.5);
+    state.balance += refund;
+    // НЕ возвращаем в инвентарь
+    state.placedRoomItems = state.placedRoomItems.filter(it => it.uid !== pendingRemoval.uid);
+    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    playSound('buy');
+    saveGame();
+    updateRoomDisplay();
+    updateInventoryDisplay();
     updateUI();
     closeModal('remove-modal');
     pendingRemoval = null;
@@ -1172,8 +1291,7 @@ function checkAutoBed() {
     if (state.upgrades.bed.lvl >= 10) {
         const freeCell = findFreeCell('living');
         if (freeCell) {
-            state.roomItems.push({ id:'bed', x:freeCell.x, y:freeCell.y, room:'living' });
-            state.ownedRoomItems['bed'] = true;
+            state.placedRoomItems.push({ id:'bed', x:freeCell.x, y:freeCell.y, room:'living', uid: uidCounter++ });
             state.bedAutoPlaced = true;
             showToast('🛌', 'Лежанка!', 'Появилась в комнате (ур.10)');
             saveGame();
@@ -1183,7 +1301,7 @@ function checkAutoBed() {
 }
 
 function findFreeCell(room) {
-    const occupied = new Set(state.roomItems.filter(it=>it.room===room).map(it=>`${it.x},${it.y}`));
+    const occupied = new Set(state.placedRoomItems.filter(it=>it.room===room).map(it=>`${it.x},${it.y}`));
     for (let y=0; y<6; y++) {
         for (let x=0; x<6; x++) {
             if (!occupied.has(`${x},${y}`)) return {x,y};
@@ -1244,35 +1362,33 @@ function renderFood() {
 }
 
 function renderRoomShop() {
-    const items = ROOM_CATALOG.filter(i => i.room === currentRoom);
+    const items = Object.entries(ROOM_CATALOG).filter(([_, i]) => i.room === currentRoom);
     let html = `<div class="room-tabs">
         <button class="room-tab ${currentRoom==='living'?'active':''}" data-r="living">🛋️ Гостиная</button>
         <button class="room-tab ${currentRoom==='kitchen'?'active':''}" data-r="kitchen">🍳 Кухня</button>
     </div>
-    <div class="shop-title">🏠 Украшения</div><div class="room-grid">`;
-    items.forEach(it => {
-        const owned = state.ownedRoomItems[it.id];
+    <div class="shop-title">🏠 Купить украшения</div><div class="room-grid">`;
+    items.forEach(([id, it]) => {
         const can = state.balance >= it.cost;
-        html += `<div class="room-item-card ${owned?'owned':''}">
+        html += `<div class="room-item-card">
             <div class="room-item-emoji">${it.emoji}</div>
             <div class="room-item-name">${it.name}</div>
-            <div class="room-item-price">${owned?'✓ Куплено':`🐾 ${formatNum(it.cost)}`}</div>
-            ${!owned?`<button class="buy-btn" ${!can?'disabled':''} style="margin-top:4px;width:100%">Купить</button>`:''}
+            <div class="room-item-price">🐾 ${formatNum(it.cost)}</div>
+            <button class="buy-btn" ${!can?'disabled':''} style="margin-top:4px;width:100%" data-id="${id}">Купить</button>
         </div>`;
     });
     html += '</div>';
     shopContent.innerHTML = html;
-    // Обработчики табов комнаты
     shopContent.querySelectorAll('.room-tab').forEach(tab => {
         tab.addEventListener('click', () => {
             currentRoom = tab.dataset.r;
             renderRoomShop();
         });
     });
-    shopContent.querySelectorAll('.room-item-card .buy-btn').forEach((btn, i) => {
+    shopContent.querySelectorAll('.room-item-card .buy-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            buyRoomItem(items[i].id);
+            buyRoomItem(btn.dataset.id);
         });
     });
 }
@@ -1323,16 +1439,19 @@ function buyFood(id) {
 }
 
 function buyRoomItem(id) {
-    const it = ROOM_CATALOG.find(x=>x.id===id);
-    if (!it || state.ownedRoomItems[id]) return;
+    const it = ROOM_CATALOG[id];
+    if (!it) return;
     if (state.balance >= it.cost) {
         state.balance -= it.cost;
         state.totalBuys++;
+        state.ownedRoomItems[id] = (state.ownedRoomItems[id] || 0) + 1;
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         playSound('buy');
         saveGame();
         updateUI();
         renderShop();
+        // Сразу открываем размещение
+        selectedInventoryItem = id;
         openPlacementModal(id);
         checkAchievements();
     } else {
@@ -1426,8 +1545,9 @@ function updateBuffIndicator() {
 
 function updatePrestigeProgress() {
     const ind = $('prestige-progress');
-    const nextCrystal = (Math.floor(Math.sqrt(state.earnedSinceLastPrestige / 10000)) + 1);
-    const needed = nextCrystal * nextCrystal * 10000;
+    const current = Math.floor(Math.sqrt(state.earnedSinceLastPrestige / 10000));
+    const next = current + 1;
+    const needed = next * next * 10000;
     const progress = Math.min(100, Math.floor(state.earnedSinceLastPrestige / needed * 100));
     ind.textContent = `💎 ${progress}%`;
     ind.style.display = progress > 0 ? 'block' : 'none';
@@ -1690,7 +1810,6 @@ function applySkin() {
 
 function updateSoundBtn() { $('sound-btn').textContent = soundEnabled ? '🔊' : '🔇'; }
 
-// Клик по котику + долгое нажатие для мурчания
 catBtn.addEventListener('click', (e) => {
     initAudio();
     const earned = getEffClick();
@@ -1707,7 +1826,6 @@ catBtn.addEventListener('click', (e) => {
     if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
     playSound('click');
     
-    // Анимация счастья
     catBtn.classList.remove('happy');
     void catBtn.offsetWidth;
     catBtn.classList.add('happy');
@@ -1720,7 +1838,6 @@ catBtn.addEventListener('click', (e) => {
     const clickX = (e.clientX || (e.touches && e.touches[0].clientX) || rect.width/2) - rect.left;
     const clickY = (e.clientY || (e.touches && e.touches[0].clientY) || rect.height/2) - rect.top;
     
-    // Летающая рыбка
     const fish = document.createElement('div');
     fish.className = 'flying-fish';
     fish.textContent = '🐟';
@@ -1731,10 +1848,8 @@ catBtn.addEventListener('click', (e) => {
     gameArea.appendChild(fish);
     setTimeout(() => fish.remove(), 800);
     
-    // Частицы
     spawnParticles(clickX, clickY);
     
-    // Текст +earned
     const float = document.createElement('div');
     float.className = 'float-text';
     float.textContent = `+${formatNum(earned)}`;
@@ -1747,7 +1862,6 @@ catBtn.addEventListener('click', (e) => {
     checkAchievements();
 });
 
-// Мурчание при долгом нажатии
 catBtn.addEventListener('mousedown', startPurr);
 catBtn.addEventListener('touchstart', startPurr);
 catBtn.addEventListener('mouseup', stopPurr);
@@ -1765,7 +1879,6 @@ function stopPurr() {
     clearTimeout(purrTimeout);
     if (isPurring) {
         isPurring = false;
-        // Бонус за мурчание
         const bonus = Math.floor(getEffClick() * 0.5);
         if (bonus > 0) {
             state.balance += bonus;
@@ -1810,20 +1923,72 @@ function updateAchModal() {
 
 $('room-btn').addEventListener('click', () => { 
     initAudio(); 
-    currentRoom = 'living'; // Сброс на гостиную при открытии
-    updateRoomDisplay(); 
+    currentRoom = 'living';
+    editMode = false;
+    selectedInventoryItem = null;
+    $('edit-toggle').classList.remove('active');
+    $('edit-toggle').textContent = '✏️ Режим редактирования';
+    updateRoomDisplay();
+    updateInventoryDisplay();
     openModal('room-modal'); 
 });
 
-// Обработчики табов в модалке комнаты
+// Табы комнат в модалке
 document.querySelectorAll('#room-tabs .room-tab').forEach(tab => {
     tab.addEventListener('click', () => {
         document.querySelectorAll('#room-tabs .room-tab').forEach(t => t.classList.remove('active'));
         tab.classList.add('active');
         currentRoom = tab.dataset.room;
+        selectedInventoryItem = null;
         updateRoomDisplay();
+        updateInventoryDisplay();
     });
 });
+
+// Кнопка редактирования
+$('edit-toggle').addEventListener('click', () => {
+    editMode = !editMode;
+    $('edit-toggle').classList.toggle('active', editMode);
+    $('edit-toggle').textContent = editMode ? '✓ Режим редактирования ВКЛ' : '✏️ Режим редактирования';
+    if (editMode) {
+        showToast('✏️', 'Режим редактирования', 'Тапни по предмету');
+    }
+});
+
+// Инвентарь
+function updateInventoryDisplay() {
+    const grid = $('inventory-grid');
+    grid.innerHTML = '';
+    const items = Object.entries(state.ownedRoomItems).filter(([_, count]) => count > 0);
+    
+    if (items.length === 0) {
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--hint); font-size: 12px; padding: 10px;">Пусто. Купи предметы в магазине!</div>';
+        return;
+    }
+    
+    items.forEach(([id, count]) => {
+        const catalog = ROOM_CATALOG[id];
+        if (!catalog) return;
+        const card = document.createElement('div');
+        card.className = 'inventory-item' + (selectedInventoryItem === id ? ' selected' : '');
+        card.innerHTML = `
+            <div class="inv-emoji">${catalog.emoji}</div>
+            <div class="inv-count">${count}</div>
+        `;
+        card.addEventListener('click', () => {
+            if (selectedInventoryItem === id) {
+                selectedInventoryItem = null;
+            } else {
+                selectedInventoryItem = id;
+            }
+            updateInventoryDisplay();
+            if (selectedInventoryItem) {
+                openPlacementModal(selectedInventoryItem);
+            }
+        });
+        grid.appendChild(card);
+    });
+}
 
 $('skins-btn').addEventListener('click', () => { initAudio(); updateSkinsModal(); openModal('skins-modal'); });
 function updateSkinsModal() {
