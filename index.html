@@ -34,42 +34,65 @@ header {
     background: var(--sec);
     border-bottom: 1px solid rgba(0,0,0,0.05);
     z-index: 10;
+    position: relative;
 }
 .header-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
 .balance-wrap { flex: 1; min-width: 0; }
 .balance { font-size: 18px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .crystals { font-size: 11px; color: var(--prestige); font-weight: 600; }
-.header-actions {
-    display: flex;
-    gap: 3px;
-    flex-shrink: 0;
-    overflow-x: auto;
-    max-width: 55%;
-    scrollbar-width: none;
-}
-.header-actions::-webkit-scrollbar { display: none; }
-.icon-btn {
-    background: var(--bg);
+.menu-btn {
+    background: var(--btn);
+    color: white;
     border: none;
-    border-radius: 8px;
-    padding: 6px 8px;
+    border-radius: 10px;
+    padding: 8px 12px;
     font-size: 14px;
+    font-weight: bold;
     cursor: pointer;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 8px rgba(51,144,236,0.3);
     position: relative;
-    flex-shrink: 0;
 }
-.icon-btn:active { transform: scale(0.93); }
-.icon-btn .badge {
+.menu-btn:active { transform: scale(0.95); }
+.dropdown-menu {
     position: absolute;
-    top: -3px; right: -3px;
+    top: 100%;
+    right: 0;
+    margin-top: 8px;
+    background: var(--bg);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    min-width: 200px;
+    z-index: 100;
+    display: none;
+    overflow: hidden;
+}
+.dropdown-menu.show { display: block; animation: slideDown 0.2s ease; }
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: background 0.2s;
+    border-bottom: 1px solid var(--sec);
+}
+.dropdown-item:last-child { border-bottom: none; }
+.dropdown-item:active { background: var(--sec); }
+.dropdown-item .icon { font-size: 20px; }
+.dropdown-item .label { font-size: 14px; font-weight: 600; }
+.dropdown-item .badge {
+    margin-left: auto;
     background: var(--danger);
     color: white;
-    font-size: 8px;
+    font-size: 10px;
     font-weight: bold;
     border-radius: 8px;
-    padding: 1px 4px;
-    min-width: 12px;
+    padding: 2px 6px;
+    min-width: 18px;
     text-align: center;
 }
 .per-sec { font-size: 11px; color: var(--hint); text-align: center; }
@@ -110,7 +133,7 @@ main {
 .room-tab-top.active { background: var(--btn); color: white; }
 .cat-container {
     position: relative;
-    z-index: 2;
+    z-index: 10;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -868,6 +891,204 @@ main {
 .card-back.win { border-color: var(--success); background: #e8f5e9; }
 .card-back.lose { border-color: var(--danger); background: #ffebee; }
 
+/* 3D Рулетка */
+.roulette-container {
+    perspective: 1000px;
+    margin: 20px 0;
+}
+.roulette-wheel {
+    width: 200px;
+    height: 200px;
+    margin: 0 auto;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 3s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+}
+.roulette-ball {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    z-index: 10;
+}
+.roulette-bet-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 15px 0;
+}
+.roulette-bet-btn {
+    padding: 12px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.roulette-bet-btn.selected {
+    background: var(--btn);
+    border-color: var(--btn);
+    box-shadow: 0 0 15px rgba(51,144,236,0.5);
+}
+.roulette-bet-btn.red { background: rgba(255,0,0,0.3); }
+.roulette-bet-btn.red.selected { background: #ff0000; }
+.roulette-bet-btn.black { background: rgba(0,0,0,0.5); }
+.roulette-bet-btn.black.selected { background: #000000; }
+
+/* 3D Монетка */
+.coin-container {
+    perspective: 1000px;
+    margin: 20px 0;
+}
+.coin-3d {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 2s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+}
+.coin-face {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+    backface-visibility: hidden;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+.coin-heads {
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    transform: translateZ(5px);
+}
+.coin-tails {
+    background: linear-gradient(135deg, #c0c0c0, #e8e8e8);
+    transform: rotateY(180deg) translateZ(5px);
+}
+.coin-bet-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 15px 0;
+}
+.coin-bet-btn {
+    padding: 15px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.coin-bet-btn.selected {
+    background: var(--btn);
+    border-color: var(--btn);
+    box-shadow: 0 0 15px rgba(51,144,236,0.5);
+}
+
+/* 3D Башня */
+.tower-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 15px 0;
+    perspective: 800px;
+}
+.tower-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    transform: rotateX(20deg);
+    transform-origin: bottom;
+}
+.tower-cell {
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    transition: all 0.2s;
+}
+.tower-cell:active { transform: scale(0.95); }
+.tower-cell.revealed {
+    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    box-shadow: 0 0 15px rgba(72,187,120,0.5);
+}
+.tower-cell.trap {
+    background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+    box-shadow: 0 0 15px rgba(245,101,101,0.5);
+}
+.tower-cell.disabled { pointer-events: none; opacity: 0.7; }
+
+/* 3D Блэкджек */
+.blackjack-table {
+    background: linear-gradient(135deg, #0d5c3b 0%, #1a7a52 100%);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 15px 0;
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
+    border: 4px solid #8B4513;
+}
+.blackjack-hand {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 15px 0;
+    min-height: 100px;
+    perspective: 1000px;
+}
+.playing-card {
+    width: 60px;
+    height: 90px;
+    background: white;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+    border: 2px solid #ddd;
+}
+.playing-card.red { color: #ff0000; }
+.playing-card.black { color: #000000; }
+.blackjack-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 15px;
+}
+.blackjack-btn {
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    color: white;
+}
+.blackjack-btn.hit { background: var(--success); }
+.blackjack-btn.stand { background: var(--accent); }
+.blackjack-btn:disabled { background: var(--hint); opacity: 0.6; }
+
 /* Сброс прогресса */
 .reset-list {
     display: flex;
@@ -928,20 +1149,53 @@ main {
             <div class="balance">🐾 <span id="balance">0</span></div>
             <div class="crystals" id="crystals-display" style="display:none">💎 <span id="crystals">0</span> (×<span id="prestige-mult">1.00</span>)</div>
         </div>
-        <div class="header-actions">
-            <button class="icon-btn" id="bonus-btn">🎁<span class="badge" id="bonus-badge" style="display:none">!</span></button>
-            <button class="icon-btn" id="ach-btn">🏆<span class="badge" id="ach-badge" style="display:none">!</span></button>
-            <button class="icon-btn" id="games-btn">🎮</button>
-            <button class="icon-btn" id="cases-btn">📦</button>
-            <button class="icon-btn" id="companions-btn">🐾</button>
-            <button class="icon-btn" id="skins-btn">🎨</button>
-            <button class="icon-btn" id="wheel-btn">🎰</button>
-            <button class="icon-btn" id="prestige-btn">💎</button>
-            <button class="icon-btn" id="reset-btn">⚙️</button>
-            <button class="icon-btn" id="sound-btn">🔊</button>
-        </div>
+        <button class="menu-btn" id="menu-btn">☰ Меню</button>
     </div>
     <div class="per-sec">в сек: <span id="per-sec">0</span> | клик: <span id="per-click">1</span></div>
+    <div class="dropdown-menu" id="dropdown-menu">
+        <div class="dropdown-item" data-action="bonus">
+            <span class="icon">🎁</span>
+            <span class="label">Ежедневный бонус</span>
+            <span class="badge" id="bonus-badge" style="display:none">!</span>
+        </div>
+        <div class="dropdown-item" data-action="achievements">
+            <span class="icon">🏆</span>
+            <span class="label">Достижения</span>
+            <span class="badge" id="ach-badge" style="display:none">!</span>
+        </div>
+        <div class="dropdown-item" data-action="games">
+            <span class="icon">🎮</span>
+            <span class="label">Мини-игры</span>
+        </div>
+        <div class="dropdown-item" data-action="cases">
+            <span class="icon">📦</span>
+            <span class="label">Кейсы</span>
+        </div>
+        <div class="dropdown-item" data-action="companions">
+            <span class="icon">🐾</span>
+            <span class="label">Компаньоны</span>
+        </div>
+        <div class="dropdown-item" data-action="skins">
+            <span class="icon">🎨</span>
+            <span class="label">Скины</span>
+        </div>
+        <div class="dropdown-item" data-action="wheel">
+            <span class="icon">🎰</span>
+            <span class="label">Колесо фортуны</span>
+        </div>
+        <div class="dropdown-item" data-action="prestige">
+            <span class="icon">💎</span>
+            <span class="label">Престиж</span>
+        </div>
+        <div class="dropdown-item" data-action="reset">
+            <span class="icon">⚙️</span>
+            <span class="label">Сброс прогресса</span>
+        </div>
+        <div class="dropdown-item" data-action="sound">
+            <span class="icon" id="sound-icon">🔊</span>
+            <span class="label">Звук</span>
+        </div>
+    </div>
 </header>
 
 <main id="game-area">
@@ -1105,6 +1359,10 @@ main {
                 <label for="reset-balance">💰 Мурчики и уровни бафов</label>
             </div>
             <div class="reset-item">
+                <input type="checkbox" id="reset-crystals" checked>
+                <label for="reset-crystals">💎 Кристаллы</label>
+            </div>
+            <div class="reset-item">
                 <input type="checkbox" id="reset-skins" checked>
                 <label for="reset-skins">🎨 Скины котика</label>
             </div>
@@ -1167,7 +1425,7 @@ main {
 
 <div class="modal-overlay" id="dice-game-modal">
     <div class="modal">
-        <div class="modal-title">🎲 Кости</div>
+        <div class="modal-title">🎲 Кости 3D</div>
         <div class="game-3d-container">
             <div style="text-align:center; font-size:13px; color:rgba(255,255,255,0.8); margin-bottom:10px;">
                 Угадай: больше 7, меньше 7 или ровно 7 (×5)!
@@ -1208,7 +1466,7 @@ main {
 
 <div class="modal-overlay" id="mines-game-modal">
     <div class="modal">
-        <div class="modal-title">💣 Сапёр</div>
+        <div class="modal-title">💣 Сапёр 3D</div>
         <div class="game-3d-container">
             <div style="text-align:center; font-size:13px; color:rgba(255,255,255,0.8); margin-bottom:10px;">
                 Открывай клетки, избегай мин! 5 мин на поле 5×5.
@@ -1228,7 +1486,7 @@ main {
 
 <div class="modal-overlay" id="slots-game-modal">
     <div class="modal">
-        <div class="modal-title">🎰 Слоты</div>
+        <div class="modal-title">🎰 Слоты 3D</div>
         <div class="game-3d-container">
             <div style="text-align:center; font-size:13px; color:rgba(255,255,255,0.8); margin-bottom:10px;">
                 3 одинаковых = ×10, 2 одинаковых = ×2
@@ -1258,7 +1516,7 @@ main {
 
 <div class="modal-overlay" id="crash-game-modal">
     <div class="modal">
-        <div class="modal-title">🚀 Crash</div>
+        <div class="modal-title">🚀 Crash 3D</div>
         <div class="game-3d-container">
             <div style="text-align:center; font-size:13px; color:rgba(255,255,255,0.8); margin-bottom:10px;">
                 График растёт, забирай вовремя!
@@ -1278,6 +1536,110 @@ main {
             <div id="crash-result" style="text-align:center; font-size:14px; margin:8px 0; min-height:20px; color:white;"></div>
         </div>
         <button class="modal-close" onclick="closeCrashGame()">Закрыть</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="roulette-game-modal">
+    <div class="modal">
+        <div class="modal-title">🎡 Рулетка 3D</div>
+        <div class="game-3d-container">
+            <div style="text-align:center; font-size:13px; color:rgba(255,255,255,0.8); margin-bottom:10px;">
+                Красное/Чёрное = ×2, Число = ×36
+            </div>
+            <div style="text-align:center; font-size:13px; margin-bottom:8px; color:white;">
+                Ставка: <b id="roulette-bet-display">100</b> 🐾
+            </div>
+            <input type="number" class="bet-input" id="roulette-bet" value="100" min="50" step="50">
+            <div class="roulette-container">
+                <div class="roulette-wheel" id="roulette-wheel">
+                    <div class="roulette-ball"></div>
+                </div>
+            </div>
+            <div class="roulette-bet-options">
+                <button class="roulette-bet-btn red" data-bet="red">🔴 Красное<br><small>×2</small></button>
+                <button class="roulette-bet-btn black" data-bet="black">⚫ Чёрное<br><small>×2</small></button>
+                <button class="roulette-bet-btn" data-bet="number">🔢 Число (0-36)<br><small>×36</small></button>
+            </div>
+            <div id="roulette-result" style="text-align:center; font-size:14px; margin:8px 0; min-height:20px; color:white;"></div>
+            <button class="start-game-btn" id="roulette-start-btn">🎡 Крутить рулетку</button>
+        </div>
+        <button class="modal-close" onclick="closeRouletteGame()">Закрыть</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="coin-game-modal">
+    <div class="modal">
+        <div class="modal-title">🪙 Монетка 3D</div>
+        <div class="game-3d-container">
+            <div style="text-align:center; font-size:13px; color:rgba(255,255,255,0.8); margin-bottom:10px;">
+                Угадай: орёл или решка! ×2
+            </div>
+            <div style="text-align:center; font-size:13px; margin-bottom:8px; color:white;">
+                Ставка: <b id="coin-bet-display">100</b> 🐾
+            </div>
+            <input type="number" class="bet-input" id="coin-bet" value="100" min="50" step="50">
+            <div class="coin-container">
+                <div class="coin-3d" id="coin-3d">
+                    <div class="coin-face coin-heads">👑</div>
+                    <div class="coin-face coin-tails">🌿</div>
+                </div>
+            </div>
+            <div class="coin-bet-options">
+                <button class="coin-bet-btn" data-bet="heads">👑 Орёл</button>
+                <button class="coin-bet-btn" data-bet="tails">🌿 Решка</button>
+            </div>
+            <div id="coin-result" style="text-align:center; font-size:14px; margin:8px 0; min-height:20px; color:white;"></div>
+            <button class="start-game-btn" id="coin-start-btn">🪙 Подбросить монетку</button>
+        </div>
+        <button class="modal-close" onclick="closeCoinGame()">Закрыть</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="tower-game-modal">
+    <div class="modal">
+        <div class="modal-title">🗼 Башня 3D</div>
+        <div class="game-3d-container">
+            <div style="text-align:center; font-size:13px; color:rgba(255,255,255,0.8); margin-bottom:10px;">
+                Поднимайся по башне, избегай ловушек!
+            </div>
+            <div style="text-align:center; font-size:13px; margin-bottom:8px; color:white;">
+                Ставка: <b id="tower-bet-display">100</b> 🐾 | Уровень: <b id="tower-level">0</b>/8
+            </div>
+            <input type="number" class="bet-input" id="tower-bet" value="100" min="50" step="50">
+            <div class="tower-container" id="tower-container"></div>
+            <div id="tower-result" style="text-align:center; font-size:14px; margin:8px 0; min-height:20px; color:white;"></div>
+            <button class="start-game-btn" id="tower-start-btn">🗼 Начать игру</button>
+            <button class="start-game-btn" id="tower-cashout-btn" style="background:var(--accent); display:none;">💰 Забрать</button>
+        </div>
+        <button class="modal-close" onclick="closeTowerGame()">Закрыть</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="blackjack-game-modal">
+    <div class="modal">
+        <div class="modal-title">🃏 Блэкджек 3D</div>
+        <div class="game-3d-container">
+            <div style="text-align:center; font-size:13px; color:rgba(255,255,255,0.8); margin-bottom:10px;">
+                Набери 21 или ближе к 21, чем дилер!
+            </div>
+            <div style="text-align:center; font-size:13px; margin-bottom:8px; color:white;">
+                Ставка: <b id="blackjack-bet-display">100</b> 🐾
+            </div>
+            <input type="number" class="bet-input" id="blackjack-bet" value="100" min="50" step="50">
+            <div class="blackjack-table">
+                <div style="color:white; font-size:12px; text-align:center;">Дилер: <span id="dealer-score">0</span></div>
+                <div class="blackjack-hand" id="dealer-hand"></div>
+                <div style="color:white; font-size:12px; text-align:center;">Ты: <span id="player-score">0</span></div>
+                <div class="blackjack-hand" id="player-hand"></div>
+            </div>
+            <div class="blackjack-controls">
+                <button class="blackjack-btn hit" id="bj-hit-btn">➕ Ещё</button>
+                <button class="blackjack-btn stand" id="bj-stand-btn">✋ Хватит</button>
+            </div>
+            <div id="blackjack-result" style="text-align:center; font-size:14px; margin:8px 0; min-height:20px; color:white;"></div>
+            <button class="start-game-btn" id="blackjack-start-btn">🃏 Раздать карты</button>
+        </div>
+        <button class="modal-close" onclick="closeBlackjackGame()">Закрыть</button>
     </div>
 </div>
 
@@ -1305,8 +1667,6 @@ tg.ready();
 let audioCtx = null;
 let soundEnabled = true;
 let uiUpdateNeeded = false;
-let lastShopTab = null;
-let lastShopRoom = null;
 
 function initAudio() {
     if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
@@ -1340,6 +1700,8 @@ function playSound(type) {
     else if (type === 'lose') { make(300, 0.3, 'sawtooth', 0.15, 0); make(200, 0.3, 'sawtooth', 0.15, 0.2); }
     else if (type === 'dice') { make(200, 0.1, 'square', 0.2, 0); make(250, 0.1, 'square', 0.2, 0.1); }
     else if (type === 'slot') { make(400, 0.05, 'square', 0.15, 0); }
+    else if (type === 'coin') { make(600, 0.1, 'sine', 0.2, 0); make(800, 0.15, 'sine', 0.2, 0.1); }
+    else if (type === 'card') { make(500, 0.08, 'triangle', 0.15, 0); }
 }
 
 const SKINS = [
@@ -1365,10 +1727,14 @@ const FOOD = [
 const MINI_GAMES = [
     { id:'fish', emoji:'🐟', name:'Поймай рыбку', desc:'Лови падающих рыбок!', cost:50 },
     { id:'cards', emoji:'🃏', name:'Угадай карточку', desc:'Найди приз среди 3', cost:100 },
-    { id:'dice', emoji:'🎲', name:'Кости', desc:'Угадай сумму', cost:100 },
-    { id:'mines', emoji:'💣', name:'Сапёр', desc:'Избегай мин', cost:100 },
-    { id:'slots', emoji:'🎰', name:'Слоты', desc:'Крути барабаны', cost:100 },
-    { id:'crash', emoji:'🚀', name:'Crash', desc:'Забери вовремя', cost:100 }
+    { id:'dice', emoji:'🎲', name:'Кости 3D', desc:'Угадай сумму', cost:100 },
+    { id:'mines', emoji:'💣', name:'Сапёр 3D', desc:'Избегай мин', cost:100 },
+    { id:'slots', emoji:'🎰', name:'Слоты 3D', desc:'Крути барабаны', cost:100 },
+    { id:'crash', emoji:'🚀', name:'Crash 3D', desc:'Забери вовремя', cost:100 },
+    { id:'roulette', emoji:'🎡', name:'Рулетка 3D', desc:'Красное/Чёрное', cost:100 },
+    { id:'coin', emoji:'🪙', name:'Монетка 3D', desc:'Орёл или решка', cost:100 },
+    { id:'tower', emoji:'🗼', name:'Башня 3D', desc:'Поднимайся выше', cost:100 },
+    { id:'blackjack', emoji:'🃏', name:'Блэкджек 3D', desc:'Набери 21', cost:100 }
 ];
 
 const CASES = [
@@ -1401,7 +1767,7 @@ const TUTORIAL_SLIDES = [
     { emoji:'🐱', title:'Привет!', text:'Мурчальный Котик — твой виртуальный питомец. Гладь, корми, играй!' },
     { emoji:'🛋️', title:'Две комнаты', text:'Гостиная — для отдыха и мини-игр. Кухня — чтобы покормить котика!' },
     { emoji:'👆', title:'Кликай!', text:'Тапай по котику для мурчиков 🐾. Удерживай 1 сек для мурчания!' },
-    { emoji:'🎮', title:'Мини-игры', text:'6 мини-игр со ставками! Выигрывай мурчики и открывай кейсы.' },
+    { emoji:'🎮', title:'Мини-игры', text:'10 мини-игр в 3D! Выигрывай мурчики и открывай кейсы.' },
     { emoji:'📦', title:'Кейсы', text:'Открывай кейсы и получай редких компаньонов, которые дают пассивный бонус!' },
     { emoji:'💎', title:'Престиж', text:'Сбрось прогресс ради кристаллов 💎 (+5% к доходу навсегда)!' }
 ];
@@ -1488,6 +1854,8 @@ const gameArea = $('game-area');
 const catGlow = $('cat-glow');
 const shopEl = $('shop');
 const shopToggle = $('shop-toggle');
+const menuBtn = $('menu-btn');
+const dropdownMenu = $('dropdown-menu');
 
 function formatNum(n) {
     n = Math.floor(n);
@@ -1835,7 +2203,6 @@ function checkBonusOnLoad() {
             state.streak = 0; state.totalBonusCycles = 0;
         }
         $('bonus-badge').style.display = 'block';
-        setTimeout(() => openBonusModal(), 600);
     }
 }
 function claimBonus() {
@@ -1854,8 +2221,9 @@ function claimBonus() {
     updateUI();
     updateBonusModal();
     checkAchievements();
+    closeDropdown();
 }
-function openBonusModal() { updateBonusModal(); openModal('bonus-modal'); }
+function openBonusModal() { updateBonusModal(); openModal('bonus-modal'); closeDropdown(); }
 function updateBonusModal() {
     const today = getTodayStr();
     const claimed = state.lastBonusDate === today;
@@ -1903,6 +2271,7 @@ function doPrestige() {
     updatePrestigeModal();
     closeModal('prestige-modal');
     checkAchievements();
+    closeDropdown();
 }
 function updatePrestigeModal() {
     const reward = getPrestigeReward();
@@ -1915,11 +2284,6 @@ function updatePrestigeModal() {
 }
 
 let wheelSpinning = false;
-$('wheel-btn').addEventListener('click', () => {
-    initAudio();
-    updateWheelModal();
-    openModal('wheel-modal');
-});
 function updateWheelModal() {
     const today = getTodayStr();
     const canSpin = state.lastWheelSpin !== today;
@@ -1976,7 +2340,6 @@ $('spin-btn').addEventListener('click', () => {
     }, 4200);
 });
 
-// Debounced UI update
 function scheduleUIUpdate() {
     uiUpdateNeeded = true;
 }
@@ -2013,7 +2376,7 @@ function applySkin() {
     catImage.src = skin.image;
 }
 
-function updateSoundBtn() { $('sound-btn').textContent = soundEnabled ? '🔊' : '🔇'; }
+function updateSoundBtn() { $('sound-icon').textContent = soundEnabled ? '🔊' : '🔇'; }
 
 let lastClickTime = 0;
 catBtn.addEventListener('pointerdown', (e) => {
@@ -2092,26 +2455,46 @@ catBtn.addEventListener('pointerleave', () => {
     isPurring = false;
 });
 
-$('bonus-btn').addEventListener('click', () => { initAudio(); openBonusModal(); });
-$('ach-btn').addEventListener('click', () => { initAudio(); updateAchModal(); openModal('ach-modal'); });
-$('skins-btn').addEventListener('click', () => { initAudio(); updateSkinsModal(); openModal('skins-modal'); });
-$('prestige-btn').addEventListener('click', () => { initAudio(); updatePrestigeModal(); openModal('prestige-modal'); });
-$('do-prestige-btn').addEventListener('click', doPrestige);
-$('sound-btn').addEventListener('click', () => {
-    initAudio();
-    soundEnabled = !soundEnabled;
-    updateSoundBtn();
-    if (soundEnabled) playSound('click');
-    saveGame();
+// Меню
+menuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    dropdownMenu.classList.toggle('show');
+});
+
+document.addEventListener('click', (e) => {
+    if (!dropdownMenu.contains(e.target) && e.target !== menuBtn) {
+        closeDropdown();
+    }
+});
+
+function closeDropdown() {
+    dropdownMenu.classList.remove('show');
+}
+
+document.querySelectorAll('.dropdown-item').forEach(item => {
+    item.addEventListener('click', () => {
+        const action = item.dataset.action;
+        initAudio();
+        if (action === 'bonus') openBonusModal();
+        else if (action === 'achievements') { updateAchModal(); openModal('ach-modal'); }
+        else if (action === 'games') { updateGamesModal(); openModal('games-modal'); }
+        else if (action === 'cases') { updateCasesModal(); openModal('cases-modal'); }
+        else if (action === 'companions') { updateCompanionsModal(); openModal('companions-modal'); }
+        else if (action === 'skins') { updateSkinsModal(); openModal('skins-modal'); }
+        else if (action === 'wheel') { updateWheelModal(); openModal('wheel-modal'); }
+        else if (action === 'prestige') { updatePrestigeModal(); openModal('prestige-modal'); }
+        else if (action === 'reset') { updateResetModal(); openModal('reset-modal'); }
+        else if (action === 'sound') {
+            soundEnabled = !soundEnabled;
+            updateSoundBtn();
+            if (soundEnabled) playSound('click');
+            saveGame();
+        }
+        closeDropdown();
+    });
 });
 
 // Сброс прогресса
-$('reset-btn').addEventListener('click', () => {
-    initAudio();
-    updateResetModal();
-    openModal('reset-modal');
-});
-
 $('reset-all-btn').addEventListener('click', () => {
     document.querySelectorAll('#reset-list input[type="checkbox"]').forEach(cb => {
         cb.checked = true;
@@ -2120,13 +2503,14 @@ $('reset-all-btn').addEventListener('click', () => {
 
 $('reset-confirm-btn').addEventListener('click', () => {
     const resetBalance = $('reset-balance').checked;
+    const resetCrystals = $('reset-crystals').checked;
     const resetSkins = $('reset-skins').checked;
     const resetAch = $('reset-achievements').checked;
     const resetCases = $('reset-cases').checked;
     const resetBonus = $('reset-bonus').checked;
     const resetGames = $('reset-games').checked;
     
-    if (!resetBalance && !resetSkins && !resetAch && !resetCases && !resetBonus && !resetGames) {
+    if (!resetBalance && !resetCrystals && !resetSkins && !resetAch && !resetCases && !resetBonus && !resetGames) {
         showToast('⚠️', 'Ничего не выбрано', 'Выбери хотя бы один пункт');
         return;
     }
@@ -2139,6 +2523,9 @@ $('reset-confirm-btn').addEventListener('click', () => {
         state.perSec = 0;
         state.earnedSinceLastPrestige = 0;
         for (let k in state.upgrades) state.upgrades[k].lvl = 0;
+    }
+    if (resetCrystals) {
+        state.crystals = 0;
     }
     if (resetSkins) {
         state.currentSkin = 'cat_default';
@@ -2295,11 +2682,9 @@ document.querySelectorAll('.shop-tab').forEach(tab => {
     });
 });
 
-// Сворачивание магазина
 shopToggle.addEventListener('click', () => {
     shopEl.classList.toggle('collapsed');
     shopToggle.classList.toggle('collapsed');
-    shopToggle.textContent = shopEl.classList.contains('collapsed') ? 'Магазин' : 'Магазин';
 });
 
 function updateSkinsModal() {
@@ -2361,12 +2746,6 @@ function updateAchModal() {
     });
 }
 
-$('games-btn').addEventListener('click', () => {
-    initAudio();
-    updateGamesModal();
-    openModal('games-modal');
-});
-
 function updateGamesModal() {
     const grid = $('games-grid');
     grid.innerHTML = '';
@@ -2386,6 +2765,10 @@ function openMiniGame(id) {
     else if (id === 'mines') openMinesGame();
     else if (id === 'slots') openSlotsGame();
     else if (id === 'crash') openCrashGame();
+    else if (id === 'roulette') openRouletteGame();
+    else if (id === 'coin') openCoinGame();
+    else if (id === 'tower') openTowerGame();
+    else if (id === 'blackjack') openBlackjackGame();
 }
 
 // === ИГРА 1: РЫБКА ===
@@ -3035,13 +3418,555 @@ function closeCrashGame() {
     closeModal('crash-game-modal');
 }
 
-// === КЕЙСЫ ===
-$('cases-btn').addEventListener('click', () => {
-    initAudio();
-    updateCasesModal();
-    openModal('cases-modal');
+// === ИГРА 7: РУЛЕТКА ===
+let rouletteGameActive = false;
+let rouletteBetType = null;
+let rouletteBetNumber = -1;
+
+function openRouletteGame() {
+    closeModal('games-modal');
+    $('roulette-bet').value = 100;
+    $('roulette-bet').disabled = false;
+    $('roulette-bet-display').textContent = '100';
+    $('roulette-result').textContent = '';
+    rouletteBetType = null;
+    document.querySelectorAll('.roulette-bet-btn').forEach(btn => btn.classList.remove('selected'));
+    const btn = $('roulette-start-btn');
+    btn.disabled = state.balance < 100;
+    btn.textContent = state.balance >= 100 ? '🎡 Крутить рулетку' : 'Не хватает мурчиков!';
+    openModal('roulette-game-modal');
+}
+
+$('roulette-bet').addEventListener('input', (e) => {
+    let val = parseInt(e.target.value) || 0;
+    if (val < 50) val = 50;
+    if (val > state.balance) val = state.balance;
+    e.target.value = val;
+    $('roulette-bet-display').textContent = val;
 });
 
+document.querySelectorAll('.roulette-bet-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        if (rouletteGameActive) return;
+        document.querySelectorAll('.roulette-bet-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        rouletteBetType = btn.dataset.bet;
+        if (rouletteBetType === 'number') {
+            const num = prompt('Введи число от 0 до 36:');
+            const n = parseInt(num);
+            if (n >= 0 && n <= 36) {
+                rouletteBetNumber = n;
+                btn.textContent = '🔢 Число ' + n + '<br><small>×36</small>';
+            } else {
+                rouletteBetType = null;
+                btn.classList.remove('selected');
+            }
+        }
+    });
+});
+
+$('roulette-start-btn').addEventListener('click', () => {
+    if (rouletteGameActive || !rouletteBetType) {
+        if (!rouletteBetType) showToast('⚠️', 'Выбери ставку', 'Красное/Чёрное/Число');
+        return;
+    }
+    const bet = parseInt($('roulette-bet').value) || 100;
+    if (bet < 50 || bet > state.balance) {
+        showToast('⚠️', 'Неверная ставка', 'Мин: 50, Макс: ' + formatNum(state.balance));
+        return;
+    }
+    state.balance -= bet;
+    rouletteGameActive = true;
+    $('roulette-start-btn').disabled = true;
+    $('roulette-bet').disabled = true;
+    document.querySelectorAll('.roulette-bet-btn').forEach(btn => btn.disabled = true);
+    $('roulette-result').textContent = 'Крутим...';
+    saveGame();
+    scheduleUIUpdate();
+    
+    const wheel = $('roulette-wheel');
+    const result = Math.floor(Math.random() * 37);
+    const isRed = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36].includes(result);
+    const spins = 5 + Math.floor(Math.random() * 3);
+    const degrees = spins * 360 + (result * (360/37));
+    
+    wheel.style.transform = 'rotate(' + degrees + 'deg)';
+    
+    setTimeout(() => {
+        state.gamesPlayed++;
+        let win = false;
+        let multiplier = 0;
+        
+        if (rouletteBetType === 'red' && isRed) { win = true; multiplier = 2; }
+        else if (rouletteBetType === 'black' && !isRed && result !== 0) { win = true; multiplier = 2; }
+        else if (rouletteBetType === 'number' && result === rouletteBetNumber) { win = true; multiplier = 36; }
+        
+        if (win) {
+            const winAmount = bet * multiplier;
+            state.balance += winAmount;
+            state.totalEarned += winAmount;
+            state.earnedSinceLastPrestige += winAmount;
+            state.gamesWon++;
+            $('roulette-result').textContent = '🎉 Выпало ' + result + ' (' + (isRed ? 'красное' : result === 0 ? 'зеро' : 'чёрное') + ')! +' + formatNum(winAmount) + ' 🐾 (×' + multiplier + ')';
+            playSound('win');
+            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        } else {
+            $('roulette-result').textContent = '😿 Выпало ' + result + ' (' + (isRed ? 'красное' : result === 0 ? 'зеро' : 'чёрное') + '). -' + formatNum(bet) + ' 🐾';
+            playSound('lose');
+            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+        }
+        
+        rouletteGameActive = false;
+        $('roulette-start-btn').disabled = false;
+        $('roulette-start-btn').textContent = '🎡 Крутить ещё';
+        $('roulette-bet').disabled = false;
+        document.querySelectorAll('.roulette-bet-btn').forEach(btn => btn.disabled = false);
+        saveGame();
+        scheduleUIUpdate();
+        checkAchievements();
+    }, 3000);
+});
+
+function closeRouletteGame() {
+    rouletteGameActive = false;
+    closeModal('roulette-game-modal');
+}
+
+// === ИГРА 8: МОНЕТКА ===
+let coinGameActive = false;
+let coinBetType = null;
+
+function openCoinGame() {
+    closeModal('games-modal');
+    $('coin-bet').value = 100;
+    $('coin-bet').disabled = false;
+    $('coin-bet-display').textContent = '100';
+    $('coin-result').textContent = '';
+    coinBetType = null;
+    document.querySelectorAll('.coin-bet-btn').forEach(btn => btn.classList.remove('selected'));
+    const btn = $('coin-start-btn');
+    btn.disabled = state.balance < 100;
+    btn.textContent = state.balance >= 100 ? '🪙 Подбросить монетку' : 'Не хватает мурчиков!';
+    openModal('coin-game-modal');
+}
+
+$('coin-bet').addEventListener('input', (e) => {
+    let val = parseInt(e.target.value) || 0;
+    if (val < 50) val = 50;
+    if (val > state.balance) val = state.balance;
+    e.target.value = val;
+    $('coin-bet-display').textContent = val;
+});
+
+document.querySelectorAll('.coin-bet-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        if (coinGameActive) return;
+        document.querySelectorAll('.coin-bet-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        coinBetType = btn.dataset.bet;
+    });
+});
+
+$('coin-start-btn').addEventListener('click', () => {
+    if (coinGameActive || !coinBetType) {
+        if (!coinBetType) showToast('⚠️', 'Выбери ставку', 'Орёл или решка');
+        return;
+    }
+    const bet = parseInt($('coin-bet').value) || 100;
+    if (bet < 50 || bet > state.balance) {
+        showToast('⚠️', 'Неверная ставка', 'Мин: 50, Макс: ' + formatNum(state.balance));
+        return;
+    }
+    state.balance -= bet;
+    coinGameActive = true;
+    $('coin-start-btn').disabled = true;
+    $('coin-bet').disabled = true;
+    document.querySelectorAll('.coin-bet-btn').forEach(btn => btn.disabled = true);
+    $('coin-result').textContent = 'Подбрасываем...';
+    saveGame();
+    scheduleUIUpdate();
+    playSound('coin');
+    
+    const coin = $('coin-3d');
+    const result = Math.random() < 0.5 ? 'heads' : 'tails';
+    const spins = 5 + Math.floor(Math.random() * 3);
+    const degrees = spins * 360 + (result === 'heads' ? 0 : 180);
+    
+    coin.style.transform = 'rotateY(' + degrees + 'deg)';
+    
+    setTimeout(() => {
+        state.gamesPlayed++;
+        const isWin = coinBetType === result;
+        
+        if (isWin) {
+            const winAmount = bet * 2;
+            state.balance += winAmount;
+            state.totalEarned += winAmount;
+            state.earnedSinceLastPrestige += winAmount;
+            state.gamesWon++;
+            $('coin-result').textContent = '🎉 Выпал ' + (result === 'heads' ? 'орёл 👑' : 'решка 🌿') + '! +' + formatNum(winAmount) + ' 🐾 (×2)';
+            playSound('win');
+            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        } else {
+            $('coin-result').textContent = '😿 Выпал ' + (result === 'heads' ? 'орёл 👑' : 'решка 🌿') + '. -' + formatNum(bet) + ' 🐾';
+            playSound('lose');
+            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+        }
+        
+        coinGameActive = false;
+        $('coin-start-btn').disabled = false;
+        $('coin-start-btn').textContent = '🪙 Подбросить ещё';
+        $('coin-bet').disabled = false;
+        document.querySelectorAll('.coin-bet-btn').forEach(btn => btn.disabled = false);
+        saveGame();
+        scheduleUIUpdate();
+        checkAchievements();
+    }, 2000);
+});
+
+function closeCoinGame() {
+    coinGameActive = false;
+    closeModal('coin-game-modal');
+}
+
+// === ИГРА 9: БАШНЯ ===
+let towerGameActive = false;
+let towerBet = 0;
+let towerLevel = 0;
+let towerField = [];
+
+function openTowerGame() {
+    closeModal('games-modal');
+    $('tower-bet').value = 100;
+    $('tower-bet').disabled = false;
+    $('tower-bet-display').textContent = '100';
+    $('tower-level').textContent = '0';
+    $('tower-result').textContent = '';
+    $('tower-cashout-btn').style.display = 'none';
+    $('tower-start-btn').style.display = 'block';
+    const btn = $('tower-start-btn');
+    btn.disabled = state.balance < 100;
+    btn.textContent = state.balance >= 100 ? '🗼 Начать игру' : 'Не хватает мурчиков!';
+    renderTower();
+    openModal('tower-game-modal');
+}
+
+$('tower-bet').addEventListener('input', (e) => {
+    let val = parseInt(e.target.value) || 0;
+    if (val < 50) val = 50;
+    if (val > state.balance) val = state.balance;
+    e.target.value = val;
+    $('tower-bet-display').textContent = val;
+});
+
+function renderTower() {
+    const container = $('tower-container');
+    container.innerHTML = '';
+    for (let row = 7; row >= 0; row--) {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'tower-row';
+        for (let col = 0; col < 3; col++) {
+            const cell = document.createElement('div');
+            cell.className = 'tower-cell';
+            cell.dataset.row = row;
+            cell.dataset.col = col;
+            if (towerGameActive && row === towerLevel) {
+                cell.addEventListener('click', () => revealTowerCell(row, col));
+            } else {
+                cell.classList.add('disabled');
+            }
+            rowDiv.appendChild(cell);
+        }
+        container.appendChild(rowDiv);
+    }
+}
+
+$('tower-start-btn').addEventListener('click', () => {
+    const bet = parseInt($('tower-bet').value) || 100;
+    if (bet < 50 || bet > state.balance) {
+        showToast('⚠️', 'Неверная ставка', 'Мин: 50, Макс: ' + formatNum(state.balance));
+        return;
+    }
+    state.balance -= bet;
+    towerBet = bet;
+    towerLevel = 0;
+    towerGameActive = true;
+    towerField = [];
+    for (let i = 0; i < 8; i++) {
+        const trapCol = Math.floor(Math.random() * 3);
+        towerField.push(trapCol);
+    }
+    $('tower-start-btn').style.display = 'none';
+    $('tower-cashout-btn').style.display = 'block';
+    $('tower-bet').disabled = true;
+    $('tower-result').textContent = '';
+    $('tower-level').textContent = '0';
+    renderTower();
+    saveGame();
+    scheduleUIUpdate();
+});
+
+function revealTowerCell(row, col) {
+    if (!towerGameActive || row !== towerLevel) return;
+    const cells = document.querySelectorAll('.tower-cell');
+    const cell = document.querySelector('.tower-cell[data-row="' + row + '"][data-col="' + col + '"]');
+    
+    if (towerField[row] === col) {
+        cell.classList.add('trap');
+        cell.textContent = '💥';
+        towerGameActive = false;
+        state.gamesPlayed++;
+        $('tower-result').textContent = '💥 Ловушка! -' + formatNum(towerBet) + ' 🐾';
+        $('tower-start-btn').style.display = 'block';
+        $('tower-cashout-btn').style.display = 'none';
+        $('tower-bet').disabled = false;
+        playSound('lose');
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+        saveGame();
+        scheduleUIUpdate();
+        checkAchievements();
+    } else {
+        cell.classList.add('revealed');
+        cell.textContent = '⭐';
+        towerLevel++;
+        $('tower-level').textContent = towerLevel;
+        playSound('catch');
+        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+        
+        if (towerLevel >= 8) {
+            const winAmount = Math.floor(towerBet * 10);
+            state.balance += winAmount;
+            state.totalEarned += winAmount;
+            state.earnedSinceLastPrestige += winAmount;
+            state.gamesPlayed++;
+            state.gamesWon++;
+            $('tower-result').textContent = '🎉 ПОБЕДА! +' + formatNum(winAmount) + ' 🐾 (×10)';
+            $('tower-start-btn').style.display = 'block';
+            $('tower-cashout-btn').style.display = 'none';
+            $('tower-bet').disabled = false;
+            playSound('win');
+            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+            saveGame();
+            scheduleUIUpdate();
+            checkAchievements();
+        }
+    }
+}
+
+$('tower-cashout-btn').addEventListener('click', () => {
+    if (!towerGameActive) return;
+    towerGameActive = false;
+    const multiplier = 1 + (towerLevel * 0.5);
+    const winAmount = Math.floor(towerBet * multiplier);
+    state.balance += winAmount;
+    state.totalEarned += winAmount;
+    state.earnedSinceLastPrestige += winAmount;
+    state.gamesPlayed++;
+    state.gamesWon++;
+    $('tower-result').textContent = '💰 Забрал на уровне ' + towerLevel + '! +' + formatNum(winAmount) + ' 🐾 (×' + multiplier.toFixed(1) + ')';
+    $('tower-start-btn').style.display = 'block';
+    $('tower-cashout-btn').style.display = 'none';
+    $('tower-bet').disabled = false;
+    playSound('win');
+    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    saveGame();
+    scheduleUIUpdate();
+    checkAchievements();
+});
+
+function closeTowerGame() {
+    towerGameActive = false;
+    closeModal('tower-game-modal');
+}
+
+// === ИГРА 10: БЛЭКДЖЕК ===
+let blackjackGameActive = false;
+let blackjackBet = 0;
+let playerHand = [];
+let dealerHand = [];
+
+function openBlackjackGame() {
+    closeModal('games-modal');
+    $('blackjack-bet').value = 100;
+    $('blackjack-bet').disabled = false;
+    $('blackjack-bet-display').textContent = '100';
+    $('blackjack-result').textContent = '';
+    $('dealer-hand').innerHTML = '';
+    $('player-hand').innerHTML = '';
+    $('dealer-score').textContent = '0';
+    $('player-score').textContent = '0';
+    $('bj-hit-btn').disabled = true;
+    $('bj-stand-btn').disabled = true;
+    const btn = $('blackjack-start-btn');
+    btn.disabled = state.balance < 100;
+    btn.textContent = state.balance >= 100 ? '🃏 Раздать карты' : 'Не хватает мурчиков!';
+    openModal('blackjack-game-modal');
+}
+
+$('blackjack-bet').addEventListener('input', (e) => {
+    let val = parseInt(e.target.value) || 0;
+    if (val < 50) val = 50;
+    if (val > state.balance) val = state.balance;
+    e.target.value = val;
+    $('blackjack-bet-display').textContent = val;
+});
+
+function getCardValue(card) {
+    if (card === 'A') return 11;
+    if (['K', 'Q', 'J'].includes(card)) return 10;
+    return parseInt(card);
+}
+
+function calculateHand(hand) {
+    let sum = 0;
+    let aces = 0;
+    hand.forEach(card => {
+        const val = getCardValue(card);
+        sum += val;
+        if (card === 'A') aces++;
+    });
+    while (sum > 21 && aces > 0) {
+        sum -= 10;
+        aces--;
+    }
+    return sum;
+}
+
+function renderCard(card, container) {
+    const cardEl = document.createElement('div');
+    const isRed = ['♥', '♦'].includes(card.suit);
+    cardEl.className = 'playing-card ' + (isRed ? 'red' : 'black');
+    cardEl.textContent = card.value + card.suit;
+    container.appendChild(cardEl);
+}
+
+function drawCard() {
+    const suits = ['♠', '♥', '♦', '♣'];
+    const values = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    return {
+        suit: suits[Math.floor(Math.random() * suits.length)],
+        value: values[Math.floor(Math.random() * values.length)]
+    };
+}
+
+$('blackjack-start-btn').addEventListener('click', () => {
+    const bet = parseInt($('blackjack-bet').value) || 100;
+    if (bet < 50 || bet > state.balance) {
+        showToast('⚠️', 'Неверная ставка', 'Мин: 50, Макс: ' + formatNum(state.balance));
+        return;
+    }
+    state.balance -= bet;
+    blackjackBet = bet;
+    blackjackGameActive = true;
+    playerHand = [drawCard(), drawCard()];
+    dealerHand = [drawCard(), drawCard()];
+    
+    $('blackjack-start-btn').style.display = 'none';
+    $('blackjack-bet').disabled = true;
+    $('bj-hit-btn').disabled = false;
+    $('bj-stand-btn').disabled = false;
+    $('blackjack-result').textContent = '';
+    
+    updateBlackjackDisplay();
+    saveGame();
+    scheduleUIUpdate();
+    playSound('card');
+});
+
+function updateBlackjackDisplay() {
+    const playerContainer = $('player-hand');
+    const dealerContainer = $('dealer-hand');
+    playerContainer.innerHTML = '';
+    dealerContainer.innerHTML = '';
+    
+    playerHand.forEach(card => renderCard(card, playerContainer));
+    dealerHand.forEach((card, i) => {
+        if (i === 1 && blackjackGameActive) {
+            const hiddenCard = document.createElement('div');
+            hiddenCard.className = 'playing-card';
+            hiddenCard.textContent = '🂠';
+            hiddenCard.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+            hiddenCard.style.color = 'white';
+            dealerContainer.appendChild(hiddenCard);
+        } else {
+            renderCard(card, dealerContainer);
+        }
+    });
+    
+    $('player-score').textContent = calculateHand(playerHand);
+    $('dealer-score').textContent = blackjackGameActive ? getCardValue(dealerHand[0]) : calculateHand(dealerHand);
+}
+
+$('bj-hit-btn').addEventListener('click', () => {
+    if (!blackjackGameActive) return;
+    playerHand.push(drawCard());
+    updateBlackjackDisplay();
+    playSound('card');
+    
+    if (calculateHand(playerHand) > 21) {
+        endBlackjack(false);
+    }
+});
+
+$('bj-stand-btn').addEventListener('click', () => {
+    if (!blackjackGameActive) return;
+    
+    while (calculateHand(dealerHand) < 17) {
+        dealerHand.push(drawCard());
+    }
+    
+    const playerScore = calculateHand(playerHand);
+    const dealerScore = calculateHand(dealerHand);
+    
+    if (dealerScore > 21 || playerScore > dealerScore) {
+        endBlackjack(true);
+    } else if (playerScore === dealerScore) {
+        endBlackjack(null);
+    } else {
+        endBlackjack(false);
+    }
+});
+
+function endBlackjack(win) {
+    blackjackGameActive = false;
+    $('bj-hit-btn').disabled = true;
+    $('bj-stand-btn').disabled = true;
+    $('blackjack-start-btn').style.display = 'block';
+    $('blackjack-bet').disabled = false;
+    
+    updateBlackjackDisplay();
+    state.gamesPlayed++;
+    
+    if (win === true) {
+        const winAmount = blackjackBet * 2;
+        state.balance += winAmount;
+        state.totalEarned += winAmount;
+        state.earnedSinceLastPrestige += winAmount;
+        state.gamesWon++;
+        $('blackjack-result').textContent = '🎉 ПОБЕДА! +' + formatNum(winAmount) + ' 🐾';
+        playSound('win');
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    } else if (win === null) {
+        state.balance += blackjackBet;
+        $('blackjack-result').textContent = '🤝 Ничья! Ставка возвращена.';
+        playSound('click');
+    } else {
+        $('blackjack-result').textContent = '😿 Проигрыш. -' + formatNum(blackjackBet) + ' 🐾';
+        playSound('lose');
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+    }
+    
+    saveGame();
+    scheduleUIUpdate();
+    checkAchievements();
+}
+
+function closeBlackjackGame() {
+    blackjackGameActive = false;
+    closeModal('blackjack-game-modal');
+}
+
+// === КЕЙСЫ ===
 function updateCasesModal() {
     const grid = $('cases-grid');
     grid.innerHTML = '';
@@ -3122,12 +4047,6 @@ function openCase(caseId) {
 }
 
 // === КОМПАНЬОНЫ ===
-$('companions-btn').addEventListener('click', () => {
-    initAudio();
-    updateCompanionsModal();
-    openModal('companions-modal');
-});
-
 function updateCompanionsModal() {
     const grid = $('companions-grid');
     grid.innerHTML = '';
@@ -3160,6 +4079,10 @@ document.querySelectorAll('.modal-overlay').forEach(overlay => {
             else if (overlay.id === 'mines-game-modal') closeMinesGame();
             else if (overlay.id === 'slots-game-modal') closeSlotsGame();
             else if (overlay.id === 'crash-game-modal') closeCrashGame();
+            else if (overlay.id === 'roulette-game-modal') closeRouletteGame();
+            else if (overlay.id === 'coin-game-modal') closeCoinGame();
+            else if (overlay.id === 'tower-game-modal') closeTowerGame();
+            else if (overlay.id === 'blackjack-game-modal') closeBlackjackGame();
             else overlay.classList.remove('active');
         }
     });
@@ -3189,11 +4112,7 @@ setInterval(() => {
     updateLuckIndicator();
 }, 200);
 
-// UI update loop
-setInterval(() => {
-    doUIUpdate();
-}, 500);
-
+setInterval(() => { doUIUpdate(); }, 500);
 setInterval(() => { tryActivateLuck(); }, 60000);
 setInterval(() => { checkAchievements(); }, 3000);
 setInterval(saveGame, 5000);
