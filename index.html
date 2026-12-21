@@ -104,9 +104,14 @@ main {
     position: relative;
     overflow: hidden;
     min-height: 0;
+    background-color: #e8d4b8;
+}
+.room-background {
+    position: absolute;
+    inset: 0;
     background-size: cover;
     background-position: center;
-    background-color: #e8d4b8;
+    z-index: 1;
 }
 .room-tabs-top {
     position: absolute;
@@ -1199,6 +1204,7 @@ main {
 </header>
 
 <main id="game-area">
+    <div class="room-background" id="room-background"></div>
     <div class="room-tabs-top">
         <button class="room-tab-top active" data-room="living">🛋️ Гостиная</button>
         <button class="room-tab-top" data-room="kitchen">🍳 Кухня</button>
@@ -1956,17 +1962,19 @@ function saveGame() {
 }
 
 function updateRoomBackground() {
+    const bgEl = $('room-background');
+    if (!bgEl) return;
     const bgUrl = state.currentRoom === 'kitchen' ? 'images/kitchen_bg.jpg' : 'images/living_bg.jpg';
     const fallback = state.currentRoom === 'kitchen'
         ? 'linear-gradient(180deg, #FFE4B5 0%, #DEB887 100%)'
         : 'linear-gradient(180deg, #E0F6FF 0%, #B0E0E6 100%)';
     const testImg = new Image();
     testImg.onload = () => {
-        gameArea.style.backgroundImage = "url('" + bgUrl + "')";
+        bgEl.style.backgroundImage = "url('" + bgUrl + "')";
     };
     testImg.onerror = () => {
-        gameArea.style.backgroundImage = 'none';
-        gameArea.style.background = fallback;
+        bgEl.style.backgroundImage = 'none';
+        bgEl.style.background = fallback;
     };
     testImg.src = bgUrl;
     document.querySelectorAll('.room-tab-top').forEach(tab => {
@@ -2573,7 +2581,7 @@ function renderShop() {
 }
 
 function renderUpgrades() {
-    let html = '<div class="shop-title">⬆️ Бафы</div>';
+    let html = '';
     for (let key in state.upgrades) {
         const u = state.upgrades[key];
         const cost = getCost(u);
