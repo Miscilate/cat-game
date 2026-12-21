@@ -1,1489 +1,1731 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Мурчальный Котик</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <style>
-        :root {
-            --bg-color: var(--tg-theme-bg-color, #ffffff);
-            --text-color: var(--tg-theme-text-color, #000000);
-            --hint-color: var(--tg-theme-hint-color, #999999);
-            --button-color: var(--tg-theme-button-color, #3390ec);
-            --secondary-bg: var(--tg-theme-secondary-bg-color, #f4f4f5);
-            --accent-color: #ff9500;
-            --prestige-color: #af52de;
-            --success-color: #34c759;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            overflow: hidden;
-            user-select: none;
-        }
-
-        header {
-            padding: 12px 10px 8px;
-            background: var(--secondary-bg);
-            border-bottom: 1px solid rgba(0,0,0,0.05);
-            z-index: 10;
-        }
-
-        .header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 6px;
-            gap: 8px;
-        }
-
-        .balance-wrap {
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-            min-width: 0;
-        }
-
-        .balance {
-            font-size: 24px;
-            font-weight: bold;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .crystals {
-            font-size: 13px;
-            color: var(--prestige-color);
-            font-weight: 600;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 5px;
-            flex-shrink: 0;
-        }
-
-        .icon-btn {
-            background: var(--bg-color);
-            border: none;
-            border-radius: 10px;
-            padding: 7px 9px;
-            font-size: 15px;
-            cursor: pointer;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            position: relative;
-            transition: transform 0.1s;
-        }
-
-        .icon-btn:active { transform: scale(0.95); }
-
-        .icon-btn .badge {
-            position: absolute;
-            top: -4px;
-            right: -4px;
-            background: #ff3b30;
-            color: white;
-            font-size: 9px;
-            font-weight: bold;
-            border-radius: 10px;
-            padding: 1px 4px;
-            min-width: 14px;
-            text-align: center;
-        }
-
-        .per-sec {
-            font-size: 12px;
-            color: var(--hint-color);
-            text-align: center;
-        }
-
-        main {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            overflow: hidden;
-            min-height: 0;
-            background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 50%, #FFE4B5 100%);
-        }
-
-        .room-bg {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            overflow: hidden;
-        }
-
-        .room-item {
-            position: absolute;
-            font-size: 40px;
-            opacity: 0.8;
-            animation: float 3s ease-in-out infinite;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-5px); }
-        }
-
-        .window {
-            position: absolute;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 120px;
-            height: 80px;
-            background: linear-gradient(180deg, #87CEEB 0%, #B0E0E6 100%);
-            border: 4px solid #8B4513;
-            border-radius: 8px;
-            box-shadow: inset 0 0 20px rgba(255,255,255,0.3);
-        }
-
-        .window::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: #8B4513;
-            transform: translateY(-50%);
-        }
-
-        .window::after {
-            content: '';
-            position: absolute;
-            left: 50%;
-            top: 0;
-            bottom: 0;
-            width: 4px;
-            background: #8B4513;
-            transform: translateX(-50%);
-        }
-
-        .floor {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 30%;
-            background: linear-gradient(180deg, #DEB887 0%, #D2691E 100%);
-            border-top: 3px solid #8B4513;
-        }
-
-        .cat-container {
-            position: relative;
-            z-index: 2;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .cat-btn {
-            width: 140px;
-            height: 140px;
-            background: none;
-            border: none;
-            cursor: pointer;
-            transition: transform 0.1s;
-            position: relative;
-            animation: catBounce 2s ease-in-out infinite;
-            padding: 0;
-        }
-
-        @keyframes catBounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
-        }
-
-        .cat-btn:active { 
-            transform: scale(0.9); 
-            animation: none;
-        }
-
-        .cat-btn img {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            border: 4px solid white;
-        }
-
-        .cat-glow {
-            position: absolute;
-            width: 180px;
-            height: 180px;
-            background: radial-gradient(circle, rgba(255,215,0,0.3) 0%, transparent 70%);
-            border-radius: 50%;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            pointer-events: none;
-            animation: glow 2s ease-in-out infinite;
-        }
-
-        @keyframes glow {
-            0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
-            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
-        }
-
-        .flying-fish {
-            position: absolute;
-            font-size: 30px;
-            pointer-events: none;
-            z-index: 5;
-            animation: fishFly 0.8s ease-in forwards;
-        }
-
-        @keyframes fishFly {
-            0% { 
-                opacity: 1; 
-                transform: translate(0, 0) scale(1) rotate(0deg); 
-            }
-            100% { 
-                opacity: 0; 
-                transform: translate(var(--tx), var(--ty)) scale(0.3) rotate(360deg); 
-            }
-        }
-
-        .heart-particle {
-            position: absolute;
-            font-size: 20px;
-            pointer-events: none;
-            z-index: 3;
-            animation: heartFloat 1s ease-out forwards;
-        }
-
-        @keyframes heartFloat {
-            0% { opacity: 1; transform: translateY(0) scale(1); }
-            100% { opacity: 0; transform: translateY(-60px) scale(0.5); }
-        }
-
-        .float-text {
-            position: absolute;
-            font-size: 22px;
-            font-weight: bold;
-            color: var(--button-color);
-            pointer-events: none;
-            animation: floatUp 1s ease-out forwards;
-            z-index: 4;
-            text-shadow: 2px 2px 4px rgba(255,255,255,0.8);
-        }
-
-        @keyframes floatUp {
-            0% { opacity: 1; transform: translateY(0) scale(1); }
-            100% { opacity: 0; transform: translateY(-80px) scale(1.5); }
-        }
-
-        .shop {
-            background: var(--secondary-bg);
-            padding: 12px;
-            border-top: 1px solid rgba(0,0,0,0.05);
-            max-height: 38vh;
-            overflow-y: auto;
-            z-index: 10;
-        }
-
-        .shop-title {
-            font-size: 16px;
-            font-weight: bold;
-            margin-bottom: 8px;
-            text-align: center;
-        }
-
-        .upgrade-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--bg-color);
-            padding: 10px;
-            border-radius: 12px;
-            margin-bottom: 6px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            gap: 8px;
-        }
-
-        .upgrade-info {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex: 1;
-            min-width: 0;
-        }
-
-        .upgrade-icon { font-size: 24px; }
-        .upgrade-name { font-weight: bold; font-size: 14px; }
-        .upgrade-desc { font-size: 11px; color: var(--hint-color); }
-
-        .buy-btn {
-            background: var(--button-color);
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            padding: 7px 10px;
-            font-weight: bold;
-            font-size: 13px;
-            cursor: pointer;
-            min-width: 75px;
-            flex-shrink: 0;
-        }
-
-        .buy-btn:disabled {
-            background: var(--hint-color);
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.5);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-            padding: 20px;
-            animation: fadeIn 0.2s;
-        }
-
-        .modal-overlay.active { display: flex; }
-
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-        .modal {
-            background: var(--bg-color);
-            border-radius: 16px;
-            padding: 18px;
-            max-width: 400px;
-            width: 100%;
-            max-height: 85vh;
-            overflow-y: auto;
-            animation: slideUp 0.3s;
-        }
-
-        @keyframes slideUp {
-            from { transform: translateY(30px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-
-        .modal-title {
-            font-size: 20px;
-            font-weight: bold;
-            text-align: center;
-            margin-bottom: 12px;
-        }
-
-        .modal-close {
-            width: 100%;
-            background: var(--secondary-bg);
-            color: var(--button-color);
-            border: none;
-            border-radius: 10px;
-            padding: 12px;
-            font-weight: bold;
-            font-size: 15px;
-            cursor: pointer;
-            margin-top: 10px;
-        }
-
-        .bonus-big { text-align: center; padding: 10px 0; }
-        .bonus-emoji { font-size: 60px; animation: bounce 1s infinite; }
-        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-        .bonus-amount { font-size: 30px; font-weight: bold; color: var(--accent-color); margin: 8px 0 4px; }
-
-        .bonus-days {
-            display: flex;
-            justify-content: center;
-            gap: 5px;
-            margin: 12px 0;
-            flex-wrap: wrap;
-        }
-
-        .bonus-day {
-            background: var(--secondary-bg);
-            border-radius: 8px;
-            padding: 5px 7px;
-            font-size: 11px;
-            text-align: center;
-            min-width: 42px;
-            border: 2px solid transparent;
-        }
-
-        .bonus-day.claimed { background: var(--button-color); color: white; }
-        .bonus-day.today { border-color: var(--accent-color); }
-        .bonus-day .day-num { font-weight: bold; font-size: 10px; }
-        .bonus-day .day-reward { font-size: 9px; opacity: 0.8; }
-
-        .claim-btn {
-            width: 100%;
-            background: var(--accent-color);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            padding: 12px;
-            font-weight: bold;
-            font-size: 15px;
-            cursor: pointer;
-            margin-top: 8px;
-        }
-
-        .claim-btn:disabled { background: var(--hint-color); opacity: 0.6; cursor: not-allowed; }
-
-        .skins-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-
-        .skin-card {
-            background: var(--secondary-bg);
-            border-radius: 12px;
-            padding: 10px;
-            text-align: center;
-            cursor: pointer;
-            border: 2px solid transparent;
-            transition: all 0.2s;
-            position: relative;
-        }
-
-        .skin-card.selected { border-color: var(--button-color); background: var(--bg-color); }
-        .skin-card.locked { opacity: 0.7; }
-        .skin-image { 
-            width: 60px; 
-            height: 60px; 
-            border-radius: 50%; 
-            object-fit: cover; 
-            margin: 0 auto 4px;
-            border: 2px solid white;
-        }
-        .skin-name { font-size: 12px; font-weight: bold; margin-bottom: 3px; }
-        .skin-price { font-size: 11px; color: var(--hint-color); }
-        .skin-card.selected .skin-price { color: var(--button-color); }
-        .skin-lock { position: absolute; top: 4px; right: 4px; font-size: 12px; }
-
-        .prestige-info { text-align: center; padding: 10px 0; }
-        .prestige-big-emoji { font-size: 60px; margin-bottom: 10px; }
-        .prestige-reward { font-size: 26px; font-weight: bold; color: var(--prestige-color); margin: 8px 0; }
-        .prestige-desc { font-size: 13px; color: var(--hint-color); margin-bottom: 10px; line-height: 1.4; }
-        .prestige-current { background: var(--secondary-bg); padding: 10px; border-radius: 10px; margin-bottom: 10px; font-size: 13px; }
-
-        .prestige-btn {
-            width: 100%;
-            background: var(--prestige-color);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            padding: 12px;
-            font-weight: bold;
-            font-size: 15px;
-            cursor: pointer;
-        }
-
-        .prestige-btn:disabled { background: var(--hint-color); opacity: 0.6; cursor: not-allowed; }
-
-        .warning-text {
-            background: rgba(255, 59, 48, 0.1);
-            color: #ff3b30;
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 12px;
-            margin-top: 10px;
-            text-align: center;
-        }
-
-        .offline-big { text-align: center; padding: 10px 0; }
-        .offline-emoji { font-size: 60px; }
-        .offline-amount { font-size: 28px; font-weight: bold; color: var(--accent-color); margin: 8px 0; }
-        .offline-time { font-size: 13px; color: var(--hint-color); }
-
-        .ach-progress {
-            text-align: center;
-            padding: 8px;
-            background: var(--secondary-bg);
-            border-radius: 10px;
-            margin-bottom: 12px;
-            font-size: 13px;
-        }
-
-        .ach-progress b { color: var(--accent-color); font-size: 16px; }
-
-        .ach-list { display: flex; flex-direction: column; gap: 8px; }
-
-        .ach-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: var(--secondary-bg);
-            padding: 10px;
-            border-radius: 12px;
-            border: 2px solid transparent;
-            transition: all 0.2s;
-        }
-
-        .ach-item.unlocked {
-            background: var(--bg-color);
-            border-color: var(--success-color);
-        }
-
-        .ach-item.claimable {
-            border-color: var(--accent-color);
-            animation: pulse 1.5s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 149, 0, 0.4); }
-            50% { box-shadow: 0 0 0 6px rgba(255, 149, 0, 0); }
-        }
-
-        .ach-icon { font-size: 28px; flex-shrink: 0; }
-        .ach-info { flex: 1; min-width: 0; }
-        .ach-name { font-weight: bold; font-size: 14px; display: flex; align-items: center; gap: 6px; }
-        .ach-desc { font-size: 11px; color: var(--hint-color); margin-top: 2px; }
-        .ach-reward { font-size: 12px; color: var(--accent-color); font-weight: 600; margin-top: 2px; }
-
-        .ach-action {
-            background: var(--accent-color);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 6px 10px;
-            font-weight: bold;
-            font-size: 12px;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-
-        .ach-action:disabled { background: var(--success-color); cursor: default; }
-        .ach-item:not(.unlocked) .ach-icon { filter: grayscale(1); opacity: 0.5; }
-
-        .room-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
-
-        .room-item-card {
-            background: var(--secondary-bg);
-            border-radius: 12px;
-            padding: 12px;
-            text-align: center;
-            cursor: pointer;
-            border: 2px solid transparent;
-            transition: all 0.2s;
-        }
-
-        .room-item-card.owned {
-            border-color: var(--success-color);
-        }
-
-        .room-item-emoji { font-size: 36px; margin-bottom: 6px; }
-        .room-item-name { font-size: 12px; font-weight: bold; }
-        .room-item-price { font-size: 11px; color: var(--hint-color); margin-top: 4px; }
-
-        .toast {
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-100px);
-            background: var(--bg-color);
-            border: 2px solid var(--success-color);
-            border-radius: 14px;
-            padding: 12px 16px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
-            z-index: 200;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            max-width: 90%;
-            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-            pointer-events: none;
-        }
-
-        .toast.show { transform: translateX(-50%) translateY(0); }
-        .toast-icon { font-size: 28px; }
-        .toast-text { flex: 1; }
-        .toast-title { font-weight: bold; font-size: 14px; }
-        .toast-sub { font-size: 12px; color: var(--hint-color); }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Мурчальный Котик</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root {
+    --bg: var(--tg-theme-bg-color, #ffffff);
+    --text: var(--tg-theme-text-color, #000000);
+    --hint: var(--tg-theme-hint-color, #999999);
+    --btn: var(--tg-theme-button-color, #3390ec);
+    --sec: var(--tg-theme-secondary-bg-color, #f4f4f5);
+    --accent: #ff9500;
+    --prestige: #af52de;
+    --success: #34c759;
+    --danger: #ff3b30;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+}
+header {
+    padding: 10px 10px 6px;
+    background: var(--sec);
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    z-index: 10;
+}
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+.balance-wrap { flex: 1; min-width: 0; }
+.balance {
+    font-size: 18px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.5px;
+}
+.crystals {
+    font-size: 11px;
+    color: var(--prestige);
+    font-weight: 600;
+}
+.header-actions { display: flex; gap: 4px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+.icon-btn {
+    background: var(--bg);
+    border: none;
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    position: relative;
+    transition: transform 0.1s;
+}
+.icon-btn:active { transform: scale(0.93); }
+.icon-btn .badge {
+    position: absolute;
+    top: -3px; right: -3px;
+    background: var(--danger);
+    color: white;
+    font-size: 8px;
+    font-weight: bold;
+    border-radius: 8px;
+    padding: 1px 4px;
+    min-width: 12px;
+    text-align: center;
+}
+.per-sec {
+    font-size: 11px;
+    color: var(--hint);
+    text-align: center;
+}
+main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+    background: linear-gradient(180deg, #a8d8ea 0%, #e8f4f8 60%, #f5e6d3 100%);
+}
+.room-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.room-item-placed {
+    position: absolute;
+    font-size: 32px;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: transform 0.2s;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+}
+.room-item-placed:active { transform: scale(1.2); }
+.window {
+    position: absolute;
+    top: 15px; left: 50%;
+    transform: translateX(-50%);
+    width: 100px; height: 70px;
+    background: linear-gradient(180deg, #87CEEB 0%, #B0E0E6 100%);
+    border: 3px solid #8B4513;
+    border-radius: 6px;
+}
+.window::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 3px; background: #8B4513; transform: translateY(-50%); }
+.window::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; background: #8B4513; transform: translateX(-50%); }
+.floor {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 25%;
+    background: linear-gradient(180deg, #DEB887 0%, #C19A6B 100%);
+    border-top: 2px solid #8B4513;
+}
+.cat-container {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.cat-btn {
+    width: 120px; height: 120px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.1s;
+    position: relative;
+    animation: catBounce 2.5s ease-in-out infinite;
+    padding: 0;
+}
+@keyframes catBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+.cat-btn:active { transform: scale(0.92); animation: none; }
+.cat-btn img {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    border: 3px solid white;
+}
+.cat-glow {
+    position: absolute;
+    width: 160px; height: 160px;
+    background: radial-gradient(circle, rgba(255,215,0,0.35) 0%, transparent 70%);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: glow 2s ease-in-out infinite;
+}
+@keyframes glow {
+    0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+}
+.feed-btn {
+    margin-top: 8px;
+    background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(238,90,111,0.4);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.feed-btn:active { transform: scale(0.95); }
+.flying-fish {
+    position: absolute;
+    font-size: 28px;
+    pointer-events: none;
+    z-index: 5;
+    animation: fishFly 0.8s ease-in forwards;
+}
+@keyframes fishFly {
+    0% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.3) rotate(360deg); }
+}
+.heart-particle {
+    position: absolute;
+    font-size: 24px;
+    pointer-events: none;
+    z-index: 3;
+    animation: heartFloat 1.2s ease-out forwards;
+}
+@keyframes heartFloat {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-80px) scale(1.3); }
+}
+.float-text {
+    position: absolute;
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--btn);
+    pointer-events: none;
+    animation: floatUp 1s ease-out forwards;
+    z-index: 4;
+    text-shadow: 2px 2px 4px rgba(255,255,255,0.9);
+}
+@keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-80px) scale(1.4); }
+}
+.buff-indicator {
+    position: absolute;
+    top: 10px; left: 10px;
+    background: rgba(255,107,107,0.9);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: bold;
+    z-index: 5;
+}
+.shop {
+    background: var(--sec);
+    padding: 10px;
+    border-top: 1px solid rgba(0,0,0,0.05);
+    max-height: 35vh;
+    overflow-y: auto;
+    z-index: 10;
+}
+.shop-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 8px;
+    overflow-x: auto;
+}
+.shop-tab {
+    background: var(--bg);
+    border: none;
+    border-radius: 12px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.shop-tab.active { background: var(--btn); color: white; }
+.shop-title { font-size: 14px; font-weight: bold; margin-bottom: 6px; text-align: center; }
+.upgrade-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg);
+    padding: 8px 10px;
+    border-radius: 10px;
+    margin-bottom: 5px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    gap: 6px;
+}
+.upgrade-info { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.upgrade-icon { font-size: 22px; }
+.upgrade-name { font-weight: bold; font-size: 13px; }
+.upgrade-desc { font-size: 10px; color: var(--hint); }
+.buy-btn {
+    background: var(--btn);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+    min-width: 70px;
+    flex-shrink: 0;
+}
+.buy-btn:disabled { background: var(--hint); opacity: 0.5; cursor: not-allowed; }
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 15px;
+    animation: fadeIn 0.2s;
+}
+.modal-overlay.active { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+    background: var(--bg);
+    border-radius: 18px;
+    padding: 16px;
+    max-width: 400px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s;
+}
+@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-title { font-size: 18px; font-weight: bold; text-align: center; margin-bottom: 10px; }
+.modal-close {
+    width: 100%;
+    background: var(--sec);
+    color: var(--btn);
+    border: none;
+    border-radius: 10px;
+    padding: 11px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 8px;
+}
+.bonus-big { text-align: center; padding: 8px 0; }
+.bonus-emoji { font-size: 50px; animation: bounce 1s infinite; }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.bonus-amount { font-size: 26px; font-weight: bold; color: var(--accent); margin: 6px 0 3px; }
+.bonus-days { display: flex; justify-content: center; gap: 4px; margin: 10px 0; flex-wrap: wrap; }
+.bonus-day {
+    background: var(--sec);
+    border-radius: 6px;
+    padding: 4px 6px;
+    font-size: 10px;
+    text-align: center;
+    min-width: 38px;
+    border: 2px solid transparent;
+}
+.bonus-day.claimed { background: var(--btn); color: white; }
+.bonus-day.today { border-color: var(--accent); }
+.bonus-day .day-num { font-weight: bold; font-size: 9px; }
+.bonus-day .day-reward { font-size: 8px; opacity: 0.8; }
+.claim-btn {
+    width: 100%;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 11px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 6px;
+}
+.claim-btn:disabled { background: var(--hint); opacity: 0.6; cursor: not-allowed; }
+.skins-grid, .room-grid, .food-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.skin-card, .room-item-card, .food-card {
+    background: var(--sec);
+    border-radius: 10px;
+    padding: 8px;
+    text-align: center;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+    position: relative;
+}
+.skin-card.selected, .room-item-card.selected { border-color: var(--btn); background: var(--bg); }
+.skin-card.locked, .room-item-card.locked { opacity: 0.7; }
+.skin-image { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; margin: 0 auto 3px; border: 2px solid white; }
+.skin-name, .room-item-name, .food-name { font-size: 11px; font-weight: bold; margin-bottom: 2px; }
+.skin-price, .room-item-price, .food-price { font-size: 10px; color: var(--hint); }
+.skin-card.selected .skin-price { color: var(--btn); }
+.skin-lock { position: absolute; top: 3px; right: 3px; font-size: 11px; }
+.room-item-emoji, .food-emoji { font-size: 32px; margin-bottom: 4px; }
+.prestige-info { text-align: center; padding: 8px 0; }
+.prestige-big-emoji { font-size: 50px; margin-bottom: 8px; }
+.prestige-reward { font-size: 22px; font-weight: bold; color: var(--prestige); margin: 6px 0; }
+.prestige-desc { font-size: 12px; color: var(--hint); margin-bottom: 8px; line-height: 1.4; }
+.prestige-current { background: var(--sec); padding: 8px; border-radius: 8px; margin-bottom: 8px; font-size: 12px; }
+.prestige-btn {
+    width: 100%;
+    background: var(--prestige);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 11px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+}
+.prestige-btn:disabled { background: var(--hint); opacity: 0.6; cursor: not-allowed; }
+.warning-text {
+    background: rgba(255,59,48,0.1);
+    color: var(--danger);
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 11px;
+    margin-top: 8px;
+    text-align: center;
+}
+.offline-big { text-align: center; padding: 8px 0; }
+.offline-emoji { font-size: 50px; }
+.offline-amount { font-size: 24px; font-weight: bold; color: var(--accent); margin: 6px 0; }
+.offline-time { font-size: 12px; color: var(--hint); }
+.ach-progress { text-align: center; padding: 6px; background: var(--sec); border-radius: 8px; margin-bottom: 10px; font-size: 12px; }
+.ach-progress b { color: var(--accent); font-size: 14px; }
+.ach-list { display: flex; flex-direction: column; gap: 6px; }
+.ach-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--sec);
+    padding: 8px;
+    border-radius: 10px;
+    border: 2px solid transparent;
+}
+.ach-item.unlocked { background: var(--bg); border-color: var(--success); }
+.ach-item.claimable { border-color: var(--accent); animation: pulse 1.5s infinite; }
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,149,0,0.4); }
+    50% { box-shadow: 0 0 0 5px rgba(255,149,0,0); }
+}
+.ach-icon { font-size: 24px; flex-shrink: 0; }
+.ach-info { flex: 1; min-width: 0; }
+.ach-name { font-weight: bold; font-size: 13px; }
+.ach-desc { font-size: 10px; color: var(--hint); margin-top: 1px; }
+.ach-reward { font-size: 11px; color: var(--accent); font-weight: 600; margin-top: 1px; }
+.ach-action {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-weight: bold;
+    font-size: 11px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.ach-action:disabled { background: var(--success); cursor: default; }
+.ach-item:not(.unlocked) .ach-icon { filter: grayscale(1); opacity: 0.5; }
+.toast {
+    position: fixed;
+    top: 15px; left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: var(--bg);
+    border: 2px solid var(--success);
+    border-radius: 12px;
+    padding: 10px 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 90%;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast-icon { font-size: 24px; }
+.toast-text { flex: 1; }
+.toast-title { font-weight: bold; font-size: 13px; }
+.toast-sub { font-size: 11px; color: var(--hint); }
+.tutorial-slide { text-align: center; padding: 10px 0; }
+.tutorial-emoji { font-size: 60px; margin-bottom: 10px; }
+.tutorial-title { font-size: 20px; font-weight: bold; margin-bottom: 8px; }
+.tutorial-text { font-size: 14px; color: var(--hint); line-height: 1.5; margin-bottom: 15px; }
+.tutorial-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+.tutorial-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--hint); opacity: 0.3; }
+.tutorial-dot.active { background: var(--btn); opacity: 1; }
+.tutorial-btn {
+    width: 100%;
+    background: var(--btn);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+}
+.wheel-container { text-align: center; padding: 10px 0; }
+.wheel {
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    margin: 10px auto;
+    position: relative;
+    background: conic-gradient(#ff6b6b 0deg 60deg, #ffd93d 60deg 120deg, #6bcb77 120deg 180deg, #4d96ff 180deg 240deg, #af52de 240deg 300deg, #ff9500 300deg 360deg);
+    border: 4px solid white;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+}
+.wheel-arrow {
+    position: absolute;
+    top: -10px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 24px;
+    z-index: 2;
+}
+.wheel-result { font-size: 18px; font-weight: bold; margin-top: 10px; min-height: 24px; }
+.spin-btn {
+    width: 100%;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 8px;
+}
+.spin-btn:disabled { background: var(--hint); opacity: 0.6; cursor: not-allowed; }
+.placement-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    margin: 10px 0;
+}
+.placement-cell {
+    aspect-ratio: 1;
+    background: var(--sec);
+    border: 2px solid transparent;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+}
+.placement-cell:hover { border-color: var(--btn); }
+.placement-cell.occupied { background: rgba(52,199,89,0.2); border-color: var(--success); }
+.room-tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+.room-tab {
+    flex: 1;
+    background: var(--sec);
+    border: none;
+    border-radius: 8px;
+    padding: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.room-tab.active { background: var(--btn); color: white; }
+.remove-actions { display: flex; gap: 8px; margin-top: 10px; }
+.remove-actions button { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; }
+.btn-keep { background: var(--success); color: white; }
+.btn-sell { background: var(--accent); color: white; }
+</style>
 </head>
 <body>
 
-    <header>
-        <div class="header-top">
-            <div class="balance-wrap">
-                <div class="balance">🐾 <span id="balance">0</span></div>
-                <div class="crystals" id="crystals-display" style="display:none">💎 <span id="crystals">0</span> (×<span id="prestige-mult">1.00</span>)</div>
+<header>
+    <div class="header-top">
+        <div class="balance-wrap">
+            <div class="balance">🐾 <span id="balance">0</span></div>
+            <div class="crystals" id="crystals-display" style="display:none">💎 <span id="crystals">0</span> (×<span id="prestige-mult">1.00</span>)</div>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" id="bonus-btn">🎁<span class="badge" id="bonus-badge" style="display:none">!</span></button>
+            <button class="icon-btn" id="ach-btn">🏆<span class="badge" id="ach-badge" style="display:none">!</span></button>
+            <button class="icon-btn" id="room-btn">🏠</button>
+            <button class="icon-btn" id="skins-btn">🎨</button>
+            <button class="icon-btn" id="wheel-btn">🎰</button>
+            <button class="icon-btn" id="prestige-btn">💎</button>
+            <button class="icon-btn" id="sound-btn">🔊</button>
+        </div>
+    </div>
+    <div class="per-sec">в сек: <span id="per-sec">0</span> | клик: <span id="per-click">1</span></div>
+</header>
+
+<main id="game-area">
+    <div class="buff-indicator" id="buff-indicator" style="display:none"></div>
+    <div class="room-bg" id="room-bg">
+        <div class="window"></div>
+        <div class="floor"></div>
+    </div>
+    <div class="cat-container">
+        <div class="cat-glow"></div>
+        <button class="cat-btn" id="cat-btn">
+            <img id="cat-image" src="" alt="Cat">
+        </button>
+        <button class="feed-btn" id="feed-btn">🍽️ Покормить</button>
+    </div>
+</main>
+
+<div class="shop">
+    <div class="shop-tabs">
+        <button class="shop-tab active" data-tab="upgrades">⬆️ Бафы</button>
+        <button class="shop-tab" data-tab="food">🍽️ Еда</button>
+        <button class="shop-tab" data-tab="room">🏠 Комната</button>
+    </div>
+    <div id="shop-content"></div>
+</div>
+
+<div class="modal-overlay" id="bonus-modal">
+    <div class="modal">
+        <div class="modal-title">🎁 Ежедневный бонус</div>
+        <div class="bonus-big">
+            <div class="bonus-emoji">🎁</div>
+            <div class="bonus-amount" id="bonus-amount">+20</div>
+            <div id="bonus-status" style="color: var(--hint); font-size: 12px;"></div>
+        </div>
+        <div class="bonus-days" id="bonus-days"></div>
+        <button class="claim-btn" id="claim-btn">Забрать!</button>
+        <button class="modal-close" onclick="closeModal('bonus-modal')">Закрыть</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="skins-modal">
+    <div class="modal">
+        <div class="modal-title">🎨 Скины котика</div>
+        <div class="skins-grid" id="skins-grid"></div>
+        <button class="modal-close" onclick="closeModal('skins-modal')">Закрыть</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="room-modal">
+    <div class="modal">
+        <div class="modal-title">🏠 Моя комната</div>
+        <div class="room-tabs">
+            <button class="room-tab active" data-room="living">🛋️ Гостиная</button>
+            <button class="room-tab" data-room="kitchen">🍳 Кухня</button>
+        </div>
+        <div id="room-placed"></div>
+        <button class="modal-close" onclick="closeModal('room-modal')">Закрыть</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="placement-modal">
+    <div class="modal">
+        <div class="modal-title">📍 Выбери место</div>
+        <div class="placement-grid" id="placement-grid"></div>
+        <button class="modal-close" onclick="closeModal('placement-modal')">Отмена</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="remove-modal">
+    <div class="modal">
+        <div class="modal-title">🗑️ Убрать предмет</div>
+        <div style="text-align: center; font-size: 50px; margin: 10px 0;" id="remove-emoji"></div>
+        <div style="text-align: center; font-size: 14px; margin-bottom: 10px;" id="remove-name"></div>
+        <div class="remove-actions">
+            <button class="btn-keep" id="btn-keep">📦 Сохранить</button>
+            <button class="btn-sell" id="btn-sell">💰 Продать 50%</button>
+        </div>
+        <button class="modal-close" onclick="closeModal('remove-modal')">Отмена</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="food-modal">
+    <div class="modal">
+        <div class="modal-title">🍽️ Покормить котика</div>
+        <div class="food-grid" id="food-grid"></div>
+        <button class="modal-close" onclick="closeModal('food-modal')">Закрыть</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="prestige-modal">
+    <div class="modal">
+        <div class="modal-title">💎 Престиж</div>
+        <div class="prestige-info">
+            <div class="prestige-big-emoji">💎</div>
+            <div>Получите кристаллов:</div>
+            <div class="prestige-reward" id="prestige-reward">+0</div>
+            <div class="prestige-desc">Каждый кристалл = <b>+5%</b> к доходу навсегда. Кристаллы даются за прогресс с последнего престижа.</div>
+            <div class="prestige-current">У вас: 💎 <span id="prestige-current-crystals">0</span> (×<span id="prestige-current-mult">1.00</span>)</div>
+            <button class="prestige-btn" id="do-prestige-btn">Сбросить и получить 💎</button>
+            <div class="warning-text">⚠️ Сбросятся: мурчики, уровни бафов.<br>Останутся: скины, кристаллы, комната, серия бонусов.</div>
+        </div>
+        <button class="modal-close" onclick="closeModal('prestige-modal')">Закрыть</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="offline-modal">
+    <div class="modal">
+        <div class="modal-title">😺 С возвращением!</div>
+        <div class="offline-big">
+            <div class="offline-emoji">🐾</div>
+            <div>Котик намурчал:</div>
+            <div class="offline-amount" id="offline-amount">+0</div>
+            <div class="offline-time" id="offline-time">за 0 мин</div>
+        </div>
+        <button class="claim-btn" onclick="closeModal('offline-modal')">Забрать!</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="ach-modal">
+    <div class="modal">
+        <div class="modal-title">🏆 Достижения</div>
+        <div class="ach-progress">Открыто: <b><span id="ach-count">0</span> / <span id="ach-total">18</span></b></div>
+        <div class="ach-list" id="ach-list"></div>
+        <button class="modal-close" onclick="closeModal('ach-modal')">Закрыть</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="wheel-modal">
+    <div class="modal">
+        <div class="modal-title">🎰 Колесо фортуны</div>
+        <div class="wheel-container">
+            <div style="position: relative; display: inline-block;">
+                <div class="wheel-arrow">⬇️</div>
+                <div class="wheel" id="wheel"></div>
             </div>
-            <div class="header-actions">
-                <button class="icon-btn" id="bonus-btn" title="Бонус">🎁<span class="badge" id="bonus-badge" style="display:none">!</span></button>
-                <button class="icon-btn" id="ach-btn" title="Достижения">🏆<span class="badge" id="ach-badge" style="display:none">!</span></button>
-                <button class="icon-btn" id="room-btn" title="Комната">🏠</button>
-                <button class="icon-btn" id="skins-btn" title="Скины">🎨</button>
-                <button class="icon-btn" id="prestige-btn" title="Престиж">💎</button>
-                <button class="icon-btn" id="sound-btn" title="Звук">🔊</button>
-            </div>
+            <div class="wheel-result" id="wheel-result"></div>
+            <div style="font-size: 12px; color: var(--hint); margin-top: 5px;">1 бесплатный спин в день</div>
+            <button class="spin-btn" id="spin-btn">🎲 Крутить!</button>
         </div>
-        <div class="per-sec">в секунду: <span id="per-sec">0</span> | за клик: <span id="per-click">1</span></div>
-    </header>
-
-    <main id="game-area">
-        <div class="room-bg" id="room-bg">
-            <div class="window"></div>
-            <div class="floor"></div>
-        </div>
-
-        <div class="cat-container">
-            <div class="cat-glow"></div>
-            <button class="cat-btn" id="cat-btn">
-                <img id="cat-image" src="" alt="Cat">
-            </button>
-        </div>
-    </main>
-
-    <div class="shop">
-        <div class="shop-title">🛒 Магазин вкусняшек</div>
-        <div id="shop-list"></div>
+        <button class="modal-close" onclick="closeModal('wheel-modal')">Закрыть</button>
     </div>
+</div>
 
-    <div class="modal-overlay" id="bonus-modal">
-        <div class="modal">
-            <div class="modal-title">🎁 Ежедневный бонус</div>
-            <div class="bonus-big">
-                <div class="bonus-emoji">🎁</div>
-                <div class="bonus-amount" id="bonus-amount">+20</div>
-                <div id="bonus-status" style="color: var(--hint-color); font-size: 13px;"></div>
-            </div>
-            <div class="bonus-days" id="bonus-days"></div>
-            <button class="claim-btn" id="claim-btn">Забрать!</button>
-            <button class="modal-close" onclick="closeModal('bonus-modal')">Закрыть</button>
-        </div>
+<div class="modal-overlay" id="tutorial-modal">
+    <div class="modal">
+        <div class="tutorial-slide" id="tutorial-slide"></div>
+        <div class="tutorial-dots" id="tutorial-dots"></div>
+        <button class="tutorial-btn" id="tutorial-btn">Далее →</button>
     </div>
+</div>
 
-    <div class="modal-overlay" id="skins-modal">
-        <div class="modal">
-            <div class="modal-title">🎨 Скины котика</div>
-            <div class="skins-grid" id="skins-grid"></div>
-            <button class="modal-close" onclick="closeModal('skins-modal')">Закрыть</button>
-        </div>
+<div class="toast" id="toast">
+    <div class="toast-icon" id="toast-icon">🏆</div>
+    <div class="toast-text">
+        <div class="toast-title" id="toast-title">Достижение!</div>
+        <div class="toast-sub" id="toast-sub">+100 🐾</div>
     </div>
+</div>
 
-    <div class="modal-overlay" id="room-modal">
-        <div class="modal">
-            <div class="modal-title">🏠 Украшения комнаты</div>
-            <div class="room-grid" id="room-grid"></div>
-            <button class="modal-close" onclick="closeModal('room-modal')">Закрыть</button>
-        </div>
-    </div>
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand();
+tg.ready();
 
-    <div class="modal-overlay" id="prestige-modal">
-        <div class="modal">
-            <div class="modal-title">💎 Престиж</div>
-            <div class="prestige-info">
-                <div class="prestige-big-emoji">💎</div>
-                <div>Получите кристаллов:</div>
-                <div class="prestige-reward" id="prestige-reward">+0</div>
-                <div class="prestige-desc">Каждый кристалл даёт <b>+5%</b> к клику и пассиву навсегда.</div>
-                <div class="prestige-current">У вас: 💎 <span id="prestige-current-crystals">0</span> (×<span id="prestige-current-mult">1.00</span>)</div>
-                <button class="prestige-btn" id="do-prestige-btn">Сбросить и получить 💎</button>
-                <div class="warning-text">⚠️ Сбросятся: мурчики, уровни вкусняшек.<br>Останутся: скины, кристаллы, серия бонусов.</div>
-            </div>
-            <button class="modal-close" onclick="closeModal('prestige-modal')">Закрыть</button>
-        </div>
-    </div>
+let audioCtx = null;
+let soundEnabled = true;
+function initAudio() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
+}
+function playSound(type) {
+    if (!soundEnabled || !audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const make = (freq, dur, wave='sine', vol=0.15, delay=0) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.connect(g); g.connect(audioCtx.destination);
+        o.type = wave;
+        o.frequency.setValueAtTime(freq, now + delay);
+        g.gain.setValueAtTime(0, now + delay);
+        g.gain.linearRampToValueAtTime(vol, now + delay + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+        o.start(now + delay); o.stop(now + delay + dur);
+    };
+    if (type === 'click') make(120, 0.1, 'sine', 0.12);
+    else if (type === 'buy') { make(600, 0.15, 'triangle', 0.18); make(900, 0.15, 'triangle', 0.18, 0.08); }
+    else if (type === 'bonus') { make(523, 0.2, 'triangle', 0.15); make(659, 0.2, 'triangle', 0.15, 0.08); make(784, 0.2, 'triangle', 0.15, 0.16); }
+    else if (type === 'prestige') { [400,500,600,800].forEach((f,i) => make(f, 0.4, 'sawtooth', 0.1, i*0.1)); }
+    else if (type === 'achievement') { [523,659,784,1047].forEach((f,i) => make(f, 0.5, 'triangle', 0.18, i*0.1)); }
+    else if (type === 'feed') { make(400, 0.15, 'sine', 0.15); make(600, 0.15, 'sine', 0.15, 0.1); make(800, 0.2, 'sine', 0.15, 0.2); }
+    else if (type === 'warning') make(200, 0.15, 'square', 0.1);
+    else if (type === 'spin') { for(let i=0;i<8;i++) make(300+i*50, 0.1, 'triangle', 0.1, i*0.1); }
+}
 
-    <div class="modal-overlay" id="offline-modal">
-        <div class="modal">
-            <div class="modal-title">😺 С возвращением!</div>
-            <div class="offline-big">
-                <div class="offline-emoji">🐾</div>
-                <div>Пока вас не было, котик намурчал:</div>
-                <div class="offline-amount" id="offline-amount">+0</div>
-                <div class="offline-time" id="offline-time">за 0 минут</div>
-            </div>
-            <button class="claim-btn" onclick="closeModal('offline-modal')">Забрать!</button>
-        </div>
-    </div>
+const ACHIEVEMENTS = {
+    first_click: { icon:'🐾', name:'Первые шаги', desc:'Первый клик', reward:10, check: s=>s.totalClicks>=1 },
+    clicks_100: { icon:'👆', name:'Кликоман', desc:'100 кликов', reward:50, check: s=>s.totalClicks>=100 },
+    clicks_1000: { icon:'✋', name:'Мастер глажки', desc:'1000 кликов', reward:200, check: s=>s.totalClicks>=1000 },
+    first_buy: { icon:'🛍️', name:'Первая покупка', desc:'Купить баф', reward:30, check: s=>s.totalBuys>=1 },
+    buys_25: { icon:'💸', name:'Шопоголик', desc:'25 покупок', reward:150, check: s=>s.totalBuys>=25 },
+    earned_1k: { icon:'🐷', name:'Копилка', desc:'Заработать 1K', reward:100, check: s=>s.totalEarned>=1000 },
+    earned_10k: { icon:'💰', name:'Богач', desc:'Заработать 10K', reward:500, check: s=>s.totalEarned>=10000 },
+    earned_100k: { icon:'🏦', name:'Магнат', desc:'Заработать 100K', reward:2000, check: s=>s.totalEarned>=100000 },
+    earned_1m: { icon:'💎', name:'Миллионер', desc:'Заработать 1M', reward:10000, check: s=>s.totalEarned>=1000000 },
+    first_prestige: { icon:'🔄', name:'Перерождение', desc:'Первый престиж', reward:500, check: s=>s.totalPrestiges>=1 },
+    prestiges_5: { icon:'♾️', name:'Вечный кот', desc:'5 престижей', reward:3000, check: s=>s.totalPrestiges>=5 },
+    all_skins: { icon:'🎨', name:'Коллекционер', desc:'Все скины', reward:5000, check: s=>s.ownedSkins.length>=SKINS.length },
+    streak_7: { icon:'📅', name:'Постоянство', desc:'Серия 7 дней', reward:1000, check: s=>s.streak>=7 },
+    passive_10: { icon:'😴', name:'Ленивый кот', desc:'Пассив 10/сек', reward:300, check: s=>s.perSec>=10 },
+    passive_100: { icon:'🏭', name:'Фабрика', desc:'Пассив 100/сек', reward:2000, check: s=>s.perSec>=100 },
+    speed_click: { icon:'⚡', name:'Скорострел', desc:'10 кликов за 5 сек', reward:500, check: s=>s.maxClicksIn5Sec>=10 },
+    first_feed: { icon:'🍽️', name:'Первое кормление', desc:'Покормить котика', reward:50, check: s=>s.fedCount>=1 },
+    feed_10: { icon:'❤️', name:'Заботливый хозяин', desc:'10 кормлений', reward:300, check: s=>s.fedCount>=10 }
+};
 
-    <div class="modal-overlay" id="ach-modal">
-        <div class="modal">
-            <div class="modal-title">🏆 Достижения</div>
-            <div class="ach-progress">
-                Открыто: <b><span id="ach-count">0</span> / <span id="ach-total">16</span></b>
-            </div>
-            <div class="ach-list" id="ach-list"></div>
-            <button class="modal-close" onclick="closeModal('ach-modal')">Закрыть</button>
-        </div>
-    </div>
+const SKINS = [
+    { id:'cat_default', image:'images/cat_default.jpg', emoji:'🐈', name:'Обычный', cost:0 },
+    { id:'cat_black', image:'images/cat_black.jpg', emoji:'🐈‍⬛', name:'Чёрный', cost:500 },
+    { id:'cat_happy', image:'images/cat_happy.jpg', emoji:'🐱', name:'Довольный', cost:1500 },
+    { id:'cat_tiger', image:'images/cat_tiger.jpg', emoji:'🐯', name:'Тигрёнок', cost:3000 },
+    { id:'cat_smile', image:'images/cat_smile.jpg', emoji:'😸', name:'Весёлый', cost:6000 },
+    { id:'cat_lion', image:'images/cat_lion.jpg', emoji:'🦁', name:'Лев', cost:12000 },
+    { id:'cat_leopard', image:'images/cat_leopard.jpg', emoji:'🐆', name:'Леопард', cost:25000 },
+    { id:'cat_scared', image:'images/cat_scared.jpg', emoji:'🙀', name:'Испуганный', cost:50000 }
+];
 
-    <div class="toast" id="toast">
-        <div class="toast-icon" id="toast-icon">🏆</div>
-        <div class="toast-text">
-            <div class="toast-title" id="toast-title">Достижение!</div>
-            <div class="toast-sub" id="toast-sub">+100 🐾</div>
-        </div>
-    </div>
+const FOOD = [
+    { id:'fish_small', emoji:'🐟', name:'Рыбка', cost:10, buff:2, duration:30, desc:'×2 клик на 30с' },
+    { id:'fish_gold', emoji:'🐠', name:'Золотая рыбка', cost:50, buff:3, duration:60, desc:'×3 клик на 60с' },
+    { id:'shrimp', emoji:'🦐', name:'Креветка', cost:100, buff:2, duration:120, desc:'×2 клик на 2мин' },
+    { id:'fish_puffer', emoji:'🐡', name:'Фугу', cost:250, buff:5, duration:60, desc:'×5 клик на 60с' },
+    { id:'milk', emoji:'🥛', name:'Молоко', cost:30, buff:2, duration:45, desc:'×2 пассив на 45с' },
+    { id:'treat', emoji:'🍖', name:'Лакомство', cost:500, buff:3, duration:180, desc:'×3 всё на 3мин' }
+];
 
-    <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
-        tg.ready();
+const ROOM_CATALOG = [
+    { id:'plant', emoji:'🪴', name:'Растение', cost:200, room:'living' },
+    { id:'bamboo', emoji:'🎍', name:'Бамбук', cost:400, room:'living' },
+    { id:'tree', emoji:'🌳', name:'Дерево', cost:800, room:'living' },
+    { id:'lamp', emoji:'💡', name:'Лампа', cost:500, room:'living' },
+    { id:'picture', emoji:'🖼️', name:'Картина', cost:1000, room:'living' },
+    { id:'bookshelf', emoji:'📚', name:'Книги', cost:2000, room:'living' },
+    { id:'clock', emoji:'🕐', name:'Часы', cost:3000, room:'living' },
+    { id:'rug', emoji:'🟫', name:'Ковёр', cost:1500, room:'living', flat:true },
+    { id:'sofa', emoji:'🛋️', name:'Диван', cost:5000, room:'living' },
+    { id:'teddy', emoji:'🧸', name:'Мишка', cost:2500, room:'living' },
+    { id:'mirror', emoji:'🪞', name:'Зеркало', cost:3500, room:'living' },
+    { id:'balloon', emoji:'🎈', name:'Шарик', cost:300, room:'living' },
+    { id:'nest', emoji:'🪹', name:'Гнёздышко', cost:4000, room:'living' },
+    { id:'fridge', emoji:'🧊', name:'Холодильник', cost:3000, room:'kitchen' },
+    { id:'stove', emoji:'🍳', name:'Плита', cost:4000, room:'kitchen' },
+    { id:'cake', emoji:'🎂', name:'Торт', cost:2000, room:'kitchen' },
+    { id:'coffee', emoji:'☕', name:'Кофе', cost:1500, room:'kitchen' },
+    { id:'bowl', emoji:'🥣', name:'Миска', cost:800, room:'kitchen' }
+];
 
-        let audioCtx = null;
-        let soundEnabled = true;
+const BONUS_REWARDS = [20, 50, 100, 200, 400, 800, 2000];
 
-        function initAudio() {
-            if (!audioCtx) {
-                try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
-                catch (e) { console.warn('No audio'); }
-            }
-        }
+const TUTORIAL_SLIDES = [
+    { emoji:'🐱', title:'Привет!', text:'Это Мурчальный Котик — твой виртуальный питомец. Гладь его, корми и обустраивай комнату!' },
+    { emoji:'👆', title:'Кликай!', text:'Нажимай на котика, чтобы получать мурчики 🐾. Покупай бафы в магазине — они увеличат доход.' },
+    { emoji:'🍽️', title:'Корми!', text:'Нажми «Покормить» и выбери еду. Котик получит бафф и покажет сердечко ❤️' },
+    { emoji:'🏠', title:'Обустраивай!', text:'Покупай украшения для комнаты. Лежанка появится сама на 10 уровне! Можешь двигать предметы.' },
+    { emoji:'💎', title:'Престиж!', text:'Когда упрёшься в потолок — сделай престиж. Получишь кристаллы 💎 с бонусом +5% навсегда!' }
+];
 
-        function playSound(type) {
-            if (!soundEnabled || !audioCtx) return;
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const now = audioCtx.currentTime;
+const WHEEL_PRIZES = [
+    { name:'100 🐾', reward:100, type:'balance' },
+    { name:'500 🐾', reward:500, type:'balance' },
+    { name:'1000 🐾', reward:1000, type:'balance' },
+    { name:'1 💎', reward:1, type:'crystal' },
+    { name:'3 💎', reward:3, type:'crystal' },
+    { name:'🐱 Скин', reward:'random_skin', type:'skin' }
+];
 
-            if (type === 'click') {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain); gain.connect(audioCtx.destination);
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(120, now);
-                osc.frequency.exponentialRampToValueAtTime(80, now + 0.1);
-                gain.gain.setValueAtTime(0.15, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-                osc.start(now); osc.stop(now + 0.1);
-            } else if (type === 'buy') {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain); gain.connect(audioCtx.destination);
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(600, now);
-                osc.frequency.exponentialRampToValueAtTime(900, now + 0.15);
-                gain.gain.setValueAtTime(0.2, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-                osc.start(now); osc.stop(now + 0.2);
-            } else if (type === 'bonus') {
-                [523, 659, 784].forEach((f, i) => {
-                    const o = audioCtx.createOscillator();
-                    const g = audioCtx.createGain();
-                    o.connect(g); g.connect(audioCtx.destination);
-                    o.type = 'triangle'; o.frequency.value = f;
-                    g.gain.setValueAtTime(0, now + i * 0.08);
-                    g.gain.linearRampToValueAtTime(0.15, now + i * 0.08 + 0.02);
-                    g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.2);
-                    o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.2);
-                });
-            } else if (type === 'prestige') {
-                [400, 500, 600, 800].forEach((f, i) => {
-                    const o = audioCtx.createOscillator();
-                    const g = audioCtx.createGain();
-                    o.connect(g); g.connect(audioCtx.destination);
-                    o.type = 'sawtooth'; o.frequency.value = f;
-                    g.gain.setValueAtTime(0, now + i * 0.1);
-                    g.gain.linearRampToValueAtTime(0.1, now + i * 0.1 + 0.05);
-                    g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.4);
-                    o.start(now + i * 0.1); o.stop(now + i * 0.1 + 0.4);
-                });
-            } else if (type === 'achievement') {
-                [523, 659, 784, 1047].forEach((f, i) => {
-                    const o = audioCtx.createOscillator();
-                    const g = audioCtx.createGain();
-                    o.connect(g); g.connect(audioCtx.destination);
-                    o.type = 'triangle'; o.frequency.value = f;
-                    const t = now + i * 0.1;
-                    g.gain.setValueAtTime(0, t);
-                    g.gain.linearRampToValueAtTime(0.18, t + 0.03);
-                    g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
-                    o.start(t); o.stop(t + 0.5);
-                });
-            } else if (type === 'warning') {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain); gain.connect(audioCtx.destination);
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(200, now);
-                osc.frequency.exponentialRampToValueAtTime(100, now + 0.15);
-                gain.gain.setValueAtTime(0.1, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-                osc.start(now); osc.stop(now + 0.15);
-            }
-        }
+const DEFAULT_STATE = {
+    balance: 0, perClick: 1, perSec: 0,
+    upgrades: {
+        fish: { lvl:0, baseCost:15, icon:'🐟', name:'Рыбка', desc:'+1 клик', type:'click', val:1 },
+        milk: { lvl:0, baseCost:50, icon:'🥛', name:'Молоко', desc:'+1/сек', type:'sec', val:1 },
+        yarn: { lvl:0, baseCost:200, icon:'🧶', name:'Клубок', desc:'+5 клик', type:'click', val:5 },
+        bed: { lvl:0, baseCost:500, icon:'🛌', name:'Лежанка', desc:'+5/сек', type:'sec', val:5 },
+        catnip: { lvl:0, baseCost:1500, icon:'🌿', name:'Мята', desc:'+20 клик', type:'click', val:20 },
+        mouse: { lvl:0, baseCost:3000, icon:'🐭', name:'Мышка', desc:'+15/сек', type:'sec', val:15 },
+        tv: { lvl:0, baseCost:8000, icon:'📺', name:'Телевизор', desc:'+50/сек', type:'sec', val:50 }
+    },
+    lastBonusDate: null, streak: 0, totalBonusCycles: 0,
+    currentSkin: 'cat_default', ownedSkins: ['cat_default'],
+    crystals: 0, totalEarned: 0, earnedSinceLastPrestige: 0,
+    totalClicks: 0, totalBuys: 0, totalPrestiges: 0,
+    lastSaveTime: Date.now(), soundEnabled: true,
+    achievements: {},
+    roomItems: [],
+    ownedRoomItems: {},
+    fedCount: 0,
+    tutorialShown: false,
+    lastWheelSpin: null,
+    referralCount: 0,
+    activeBuffs: [],
+    maxClicksIn5Sec: 0,
+    bedAutoPlaced: false
+};
 
-        const ACHIEVEMENTS = {
-            first_click:    { icon: '🐾', name: 'Первые шаги',    desc: 'Сделать первый клик',           reward: 10,    check: s => s.totalClicks >= 1 },
-            clicks_100:     { icon: '👆', name: 'Кликоман',       desc: '100 кликов',                    reward: 50,    check: s => s.totalClicks >= 100 },
-            clicks_1000:    { icon: '✋', name: 'Мастер глажки',  desc: '1000 кликов',                   reward: 200,   check: s => s.totalClicks >= 1000 },
-            first_buy:      { icon: '🛍️', name: 'Первая покупка', desc: 'Купить любую вкусняшку',        reward: 30,    check: s => s.totalBuys >= 1 },
-            buys_25:        { icon: '💸', name: 'Шопоголик',      desc: '25 покупок',                    reward: 150,   check: s => s.totalBuys >= 25 },
-            earned_1k:      { icon: '🐷', name: 'Копилка',        desc: 'Заработать 1K всего',           reward: 100,   check: s => s.totalEarned >= 1000 },
-            earned_10k:     { icon: '💰', name: 'Богач',          desc: 'Заработать 10K всего',          reward: 500,   check: s => s.totalEarned >= 10000 },
-            earned_100k:    { icon: '🏦', name: 'Магнат',         desc: 'Заработать 100K всего',         reward: 2000,  check: s => s.totalEarned >= 100000 },
-            earned_1m:      { icon: '💎', name: 'Миллионер',      desc: 'Заработать 1M всего',           reward: 10000, check: s => s.totalEarned >= 1000000 },
-            first_prestige: { icon: '🔄', name: 'Перерождение',   desc: 'Сделать первый престиж',        reward: 500,   check: s => s.totalPrestiges >= 1 },
-            prestiges_5:    { icon: '♾️', name: 'Вечный кот',     desc: '5 престижей',                   reward: 3000,  check: s => s.totalPrestiges >= 5 },
-            all_skins:      { icon: '🎨', name: 'Коллекционер',   desc: 'Открыть все скины',             reward: 5000,  check: s => s.ownedSkins.length >= SKINS.length },
-            streak_7:       { icon: '📅', name: 'Постоянство',    desc: 'Серия бонусов 7 дней',          reward: 1000,  check: s => s.streak >= 7 },
-            passive_10:     { icon: '😴', name: 'Ленивый кот',    desc: 'Пассивный доход 10/сек',        reward: 300,   check: s => s.perSec >= 10 },
-            passive_100:    { icon: '🏭', name: 'Фабрика',        desc: 'Пассивный доход 100/сек',       reward: 2000,  check: s => s.perSec >= 100 },
-            speed_click:    { icon: '⚡', name: 'Скорострел',     desc: '10+ кликов за секунду',         reward: 500,   check: s => s.clicksPerSec >= 10 }
-        };
+let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+let clickTimestamps = [];
+let currentShopTab = 'upgrades';
+let currentRoom = 'living';
+let pendingPlacement = null;
+let pendingRemoval = null;
+let tutorialStep = 0;
 
-        const DEFAULT_STATE = {
-            balance: 0,
-            perClick: 1,
-            perSec: 0,
-            upgrades: {
-                fish: { lvl: 0, baseCost: 15, icon: '🐟', name: 'Рыбка', desc: '+1 к клику', type: 'click', val: 1 },
-                milk: { lvl: 0, baseCost: 50, icon: '🥛', name: 'Молоко', desc: '+1 в сек', type: 'sec', val: 1 },
-                yarn: { lvl: 0, baseCost: 200, icon: '🧶', name: 'Клубок', desc: '+5 к клику', type: 'click', val: 5 },
-                bed:  { lvl: 0, baseCost: 500, icon: '🛌', name: 'Лежанка', desc: '+5 в сек', type: 'sec', val: 5 },
-                catnip: { lvl: 0, baseCost: 1500, icon: '🌿', name: 'Кошачья мята', desc: '+20 к клику', type: 'click', val: 20 },
-                mouse: { lvl: 0, baseCost: 3000, icon: '🐭', name: 'Мышка', desc: '+15 в сек', type: 'sec', val: 15 },
-                tv: { lvl: 0, baseCost: 8000, icon: '📺', name: 'Телевизор', desc: '+50 в сек', type: 'sec', val: 50 }
-            },
-            lastBonusDate: null,
-            streak: 0,
-            totalBonusCycles: 0,
-            currentSkin: 'cat_default',
-            ownedSkins: ['cat_default'],
-            crystals: 0,
-            totalEarned: 0,
-            totalClicks: 0,
-            totalBuys: 0,
-            totalPrestiges: 0,
-            lastSaveTime: Date.now(),
-            soundEnabled: true,
-            achievements: {},
-            roomDecorations: {}
-        };
+const $ = id => document.getElementById(id);
+const balanceEl = $('balance'), perSecEl = $('per-sec'), perClickEl = $('per-click');
+const shopContent = $('shop-content');
+const catBtn = $('cat-btn'), catImage = $('cat-image');
+const gameArea = $('game-area'), roomBg = $('room-bg');
 
-        const SKINS = [
-            { id: 'cat_default', image: 'images/cat_default.jpg', emoji: '🐈', name: 'Обычный котик', cost: 0 },
-            { id: 'cat_black',   image: 'images/cat_black.jpg', emoji: '🐈‍⬛', name: 'Чёрный котик', cost: 5000 },
-            { id: 'cat_happy',   image: 'images/cat_happy.jpg', emoji: '🐱', name: 'Довольный котик', cost: 15000 },
-            { id: 'cat_tiger',   image: 'images/cat_tiger.jpg', emoji: '🐯', name: 'Белый котик', cost: 30000 },
-            { id: 'cat_smile',   image: 'images/cat_smile.jpg', emoji: '😸', name: 'Агрессивный котик', cost: 600000 },
-            { id: 'cat_lion',    image: 'images/cat_lion.jpg', emoji: '🦁', name: 'Важный котик', cost: 120000 },
-            { id: 'cat_leopard', image: 'images/cat_leopard.jpg', emoji: '🐆', name: 'Розовая принцесса', cost: 250000 },
-            { id: 'cat_scared',  image: 'images/cat_scared.jpg', emoji: '🙀', name: 'Испуганный котик', cost: 500000 }
-        ];
+function formatNum(n) {
+    n = Math.floor(n);
+    if (n < 1000) return n.toString();
+    if (n < 1e6) return (n/1000).toFixed(n<10000?2:1) + 'K';
+    if (n < 1e9) return (n/1e6).toFixed(2) + 'M';
+    return (n/1e9).toFixed(2) + 'B';
+}
+function getMult() {
+    let m = 1 + state.crystals * 0.05;
+    const now = Date.now();
+    state.activeBuffs = state.activeBuffs.filter(b => b.endsAt > now);
+    state.activeBuffs.forEach(b => { m *= b.mult; });
+    return m;
+}
+function getEffClick() { return state.perClick * getMult(); }
+function getEffSec() { return state.perSec * getMult(); }
+function getPrestigeReward() { return Math.floor(Math.sqrt(state.earnedSinceLastPrestige / 10000)); }
+function getCost(u) { return Math.floor(u.baseCost * Math.pow(1.4, u.lvl)); }
 
-        const ROOM_ITEMS = [
-            { id: 'plant', emoji: '🪴', name: 'Растение', cost: 20000, x: 10, y: 60 },
-            { id: 'lamp', emoji: '💡', name: 'Лампа', cost: 50000, x: 75, y: 50 },
-            { id: 'picture', emoji: '🖼️', name: 'Картина', cost: 200000, x: 20, y: 30 },
-            { id: 'bookshelf', emoji: '📚', name: 'Книги', cost: 460000, x: 70, y: 70 },
-            { id: 'clock', emoji: '🕐', name: 'Часы', cost: 670067, x: 50, y: 25 },
-            { id: 'rug', emoji: '🟫', name: 'Ковёр', cost: 1000000, x: 50, y: 85 }
-        ];
-
-        const BONUS_REWARDS = [20, 50, 100, 200, 400, 800, 2000];
-
-        let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-        let clickTimestamps = [];
-
-        const balanceEl = document.getElementById('balance');
-        const perSecEl = document.getElementById('per-sec');
-        const perClickEl = document.getElementById('per-click');
-        const shopListEl = document.getElementById('shop-list');
-        const catBtn = document.getElementById('cat-btn');
-        const catImage = document.getElementById('cat-image');
-        const gameArea = document.getElementById('game-area');
-        const roomBg = document.getElementById('room-bg');
-        const bonusBtn = document.getElementById('bonus-btn');
-        const bonusBadge = document.getElementById('bonus-badge');
-        const achBtn = document.getElementById('ach-btn');
-        const achBadge = document.getElementById('ach-badge');
-        const roomBtn = document.getElementById('room-btn');
-        const skinsBtn = document.getElementById('skins-btn');
-        const prestigeBtn = document.getElementById('prestige-btn');
-        const soundBtn = document.getElementById('sound-btn');
-        const crystalsDisplay = document.getElementById('crystals-display');
-        const crystalsEl = document.getElementById('crystals');
-        const prestigeMultEl = document.getElementById('prestige-mult');
-
-        function formatNum(n) {
-            n = Math.floor(n);
-            if (n < 1000) return n.toString();
-            if (n < 1_000_000) return (n / 1000).toFixed(n < 10000 ? 2 : 1) + 'K';
-            if (n < 1_000_000_000) return (n / 1_000_000).toFixed(2) + 'M';
-            return (n / 1_000_000_000).toFixed(2) + 'B';
-        }
-
-        function getPrestigeMultiplier() { return 1 + state.crystals * 0.05; }
-        function getEffectivePerClick() { return state.perClick * getPrestigeMultiplier(); }
-        function getEffectivePerSec() { return state.perSec * getPrestigeMultiplier(); }
-        function getPrestigeReward() { return Math.floor(Math.sqrt(state.totalEarned / 10000)); }
-
-        const SAVE_KEY = 'catGameSave_v4';
-
-        function loadGame() {
-            const doLoad = (value) => {
-                if (value) {
-                    try {
-                        const saved = JSON.parse(value);
-                        state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...saved };
-                        for (let k in DEFAULT_STATE.upgrades) {
-                            if (saved.upgrades && saved.upgrades[k]) {
-                                state.upgrades[k] = { ...DEFAULT_STATE.upgrades[k], ...saved.upgrades[k] };
-                            }
-                        }
-                        if (!Array.isArray(state.ownedSkins)) state.ownedSkins = ['cat_default'];
-                        if (!state.ownedSkins.includes('cat_default')) state.ownedSkins.unshift('cat_default');
-                        if (typeof state.crystals !== 'number') state.crystals = 0;
-                        if (typeof state.totalEarned !== 'number') state.totalEarned = state.balance || 0;
-                        if (typeof state.totalClicks !== 'number') state.totalClicks = 0;
-                        if (typeof state.totalBuys !== 'number') state.totalBuys = 0;
-                        if (typeof state.totalPrestiges !== 'number') state.totalPrestiges = 0;
-                        if (typeof state.lastSaveTime !== 'number') state.lastSaveTime = Date.now();
-                        if (typeof state.soundEnabled !== 'boolean') state.soundEnabled = true;
-                        if (!state.achievements || typeof state.achievements !== 'object') state.achievements = {};
-                        if (!state.roomDecorations || typeof state.roomDecorations !== 'object') state.roomDecorations = {};
-                        soundEnabled = state.soundEnabled;
-                    } catch (e) { console.error('Save load error', e); }
+const SAVE_KEY = 'catGameSave_v4';
+function loadGame() {
+    const doLoad = (value) => {
+        if (value) {
+            try {
+                const saved = JSON.parse(value);
+                state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...saved };
+                for (let k in DEFAULT_STATE.upgrades) {
+                    if (saved.upgrades && saved.upgrades[k]) {
+                        state.upgrades[k] = { ...DEFAULT_STATE.upgrades[k], ...saved.upgrades[k] };
+                    }
                 }
-                applySkin();
-                updateRoomDecorations();
-                updateSoundBtn();
-                updateUI();
-                checkOfflineEarnings();
-                checkBonusOnLoad();
-                checkAchievements();
-            };
-
-            if (tg.CloudStorage) {
-                tg.CloudStorage.getItem(SAVE_KEY, (err, value) => {
-                    if (!err) doLoad(value); else doLoad(null);
-                });
-            } else {
-                doLoad(localStorage.getItem(SAVE_KEY));
-            }
-        }
-
-        function saveGame() {
-            state.lastSaveTime = Date.now();
-            state.soundEnabled = soundEnabled;
-            const data = JSON.stringify(state);
-            if (tg.CloudStorage) tg.CloudStorage.setItem(SAVE_KEY, data);
-            else localStorage.setItem(SAVE_KEY, data);
-        }
-
-        function updateRoomDecorations() {
-            roomBg.querySelectorAll('.room-item').forEach(el => el.remove());
-            for (let itemId in state.roomDecorations) {
-                const item = ROOM_ITEMS.find(r => r.id === itemId);
-                if (item) {
-                    const el = document.createElement('div');
-                    el.className = 'room-item';
-                    el.textContent = item.emoji;
-                    el.style.left = item.x + '%';
-                    el.style.top = item.y + '%';
-                    el.style.animationDelay = Math.random() * 2 + 's';
-                    roomBg.appendChild(el);
+                if (!Array.isArray(state.ownedSkins)) state.ownedSkins = ['cat_default'];
+                if (!state.ownedSkins.includes('cat_default')) state.ownedSkins.unshift('cat_default');
+                if (typeof state.crystals !== 'number') state.crystals = 0;
+                if (typeof state.totalEarned !== 'number') state.totalEarned = state.balance || 0;
+                if (typeof state.earnedSinceLastPrestige !== 'number') state.earnedSinceLastPrestige = state.totalEarned;
+                if (typeof state.totalClicks !== 'number') state.totalClicks = 0;
+                if (typeof state.totalBuys !== 'number') state.totalBuys = 0;
+                if (typeof state.totalPrestiges !== 'number') state.totalPrestiges = 0;
+                if (typeof state.lastSaveTime !== 'number') state.lastSaveTime = Date.now();
+                if (typeof state.soundEnabled !== 'boolean') state.soundEnabled = true;
+                if (!state.achievements || typeof state.achievements !== 'object') state.achievements = {};
+                if (!Array.isArray(state.roomItems)) {
+                    if (state.roomDecorations) {
+                        state.roomItems = Object.keys(state.roomDecorations).map((id, i) => ({
+                            id, x: (i%5), y: Math.floor(i/5), room: 'living'
+                        }));
+                    } else {
+                        state.roomItems = [];
+                    }
                 }
-            }
+                if (!state.ownedRoomItems || typeof state.ownedRoomItems !== 'object') {
+                    state.ownedRoomItems = {};
+                    state.roomItems.forEach(it => state.ownedRoomItems[it.id] = true);
+                }
+                if (typeof state.fedCount !== 'number') state.fedCount = 0;
+                if (typeof state.tutorialShown !== 'boolean') state.tutorialShown = false;
+                if (typeof state.referralCount !== 'number') state.referralCount = 0;
+                if (!Array.isArray(state.activeBuffs)) state.activeBuffs = [];
+                if (typeof state.maxClicksIn5Sec !== 'number') state.maxClicksIn5Sec = 0;
+                if (typeof state.bedAutoPlaced !== 'boolean') state.bedAutoPlaced = false;
+                soundEnabled = state.soundEnabled;
+            } catch(e) { console.error(e); }
         }
+        applySkin();
+        updateRoomDisplay();
+        updateSoundBtn();
+        updateUI();
+        checkOfflineEarnings();
+        checkBonusOnLoad();
+        checkAchievements();
+        updateBuffIndicator();
+        if (!state.tutorialShown) {
+            setTimeout(() => openTutorial(), 500);
+        }
+    };
+    if (tg.CloudStorage) {
+        tg.CloudStorage.getItem(SAVE_KEY, (err, value) => { if (!err) doLoad(value); else doLoad(null); });
+    } else {
+        doLoad(localStorage.getItem(SAVE_KEY));
+    }
+}
+function saveGame() {
+    state.lastSaveTime = Date.now();
+    state.soundEnabled = soundEnabled;
+    const data = JSON.stringify(state);
+    if (tg.CloudStorage) tg.CloudStorage.setItem(SAVE_KEY, data);
+    else localStorage.setItem(SAVE_KEY, data);
+}
 
-        function buyRoomItem(itemId) {
-            const item = ROOM_ITEMS.find(r => r.id === itemId);
-            if (!item || state.roomDecorations[itemId]) return;
+function openTutorial() {
+    tutorialStep = 0;
+    renderTutorial();
+    openModal('tutorial-modal');
+}
+function renderTutorial() {
+    const slide = TUTORIAL_SLIDES[tutorialStep];
+    $('tutorial-slide').innerHTML = `
+        <div class="tutorial-emoji">${slide.emoji}</div>
+        <div class="tutorial-title">${slide.title}</div>
+        <div class="tutorial-text">${slide.text}</div>
+    `;
+    $('tutorial-dots').innerHTML = TUTORIAL_SLIDES.map((_, i) => 
+        `<div class="tutorial-dot ${i===tutorialStep?'active':''}"></div>`
+    ).join('');
+    $('tutorial-btn').textContent = tutorialStep === TUTORIAL_SLIDES.length - 1 ? 'Начать игру! 🎮' : 'Далее →';
+}
+$('tutorial-btn').addEventListener('click', () => {
+    tutorialStep++;
+    if (tutorialStep >= TUTORIAL_SLIDES.length) {
+        state.tutorialShown = true;
+        saveGame();
+        closeModal('tutorial-modal');
+    } else {
+        renderTutorial();
+    }
+});
 
-            if (state.balance >= item.cost) {
-                state.balance -= item.cost;
-                state.roomDecorations[itemId] = true;
+function updateRoomDisplay() {
+    roomBg.querySelectorAll('.room-item-placed').forEach(el => el.remove());
+    state.roomItems.filter(it => it.room === currentRoom).forEach(it => {
+        const catalog = ROOM_CATALOG.find(c => c.id === it.id);
+        if (!catalog) return;
+        const el = document.createElement('div');
+        el.className = 'room-item-placed';
+        el.textContent = catalog.emoji;
+        el.style.left = (it.x * 18 + 5) + '%';
+        el.style.top = (it.y * 18 + 10) + '%';
+        if (catalog.flat) {
+            el.style.fontSize = '50px';
+            el.style.bottom = '5%';
+            el.style.top = 'auto';
+        }
+        el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openRemoveModal(it);
+        });
+        roomBg.appendChild(el);
+    });
+}
+function openPlacementModal(itemId) {
+    pendingPlacement = itemId;
+    const grid = $('placement-grid');
+    grid.innerHTML = '';
+    const occupied = new Set(state.roomItems.filter(it=>it.room===currentRoom).map(it=>`${it.x},${it.y}`));
+    for (let y=0; y<5; y++) {
+        for (let x=0; x<5; x++) {
+            const cell = document.createElement('div');
+            cell.className = 'placement-cell' + (occupied.has(`${x},${y}`)?' occupied':'');
+            if (occupied.has(`${x},${y}`)) {
+                const occ = state.roomItems.find(it=>it.room===currentRoom && it.x===x && it.y===y);
+                const cat = ROOM_CATALOG.find(c=>c.id===occ?.id);
+                cell.textContent = cat?.emoji || '❓';
+            }
+            cell.addEventListener('click', () => {
+                if (occupied.has(`${x},${y}`)) return;
+                state.roomItems.push({ id: itemId, x, y, room: currentRoom });
+                state.ownedRoomItems[itemId] = true;
                 if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
                 playSound('buy');
                 saveGame();
-                updateUI();
-                updateRoomDecorations();
-                updateRoomModal();
-            } else {
-                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
-                playSound('warning');
-            }
-        }
-
-        function checkAchievements() {
-            let newUnlocks = [];
-
-            for (let id in ACHIEVEMENTS) {
-                const ach = ACHIEVEMENTS[id];
-                const stateAch = state.achievements[id] || { unlocked: false, claimed: false };
-
-                if (!stateAch.unlocked && ach.check(state)) {
-                    stateAch.unlocked = true;
-                    state.achievements[id] = stateAch;
-                    newUnlocks.push(id);
-                }
-            }
-
-            const claimable = Object.keys(ACHIEVEMENTS).filter(id => {
-                const a = state.achievements[id];
-                return a && a.unlocked && !a.claimed;
-            }).length;
-            achBadge.style.display = claimable > 0 ? 'block' : 'none';
-
-            newUnlocks.forEach((id, i) => {
-                setTimeout(() => showAchievementToast(id), i * 1500);
+                updateRoomDisplay();
+                closeModal('placement-modal');
+                renderShop();
             });
-
-            if (newUnlocks.length > 0) saveGame();
+            grid.appendChild(cell);
         }
+    }
+    openModal('placement-modal');
+}
+function openRemoveModal(item) {
+    pendingRemoval = item;
+    const cat = ROOM_CATALOG.find(c=>c.id===item.id);
+    $('remove-emoji').textContent = cat?.emoji || '❓';
+    $('remove-name').textContent = cat?.name || '';
+    openModal('remove-modal');
+}
+$('btn-keep').addEventListener('click', () => {
+    if (!pendingRemoval) return;
+    state.roomItems = state.roomItems.filter(it => !(it.x===pendingRemoval.x && it.y===pendingRemoval.y && it.room===pendingRemoval.room));
+    saveGame();
+    updateRoomDisplay();
+    closeModal('remove-modal');
+    pendingRemoval = null;
+});
+$('btn-sell').addEventListener('click', () => {
+    if (!pendingRemoval) return;
+    const cat = ROOM_CATALOG.find(c=>c.id===pendingRemoval.id);
+    const refund = Math.floor((cat?.cost || 0) * 0.5);
+    state.balance += refund;
+    state.roomItems = state.roomItems.filter(it => !(it.x===pendingRemoval.x && it.y===pendingRemoval.y && it.room===pendingRemoval.room));
+    delete state.ownedRoomItems[pendingRemoval.id];
+    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    playSound('buy');
+    saveGame();
+    updateRoomDisplay();
+    updateUI();
+    closeModal('remove-modal');
+    pendingRemoval = null;
+    showToast('💰', 'Продано!', `+${refund} 🐾`);
+});
 
-        function claimAchievement(id) {
-            const ach = ACHIEVEMENTS[id];
-            const stateAch = state.achievements[id];
-            if (!stateAch || !stateAch.unlocked || stateAch.claimed) return;
+function checkAutoBed() {
+    if (state.bedAutoPlaced) return;
+    if (state.upgrades.bed.lvl >= 10) {
+        const freeCell = findFreeCell('living');
+        if (freeCell) {
+            state.roomItems.push({ id:'bed', x:freeCell.x, y:freeCell.y, room:'living' });
+            state.ownedRoomItems['bed'] = true;
+            state.bedAutoPlaced = true;
+            showToast('🛌', 'Лежанка!', 'Появилась в комнате (ур.10)');
+            saveGame();
+            updateRoomDisplay();
+        }
+    }
+}
+function findFreeCell(room) {
+    const occupied = new Set(state.roomItems.filter(it=>it.room===room).map(it=>`${it.x},${it.y}`));
+    for (let y=0; y<5; y++) {
+        for (let x=0; x<5; x++) {
+            if (!occupied.has(`${x},${y}`)) return {x,y};
+        }
+    }
+    return null;
+}
 
-            stateAch.claimed = true;
-            state.balance += ach.reward;
-            state.totalEarned += ach.reward;
+function renderShop() {
+    if (currentShopTab === 'upgrades') renderUpgrades();
+    else if (currentShopTab === 'food') renderFood();
+    else if (currentShopTab === 'room') renderRoomShop();
+}
+function renderUpgrades() {
+    let html = '<div class="shop-title">⬆️ Бафы и улучшения</div>';
+    for (let key in state.upgrades) {
+        const u = state.upgrades[key];
+        const cost = getCost(u);
+        const can = state.balance >= cost;
+        html += `<div class="upgrade-item">
+            <div class="upgrade-info">
+                <div class="upgrade-icon">${u.icon}</div>
+                <div>
+                    <div class="upgrade-name">${u.name} (Ур.${u.lvl})</div>
+                    <div class="upgrade-desc">${u.desc}</div>
+                </div>
+            </div>
+            <button class="buy-btn" ${!can?'disabled':''} data-key="${key}">🐾 ${formatNum(cost)}</button>
+        </div>`;
+    }
+    shopContent.innerHTML = html;
+    shopContent.querySelectorAll('.buy-btn').forEach(btn => {
+        btn.addEventListener('click', () => buyUpgrade(btn.dataset.key));
+    });
+}
+function renderFood() {
+    let html = '<div class="shop-title">🍽️ Еда для котика</div><div class="food-grid">';
+    FOOD.forEach(f => {
+        const can = state.balance >= f.cost;
+        html += `<div class="food-card" data-id="${f.id}">
+            <div class="food-emoji">${f.emoji}</div>
+            <div class="food-name">${f.name}</div>
+            <div class="food-price" style="font-size:9px">${f.desc}</div>
+            <div class="food-price">🐾 ${formatNum(f.cost)}</div>
+            <button class="buy-btn" ${!can?'disabled':''} style="margin-top:4px;width:100%">Купить</button>
+        </div>`;
+    });
+    html += '</div>';
+    shopContent.innerHTML = html;
+    shopContent.querySelectorAll('.food-card').forEach(card => {
+        card.querySelector('.buy-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            buyFood(card.dataset.id);
+        });
+    });
+}
+function renderRoomShop() {
+    const items = ROOM_CATALOG.filter(i => i.room === currentRoom);
+    let html = `<div class="room-tabs">
+        <button class="room-tab ${currentRoom==='living'?'active':''}" data-r="living">🛋️ Гостиная</button>
+        <button class="room-tab ${currentRoom==='kitchen'?'active':''}" data-r="kitchen">🍳 Кухня</button>
+    </div>
+    <div class="shop-title">🏠 Украшения</div><div class="room-grid">`;
+    items.forEach(it => {
+        const owned = state.ownedRoomItems[it.id];
+        const can = state.balance >= it.cost;
+        html += `<div class="room-item-card ${owned?'owned':''}">
+            <div class="room-item-emoji">${it.emoji}</div>
+            <div class="room-item-name">${it.name}</div>
+            <div class="room-item-price">${owned?'✓ Куплено':`🐾 ${formatNum(it.cost)}`}</div>
+            ${!owned?`<button class="buy-btn" ${!can?'disabled':''} style="margin-top:4px;width:100%">Купить</button>`:''}
+        </div>`;
+    });
+    html += '</div>';
+    shopContent.innerHTML = html;
+    shopContent.querySelectorAll('.room-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            currentRoom = tab.dataset.r;
+            renderRoomShop();
+        });
+    });
+    shopContent.querySelectorAll('.room-item-card .buy-btn').forEach((btn, i) => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            buyRoomItem(items[i].id);
+        });
+    });
+}
+function buyUpgrade(key) {
+    const u = state.upgrades[key];
+    const cost = getCost(u);
+    if (state.balance >= cost) {
+        state.balance -= cost;
+        u.lvl++;
+        if (u.type==='click') state.perClick += u.val;
+        if (u.type==='sec') state.perSec += u.val;
+        state.totalBuys++;
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        playSound('buy');
+        saveGame();
+        updateUI();
+        renderShop();
+        checkAchievements();
+        checkAutoBed();
+    } else {
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
+        playSound('warning');
+    }
+}
+function buyFood(id) {
+    const f = FOOD.find(x=>x.id===id);
+    if (!f || state.balance < f.cost) {
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
+        playSound('warning');
+        return;
+    }
+    state.balance -= f.cost;
+    state.totalBuys++;
+    const now = Date.now();
+    if (f.name === 'Молоко') state.activeBuffs.push({type:'sec', mult:f.buff, endsAt:now+f.duration*1000});
+    else if (f.name === 'Лакомство') state.activeBuffs.push({type:'all', mult:f.buff, endsAt:now+f.duration*1000});
+    else state.activeBuffs.push({type:'click', mult:f.buff, endsAt:now+f.duration*1000});
+    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    playSound('feed');
+    saveGame();
+    updateUI();
+    renderShop();
+    updateBuffIndicator();
+    checkAchievements();
+    showToast(f.emoji, 'Вкусно!', f.desc);
+}
+function buyRoomItem(id) {
+    const it = ROOM_CATALOG.find(x=>x.id===id);
+    if (!it || state.ownedRoomItems[id]) return;
+    if (state.balance >= it.cost) {
+        state.balance -= it.cost;
+        state.totalBuys++;
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        playSound('buy');
+        saveGame();
+        updateUI();
+        renderShop();
+        openPlacementModal(id);
+        checkAchievements();
+    } else {
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
+        playSound('warning');
+    }
+}
 
+$('feed-btn').addEventListener('click', () => {
+    initAudio();
+    renderFoodModal();
+    openModal('food-modal');
+});
+function renderFoodModal() {
+    const grid = $('food-grid');
+    grid.innerHTML = '';
+    FOOD.forEach(f => {
+        const can = state.balance >= f.cost;
+        const card = document.createElement('div');
+        card.className = 'food-card';
+        card.innerHTML = `
+            <div class="food-emoji">${f.emoji}</div>
+            <div class="food-name">${f.name}</div>
+            <div class="food-price" style="font-size:9px">${f.desc}</div>
+            <div class="food-price">🐾 ${formatNum(f.cost)}</div>
+            <button class="buy-btn" ${!can?'disabled':''} style="margin-top:4px;width:100%">Покормить</button>
+        `;
+        card.querySelector('button').addEventListener('click', () => {
+            if (state.balance < f.cost) return;
+            state.balance -= f.cost;
+            state.fedCount++;
+            const now = Date.now();
+            if (f.name === 'Молоко') state.activeBuffs.push({type:'sec', mult:f.buff, endsAt:now+f.duration*1000});
+            else if (f.name === 'Лакомство') state.activeBuffs.push({type:'all', mult:f.buff, endsAt:now+f.duration*1000});
+            else state.activeBuffs.push({type:'click', mult:f.buff, endsAt:now+f.duration*1000});
+            playSound('feed');
             if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-            playSound('achievement');
-
+            spawnHeart();
             saveGame();
             updateUI();
-            updateAchModal();
+            renderFoodModal();
+            updateBuffIndicator();
             checkAchievements();
+        });
+        grid.appendChild(card);
+    });
+}
+function spawnHeart() {
+    const rect = gameArea.getBoundingClientRect();
+    const catRect = catBtn.getBoundingClientRect();
+    const heart = document.createElement('div');
+    heart.className = 'heart-particle';
+    heart.textContent = '❤️';
+    heart.style.left = (catRect.left + catRect.width/2 - rect.left - 12) + 'px';
+    heart.style.top = (catRect.top - rect.top - 20) + 'px';
+    gameArea.appendChild(heart);
+    setTimeout(() => heart.remove(), 1200);
+}
+function updateBuffIndicator() {
+    const ind = $('buff-indicator');
+    const now = Date.now();
+    const active = state.activeBuffs.filter(b => b.endsAt > now);
+    if (active.length === 0) { ind.style.display = 'none'; return; }
+    const totalMult = active.reduce((m, b) => m * b.mult, 1);
+    const shortest = Math.min(...active.map(b => b.endsAt - now));
+    ind.textContent = `×${totalMult.toFixed(1)} ${Math.ceil(shortest/1000)}с`;
+    ind.style.display = 'block';
+}
+
+function checkAchievements() {
+    let newUnlocks = [];
+    for (let id in ACHIEVEMENTS) {
+        const ach = ACHIEVEMENTS[id];
+        const sa = state.achievements[id] || { unlocked:false, claimed:false };
+        if (!sa.unlocked && ach.check(state)) {
+            sa.unlocked = true;
+            state.achievements[id] = sa;
+            newUnlocks.push(id);
         }
+    }
+    const claimable = Object.keys(ACHIEVEMENTS).filter(id => {
+        const a = state.achievements[id];
+        return a && a.unlocked && !a.claimed;
+    }).length;
+    $('ach-badge').style.display = claimable > 0 ? 'block' : 'none';
+    newUnlocks.forEach((id, i) => setTimeout(() => showAchievementToast(id), i*1500));
+    if (newUnlocks.length > 0) saveGame();
+}
+function claimAchievement(id) {
+    const ach = ACHIEVEMENTS[id];
+    const sa = state.achievements[id];
+    if (!sa || !sa.unlocked || sa.claimed) return;
+    sa.claimed = true;
+    state.balance += ach.reward;
+    state.totalEarned += ach.reward;
+    state.earnedSinceLastPrestige += ach.reward;
+    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    playSound('achievement');
+    saveGame();
+    updateUI();
+    updateAchModal();
+    checkAchievements();
+}
+function showAchievementToast(id) {
+    const ach = ACHIEVEMENTS[id];
+    $('toast-icon').textContent = ach.icon;
+    $('toast-title').textContent = ach.name;
+    $('toast-sub').textContent = `+${formatNum(ach.reward)} 🐾 (нажми 🏆)`;
+    $('toast').classList.add('show');
+    playSound('achievement');
+    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    setTimeout(() => $('toast').classList.remove('show'), 3000);
+}
 
-        function showAchievementToast(id) {
-            const ach = ACHIEVEMENTS[id];
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-icon').textContent = ach.icon;
-            document.getElementById('toast-title').textContent = ach.name;
-            document.getElementById('toast-sub').textContent = `+${formatNum(ach.reward)} 🐾 (нажми 🏆)`;
-            toast.classList.add('show');
-            playSound('achievement');
-            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-            setTimeout(() => toast.classList.remove('show'), 3000);
-        }
-
-        function checkOfflineEarnings() {
-            const now = Date.now();
-            const diff = (now - state.lastSaveTime) / 1000;
-            const MIN_TIME = 60;
-            const MAX_TIME = 8 * 3600;
-
-            if (diff >= MIN_TIME && state.perSec > 0) {
-                const effectiveSec = Math.min(diff, MAX_TIME);
-                const earned = Math.floor(getEffectivePerSec() * effectiveSec * 0.5);
-
-                if (earned > 0) {
-                    state.balance += earned;
-                    state.totalEarned += earned;
-
-                    document.getElementById('offline-amount').textContent = '+' + formatNum(earned);
-                    const minutes = Math.floor(effectiveSec / 60);
-                    const hours = Math.floor(minutes / 60);
-                    let timeStr = hours > 0 ? `за ${hours} ч ${minutes % 60} мин` : `за ${minutes} мин`;
-                    document.getElementById('offline-time').textContent = timeStr;
-
-                    openModal('offline-modal');
-                    playSound('bonus');
-                    saveGame();
-                    updateUI();
-                }
-            }
-        }
-
-        function getTodayStr() {
-            const d = new Date();
-            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-        }
-        function getYesterdayStr() {
-            const d = new Date(); d.setDate(d.getDate() - 1);
-            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-        }
-        function isBonusAvailable() { return state.lastBonusDate !== getTodayStr(); }
-        function getCurrentBonusReward() {
-            const dayIndex = state.streak % 7;
-            return Math.floor(BONUS_REWARDS[dayIndex] * (1 + state.totalBonusCycles * 0.5));
-        }
-
-        function checkBonusOnLoad() {
-            const today = getTodayStr();
-            const yesterday = getYesterdayStr();
-            if (state.lastBonusDate === today) {
-                bonusBadge.style.display = 'none';
-            } else {
-                if (state.lastBonusDate !== yesterday && state.lastBonusDate !== null) {
-                    state.streak = 0;
-                    state.totalBonusCycles = 0;
-                }
-                bonusBadge.style.display = 'block';
-                setTimeout(() => openBonusModal(), 600);
-            }
-        }
-
-        function claimBonus() {
-            if (!isBonusAvailable()) return;
-            if (state.lastBonusDate === getYesterdayStr()) state.streak++;
-            else state.streak = 1;
-            if (state.streak > 0 && state.streak % 7 === 0) state.totalBonusCycles++;
-
-            const reward = getCurrentBonusReward();
-            state.balance += reward;
-            state.totalEarned += reward;
-            state.lastBonusDate = getTodayStr();
-
-            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+function checkOfflineEarnings() {
+    const now = Date.now();
+    const diff = (now - state.lastSaveTime) / 1000;
+    if (diff >= 60 && state.perSec > 0) {
+        const eff = Math.min(diff, 8*3600);
+        const earned = Math.floor(getEffSec() * eff * 0.5);
+        if (earned > 0) {
+            state.balance += earned;
+            state.totalEarned += earned;
+            state.earnedSinceLastPrestige += earned;
+            $('offline-amount').textContent = '+' + formatNum(earned);
+            const min = Math.floor(eff/60);
+            const h = Math.floor(min/60);
+            $('offline-time').textContent = h > 0 ? `за ${h}ч ${min%60}м` : `за ${min}м`;
+            openModal('offline-modal');
             playSound('bonus');
             saveGame();
             updateUI();
-            updateBonusModal();
-            checkAchievements();
         }
+    }
+}
 
-        function doPrestige() {
-            const reward = getPrestigeReward();
-            if (reward <= 0) return;
-            if (!confirm(`Получите 💎 ${reward} кристаллов.\nПрогресс (кроме скинов и серии) будет сброшен.\n\nПродолжить?`)) return;
-
-            state.crystals += reward;
-            state.balance = 0;
-            state.perClick = 1;
-            state.perSec = 0;
-            for (let k in state.upgrades) state.upgrades[k].lvl = 0;
-            state.totalPrestiges++;
-
-            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-            playSound('prestige');
-            saveGame();
-            updateUI();
-            updatePrestigeModal();
-            closeModal('prestige-modal');
-            checkAchievements();
+function getTodayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function getYesterdayStr() {
+    const d = new Date(); d.setDate(d.getDate()-1);
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function isBonusAvailable() { return state.lastBonusDate !== getTodayStr(); }
+function getCurrentBonusReward() {
+    return Math.floor(BONUS_REWARDS[state.streak % 7] * (1 + state.totalBonusCycles * 0.5));
+}
+function checkBonusOnLoad() {
+    const today = getTodayStr();
+    const yesterday = getYesterdayStr();
+    if (state.lastBonusDate === today) {
+        $('bonus-badge').style.display = 'none';
+    } else {
+        if (state.lastBonusDate !== yesterday && state.lastBonusDate !== null) {
+            state.streak = 0; state.totalBonusCycles = 0;
         }
+        $('bonus-badge').style.display = 'block';
+        setTimeout(() => openBonusModal(), 600);
+    }
+}
+function claimBonus() {
+    if (!isBonusAvailable()) return;
+    if (state.lastBonusDate === getYesterdayStr()) state.streak++;
+    else state.streak = 1;
+    if (state.streak > 0 && state.streak % 7 === 0) state.totalBonusCycles++;
+    const reward = getCurrentBonusReward();
+    state.balance += reward;
+    state.totalEarned += reward;
+    state.earnedSinceLastPrestige += reward;
+    state.lastBonusDate = getTodayStr();
+    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    playSound('bonus');
+    saveGame();
+    updateUI();
+    updateBonusModal();
+    checkAchievements();
+}
+function openBonusModal() { updateBonusModal(); openModal('bonus-modal'); }
+function updateBonusModal() {
+    const today = getTodayStr();
+    const claimed = state.lastBonusDate === today;
+    const days = $('bonus-days');
+    days.innerHTML = '';
+    for (let i=0; i<7; i++) {
+        const reward = Math.floor(BONUS_REWARDS[i] * (1 + state.totalBonusCycles * 0.5));
+        const cur = state.streak % 7;
+        const isClaimed = claimed ? (i < cur || (cur===0 && state.streak>0)) : (i < cur);
+        const isToday = !claimed && i === cur;
+        const div = document.createElement('div');
+        div.className = 'bonus-day' + (isClaimed?' claimed':'') + (isToday?' today':'');
+        div.innerHTML = `<div class="day-num">День ${i+1}</div><div class="day-reward">🐾 ${formatNum(reward)}</div>`;
+        days.appendChild(div);
+    }
+    if (claimed) {
+        $('bonus-amount').textContent = '✓ Получено!';
+        $('bonus-status').textContent = 'Возвращайся завтра';
+        $('claim-btn').textContent = 'Уже получено';
+        $('claim-btn').disabled = true;
+    } else {
+        $('bonus-amount').textContent = `+${formatNum(getCurrentBonusReward())}`;
+        $('bonus-status').textContent = state.streak===0 ? 'Заходи каждый день!' : `Серия: ${state.streak} дн.`;
+        $('claim-btn').textContent = 'Забрать!';
+        $('claim-btn').disabled = false;
+    }
+}
+$('claim-btn').addEventListener('click', claimBonus);
 
-        function updateUI() {
-            balanceEl.textContent = formatNum(state.balance);
-            perSecEl.textContent = formatNum(getEffectivePerSec());
-            perClickEl.textContent = formatNum(getEffectivePerClick());
+function doPrestige() {
+    const reward = getPrestigeReward();
+    if (reward <= 0) return;
+    if (!confirm(`Получите 💎 ${reward} кристаллов.\nПрогресс (кроме скинов, комнаты и серии) будет сброшен.\n\nПродолжить?`)) return;
+    state.crystals += reward;
+    state.balance = 0;
+    state.perClick = 1;
+    state.perSec = 0;
+    for (let k in state.upgrades) state.upgrades[k].lvl = 0;
+    state.totalPrestiges++;
+    state.earnedSinceLastPrestige = 0;
+    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    playSound('prestige');
+    saveGame();
+    updateUI();
+    updatePrestigeModal();
+    closeModal('prestige-modal');
+    checkAchievements();
+}
+function updatePrestigeModal() {
+    const reward = getPrestigeReward();
+    $('prestige-reward').textContent = '+' + reward;
+    $('prestige-current-crystals').textContent = state.crystals;
+    $('prestige-current-mult').textContent = (1 + state.crystals * 0.05).toFixed(2);
+    const btn = $('do-prestige-btn');
+    btn.disabled = reward <= 0;
+    btn.textContent = reward > 0 ? `Сбросить и получить 💎 ${reward}` : 'Недостаточно прогресса';
+}
 
-            bonusBadge.style.display = isBonusAvailable() ? 'block' : 'none';
-
-            if (state.crystals > 0) {
-                crystalsDisplay.style.display = 'block';
-                crystalsEl.textContent = state.crystals;
-                prestigeMultEl.textContent = getPrestigeMultiplier().toFixed(2);
-            } else {
-                crystalsDisplay.style.display = 'none';
-            }
-
-            shopListEl.innerHTML = '';
-            for (let key in state.upgrades) {
-                const upg = state.upgrades[key];
-                const cost = getCost(upg);
-                const canBuy = state.balance >= cost;
-                const item = document.createElement('div');
-                item.className = 'upgrade-item';
-                item.innerHTML = `
-                    <div class="upgrade-info">
-                        <div class="upgrade-icon">${upg.icon}</div>
-                        <div>
-                            <div class="upgrade-name">${upg.name} (Ур. ${upg.lvl})</div>
-                            <div class="upgrade-desc">${upg.desc}</div>
-                        </div>
-                    </div>
-                    <button class="buy-btn" ${!canBuy ? 'disabled' : ''} data-key="${key}">🐾 ${formatNum(cost)}</button>
-                `;
-                shopListEl.appendChild(item);
-            }
-
-            document.querySelectorAll('.buy-btn').forEach(btn => {
-                btn.addEventListener('click', () => buyUpgrade(btn.dataset.key));
-            });
-        }
-
-        function applySkin() {
-            const skin = SKINS.find(s => s.id === state.currentSkin) || SKINS[0];
-            if (catImage) {
-                catImage.src = skin.image;
-                catImage.onerror = () => {
-                    // Fallback на эмодзи если картинка не загрузилась
-                    catBtn.innerHTML = skin.emoji;
-                    catBtn.style.fontSize = '100px';
-                };
-            }
-        }
-
-        function updateSoundBtn() { soundBtn.textContent = soundEnabled ? '🔊' : '🔇'; }
-        function getCost(upg) { return Math.floor(upg.baseCost * Math.pow(1.4, upg.lvl)); }
-
-        function buyUpgrade(key) {
-            const upg = state.upgrades[key];
-            const cost = getCost(upg);
-            if (state.balance >= cost) {
-                state.balance -= cost;
-                upg.lvl++;
-                if (upg.type === 'click') state.perClick += upg.val;
-                if (upg.type === 'sec') state.perSec += upg.val;
-                state.totalBuys++;
-                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                playSound('buy');
-                saveGame();
-                updateUI();
-                checkAchievements();
-            } else {
-                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
-                playSound('warning');
-            }
-        }
-
-        catBtn.addEventListener('click', (e) => {
-            initAudio();
-            const earned = getEffectivePerClick();
-            state.balance += earned;
-            state.totalEarned += earned;
-            state.totalClicks++;
-
-            const now = Date.now();
-            clickTimestamps.push(now);
-            clickTimestamps = clickTimestamps.filter(t => now - t < 1000);
-            state.clicksPerSec = clickTimestamps.length;
-
-            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-            playSound('click');
-
-            const rect = gameArea.getBoundingClientRect();
-            const catRect = catBtn.getBoundingClientRect();
-            const catCenterX = catRect.left + catRect.width / 2 - rect.left;
-            const catCenterY = catRect.top + catRect.height / 2 - rect.top;
-
-            const clickX = (e.clientX || (e.touches && e.touches[0].clientX) || rect.width/2) - rect.left;
-            const clickY = (e.clientY || (e.touches && e.touches[0].clientY) || rect.height/2) - rect.top;
-
-            const fish = document.createElement('div');
-            fish.className = 'flying-fish';
-            fish.textContent = '🐟';
-            fish.style.left = clickX + 'px';
-            fish.style.top = clickY + 'px';
-            fish.style.setProperty('--tx', (catCenterX - clickX) + 'px');
-            fish.style.setProperty('--ty', (catCenterY - clickY) + 'px');
-            gameArea.appendChild(fish);
-            setTimeout(() => fish.remove(), 800);
-
-            const heart = document.createElement('div');
-            heart.className = 'heart-particle';
-            heart.textContent = '❤️';
-            heart.style.left = (clickX + (Math.random() - 0.5) * 40) + 'px';
-            heart.style.top = clickY + 'px';
-            gameArea.appendChild(heart);
-            setTimeout(() => heart.remove(), 1000);
-
-            const float = document.createElement('div');
-            float.className = 'float-text';
-            float.textContent = `+${formatNum(earned)}`;
-            float.style.left = clickX + 'px';
-            float.style.top = (clickY - 20) + 'px';
-            gameArea.appendChild(float);
-            setTimeout(() => float.remove(), 1000);
-
-            updateUI();
-            checkAchievements();
-        });
-
-        function openModal(id) { document.getElementById(id).classList.add('active'); }
-        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-        window.closeModal = closeModal;
-
-        bonusBtn.addEventListener('click', () => { initAudio(); openBonusModal(); });
-        function openBonusModal() { updateBonusModal(); openModal('bonus-modal'); }
-        function updateBonusModal() {
-            const daysContainer = document.getElementById('bonus-days');
-            const amountEl = document.getElementById('bonus-amount');
-            const statusEl = document.getElementById('bonus-status');
-            const claimBtn = document.getElementById('claim-btn');
-            const today = getTodayStr();
-            const claimedToday = state.lastBonusDate === today;
-
-            daysContainer.innerHTML = '';
-            for (let i = 0; i < 7; i++) {
-                const reward = Math.floor(BONUS_REWARDS[i] * (1 + state.totalBonusCycles * 0.5));
-                const currentInCycle = state.streak % 7;
-                const isClaimed = claimedToday ? (i < currentInCycle || (currentInCycle === 0 && state.streak > 0)) : (i < currentInCycle);
-                const isToday = !claimedToday && i === currentInCycle;
-                const div = document.createElement('div');
-                div.className = 'bonus-day';
-                if (isClaimed) div.classList.add('claimed');
-                if (isToday) div.classList.add('today');
-                div.innerHTML = `<div class="day-num">День ${i+1}</div><div class="day-reward">🐾 ${formatNum(reward)}</div>`;
-                daysContainer.appendChild(div);
-            }
-
-            if (claimedToday) {
-                amountEl.textContent = '✓ Получено!';
-                statusEl.textContent = 'Возвращайся завтра';
-                claimBtn.textContent = 'Уже получено';
-                claimBtn.disabled = true;
-            } else {
-                amountEl.textContent = `+${formatNum(getCurrentBonusReward())}`;
-                statusEl.textContent = state.streak === 0 ? 'Заходи каждый день!' : `Серия: ${state.streak} дн.`;
-                claimBtn.textContent = 'Забрать!';
-                claimBtn.disabled = false;
-            }
-        }
-        document.getElementById('claim-btn').addEventListener('click', claimBonus);
-
-        skinsBtn.addEventListener('click', () => { initAudio(); updateSkinsModal(); openModal('skins-modal'); });
-        function updateSkinsModal() {
-            const grid = document.getElementById('skins-grid');
-            grid.innerHTML = '';
-            SKINS.forEach(skin => {
-                const owned = state.ownedSkins.includes(skin.id);
-                const selected = state.currentSkin === skin.id;
-                const card = document.createElement('div');
-                card.className = 'skin-card';
-                if (selected) card.classList.add('selected');
-                if (!owned) card.classList.add('locked');
-                let priceText = owned && selected ? '✓ Выбран' : owned ? 'Выбрать' : skin.cost === 0 ? 'Бесплатно' : `🐾 ${formatNum(skin.cost)}`;
-                card.innerHTML = `${!owned ? '<div class="skin-lock">🔒</div>' : ''}<img src="${skin.image}" class="skin-image" onerror="this.style.display='none'; this.parentElement.innerHTML += '<div style=\\'font-size:40px\\'>${skin.emoji}</div>'"><div class="skin-name">${skin.name}</div><div class="skin-price">${priceText}</div>`;
-                card.addEventListener('click', () => handleSkinClick(skin));
-                grid.appendChild(card);
-            });
-        }
-        function handleSkinClick(skin) {
-            const owned = state.ownedSkins.includes(skin.id);
-            if (owned) {
-                state.currentSkin = skin.id;
-                if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-                playSound('click');
-                applySkin(); saveGame(); updateSkinsModal();
-            } else if (state.balance >= skin.cost) {
-                state.balance -= skin.cost;
+let wheelSpinning = false;
+$('wheel-btn').addEventListener('click', () => {
+    initAudio();
+    updateWheelModal();
+    openModal('wheel-modal');
+});
+function updateWheelModal() {
+    const today = getTodayStr();
+    const canSpin = state.lastWheelSpin !== today;
+    $('spin-btn').disabled = !canSpin || wheelSpinning;
+    $('spin-btn').textContent = canSpin ? '🎲 Крутить!' : '✓ Сегодня уже крутил';
+    $('wheel-result').textContent = '';
+}
+$('spin-btn').addEventListener('click', () => {
+    if (wheelSpinning) return;
+    const today = getTodayStr();
+    if (state.lastWheelSpin === today) return;
+    wheelSpinning = true;
+    $('spin-btn').disabled = true;
+    playSound('spin');
+    const wheel = $('wheel');
+    const prizeIdx = Math.floor(Math.random() * WHEEL_PRIZES.length);
+    const degrees = 360 * 5 + (360 - prizeIdx * 60 - 30);
+    wheel.style.transform = `rotate(${degrees}deg)`;
+    setTimeout(() => {
+        const prize = WHEEL_PRIZES[prizeIdx];
+        if (prize.type === 'balance') {
+            state.balance += prize.reward;
+            state.totalEarned += prize.reward;
+            state.earnedSinceLastPrestige += prize.reward;
+            $('wheel-result').textContent = `🎉 ${prize.name}!`;
+        } else if (prize.type === 'crystal') {
+            state.crystals += prize.reward;
+            $('wheel-result').textContent = `🎉 ${prize.name}!`;
+        } else if (prize.type === 'skin') {
+            const unowned = SKINS.filter(s => !state.ownedSkins.includes(s.id));
+            if (unowned.length > 0) {
+                const skin = unowned[Math.floor(Math.random() * unowned.length)];
                 state.ownedSkins.push(skin.id);
                 state.currentSkin = skin.id;
-                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                playSound('buy');
-                applySkin(); saveGame(); updateUI(); updateSkinsModal();
-                checkAchievements();
+                applySkin();
+                $('wheel-result').textContent = `🎉 Скин: ${skin.name}!`;
             } else {
-                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
-                playSound('warning');
+                state.balance += 5000;
+                state.totalEarned += 5000;
+                state.earnedSinceLastPrestige += 5000;
+                $('wheel-result').textContent = `🎉 5000 🐾 (все скины есть!)`;
             }
         }
+        state.lastWheelSpin = today;
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        playSound('bonus');
+        saveGame();
+        updateUI();
+        wheelSpinning = false;
+        updateWheelModal();
+    }, 4200);
+});
 
-        roomBtn.addEventListener('click', () => { initAudio(); updateRoomModal(); openModal('room-modal'); });
-        function updateRoomModal() {
-            const grid = document.getElementById('room-grid');
-            grid.innerHTML = '';
-            ROOM_ITEMS.forEach(item => {
-                const owned = state.roomDecorations[item.id];
-                const card = document.createElement('div');
-                card.className = 'room-item-card';
-                if (owned) card.classList.add('owned');
-                card.innerHTML = `
-                    <div class="room-item-emoji">${item.emoji}</div>
-                    <div class="room-item-name">${item.name}</div>
-                    <div class="room-item-price">${owned ? '✓ Куплено' : `🐾 ${formatNum(item.cost)}`}</div>
-                `;
-                if (!owned) {
-                    card.addEventListener('click', () => buyRoomItem(item.id));
-                }
-                grid.appendChild(card);
-            });
-        }
+function updateUI() {
+    balanceEl.textContent = formatNum(state.balance);
+    perSecEl.textContent = formatNum(getEffSec());
+    perClickEl.textContent = formatNum(getEffClick());
+    $('bonus-badge').style.display = isBonusAvailable() ? 'block' : 'none';
+    if (state.crystals > 0) {
+        $('crystals-display').style.display = 'block';
+        $('crystals').textContent = state.crystals;
+        $('prestige-mult').textContent = (1 + state.crystals * 0.05).toFixed(2);
+    } else {
+        $('crystals-display').style.display = 'none';
+    }
+    renderShop();
+}
+function applySkin() {
+    const skin = SKINS.find(s => s.id === state.currentSkin) || SKINS[0];
+    if (catImage) {
+        catImage.src = skin.image;
+        catImage.onerror = () => {
+            catBtn.innerHTML = `<div style="font-size:80px">${skin.emoji}</div>`;
+        };
+    }
+}
+function updateSoundBtn() { $('sound-btn').textContent = soundEnabled ? '🔊' : '🔇'; }
 
-        prestigeBtn.addEventListener('click', () => { initAudio(); updatePrestigeModal(); openModal('prestige-modal'); });
-        function updatePrestigeModal() {
-            const reward = getPrestigeReward();
-            document.getElementById('prestige-reward').textContent = '+' + reward;
-            document.getElementById('prestige-current-crystals').textContent = state.crystals;
-            document.getElementById('prestige-current-mult').textContent = getPrestigeMultiplier().toFixed(2);
-            const btn = document.getElementById('do-prestige-btn');
-            btn.disabled = reward <= 0;
-            btn.textContent = reward > 0 ? `Сбросить и получить 💎 ${reward}` : 'Недостаточно прогресса';
-        }
-        document.getElementById('do-prestige-btn').addEventListener('click', doPrestige);
+catBtn.addEventListener('click', (e) => {
+    initAudio();
+    const earned = getEffClick();
+    state.balance += earned;
+    state.totalEarned += earned;
+    state.earnedSinceLastPrestige += earned;
+    state.totalClicks++;
+    const now = Date.now();
+    clickTimestamps.push(now);
+    clickTimestamps = clickTimestamps.filter(t => now - t < 5000);
+    if (clickTimestamps.length > state.maxClicksIn5Sec) {
+        state.maxClicksIn5Sec = clickTimestamps.length;
+    }
+    if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+    playSound('click');
+    const rect = gameArea.getBoundingClientRect();
+    const catRect = catBtn.getBoundingClientRect();
+    const cx = catRect.left + catRect.width/2 - rect.left;
+    const cy = catRect.top + catRect.height/2 - rect.top;
+    const clickX = (e.clientX || (e.touches && e.touches[0].clientX) || rect.width/2) - rect.left;
+    const clickY = (e.clientY || (e.touches && e.touches[0].clientY) || rect.height/2) - rect.top;
+    const fish = document.createElement('div');
+    fish.className = 'flying-fish';
+    fish.textContent = '🐟';
+    fish.style.left = clickX + 'px';
+    fish.style.top = clickY + 'px';
+    fish.style.setProperty('--tx', (cx - clickX) + 'px');
+    fish.style.setProperty('--ty', (cy - clickY) + 'px');
+    gameArea.appendChild(fish);
+    setTimeout(() => fish.remove(), 800);
+    const heart = document.createElement('div');
+    heart.className = 'heart-particle';
+    heart.textContent = '❤️';
+    heart.style.left = (clickX + (Math.random()-0.5)*40) + 'px';
+    heart.style.top = clickY + 'px';
+    gameArea.appendChild(heart);
+    setTimeout(() => heart.remove(), 1000);
+    const float = document.createElement('div');
+    float.className = 'float-text';
+    float.textContent = `+${formatNum(earned)}`;
+    float.style.left = clickX + 'px';
+    float.style.top = (clickY - 20) + 'px';
+    gameArea.appendChild(float);
+    setTimeout(() => float.remove(), 1000);
+    updateUI();
+    checkAchievements();
+});
 
-        achBtn.addEventListener('click', () => { initAudio(); updateAchModal(); openModal('ach-modal'); });
-        function updateAchModal() {
-            const list = document.getElementById('ach-list');
-            list.innerHTML = '';
-            let unlockedCount = 0;
+function openModal(id) { $(id).classList.add('active'); }
+function closeModal(id) { $(id).classList.remove('active'); }
+window.closeModal = closeModal;
 
-            for (let id in ACHIEVEMENTS) {
-                const ach = ACHIEVEMENTS[id];
-                const stateAch = state.achievements[id] || { unlocked: false, claimed: false };
-                if (stateAch.unlocked) unlockedCount++;
+$('bonus-btn').addEventListener('click', () => { initAudio(); openBonusModal(); });
+$('ach-btn').addEventListener('click', () => { initAudio(); updateAchModal(); openModal('ach-modal'); });
+function updateAchModal() {
+    const list = $('ach-list');
+    list.innerHTML = '';
+    let count = 0;
+    for (let id in ACHIEVEMENTS) {
+        const ach = ACHIEVEMENTS[id];
+        const sa = state.achievements[id] || { unlocked:false, claimed:false };
+        if (sa.unlocked) count++;
+        const item = document.createElement('div');
+        item.className = 'ach-item' + (sa.unlocked?' unlocked':'') + (sa.unlocked&&!sa.claimed?' claimable':'');
+        let action = '';
+        if (sa.unlocked && !sa.claimed) action = `<button class="ach-action" data-id="${id}">+${formatNum(ach.reward)} 🐾</button>`;
+        else if (sa.claimed) action = `<button class="ach-action" disabled>✓</button>`;
+        else action = `<button class="ach-action" disabled>🔒</button>`;
+        item.innerHTML = `<div class="ach-icon">${ach.icon}</div><div class="ach-info"><div class="ach-name">${ach.name}</div><div class="ach-desc">${ach.desc}</div><div class="ach-reward">Награда: ${formatNum(ach.reward)} 🐾</div></div>${action}`;
+        list.appendChild(item);
+    }
+    $('ach-count').textContent = count;
+    $('ach-total').textContent = Object.keys(ACHIEVEMENTS).length;
+    list.querySelectorAll('.ach-action:not([disabled])').forEach(btn => {
+        btn.addEventListener('click', (e) => { e.stopPropagation(); claimAchievement(btn.dataset.id); });
+    });
+}
+$('room-btn').addEventListener('click', () => { initAudio(); updateRoomDisplay(); openModal('room-modal'); });
+$('skins-btn').addEventListener('click', () => { initAudio(); updateSkinsModal(); openModal('skins-modal'); });
+function updateSkinsModal() {
+    const grid = $('skins-grid');
+    grid.innerHTML = '';
+    SKINS.forEach(skin => {
+        const owned = state.ownedSkins.includes(skin.id);
+        const selected = state.currentSkin === skin.id;
+        const card = document.createElement('div');
+        card.className = 'skin-card' + (selected?' selected':'') + (!owned?' locked':'');
+        let priceText = owned && selected ? '✓ Выбран' : owned ? 'Выбрать' : skin.cost===0 ? 'Бесплатно' : `🐾 ${formatNum(skin.cost)}`;
+        card.innerHTML = `${!owned?'<div class="skin-lock">🔒</div>':''}<img src="${skin.image}" class="skin-image" onerror="this.style.display='none'; this.parentElement.innerHTML += '<div style=\\'font-size:36px\\'>${skin.emoji}</div>'"><div class="skin-name">${skin.name}</div><div class="skin-price">${priceText}</div>`;
+        card.addEventListener('click', () => handleSkinClick(skin));
+        grid.appendChild(card);
+    });
+}
+function handleSkinClick(skin) {
+    const owned = state.ownedSkins.includes(skin.id);
+    if (owned) {
+        state.currentSkin = skin.id;
+        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+        playSound('click');
+        applySkin(); saveGame(); updateSkinsModal();
+    } else if (state.balance >= skin.cost) {
+        state.balance -= skin.cost;
+        state.ownedSkins.push(skin.id);
+        state.currentSkin = skin.id;
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        playSound('buy');
+        applySkin(); saveGame(); updateUI(); updateSkinsModal();
+        checkAchievements();
+    } else {
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
+        playSound('warning');
+    }
+}
+$('prestige-btn').addEventListener('click', () => { initAudio(); updatePrestigeModal(); openModal('prestige-modal'); });
+$('do-prestige-btn').addEventListener('click', doPrestige);
+$('sound-btn').addEventListener('click', () => {
+    initAudio();
+    soundEnabled = !soundEnabled;
+    updateSoundBtn();
+    if (soundEnabled) playSound('click');
+    saveGame();
+});
 
-                const item = document.createElement('div');
-                item.className = 'ach-item';
-                if (stateAch.unlocked) item.classList.add('unlocked');
-                if (stateAch.unlocked && !stateAch.claimed) item.classList.add('claimable');
+document.querySelectorAll('.shop-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.shop-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentShopTab = tab.dataset.tab;
+        renderShop();
+    });
+});
 
-                let actionHtml = '';
-                if (stateAch.unlocked && !stateAch.claimed) {
-                    actionHtml = `<button class="ach-action" data-id="${id}">+${formatNum(ach.reward)} 🐾</button>`;
-                } else if (stateAch.claimed) {
-                    actionHtml = `<button class="ach-action" disabled>✓</button>`;
-                } else {
-                    actionHtml = `<button class="ach-action" disabled>🔒</button>`;
-                }
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.classList.remove('active');
+    });
+});
 
-                item.innerHTML = `
-                    <div class="ach-icon">${ach.icon}</div>
-                    <div class="ach-info">
-                        <div class="ach-name">${ach.name}</div>
-                        <div class="ach-desc">${ach.desc}</div>
-                        <div class="ach-reward">Награда: ${formatNum(ach.reward)} 🐾</div>
-                    </div>
-                    ${actionHtml}
-                `;
-                list.appendChild(item);
-            }
+function showToast(icon, title, sub) {
+    $('toast-icon').textContent = icon;
+    $('toast-title').textContent = title;
+    $('toast-sub').textContent = sub;
+    $('toast').classList.add('show');
+    setTimeout(() => $('toast').classList.remove('show'), 2500);
+}
 
-            document.getElementById('ach-count').textContent = unlockedCount;
-            document.getElementById('ach-total').textContent = Object.keys(ACHIEVEMENTS).length;
+setInterval(() => {
+    if (state.perSec > 0) {
+        const earned = getEffSec() / 10;
+        state.balance += earned;
+        state.totalEarned += earned;
+        state.earnedSinceLastPrestige += earned;
+        updateUI();
+    }
+    updateBuffIndicator();
+}, 100);
+setInterval(saveGame, 5000);
+window.addEventListener('beforeunload', saveGame);
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveGame();
+});
 
-            list.querySelectorAll('.ach-action:not([disabled])').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    claimAchievement(btn.dataset.id);
-                });
-            });
-        }
-
-        soundBtn.addEventListener('click', () => {
-            initAudio();
-            soundEnabled = !soundEnabled;
-            updateSoundBtn();
-            if (soundEnabled) playSound('click');
-            saveGame();
-        });
-
-        document.querySelectorAll('.modal-overlay').forEach(overlay => {
-            overlay.addEventListener('click', (e) => {
-                if (e.target === overlay) overlay.classList.remove('active');
-            });
-        });
-
-        setInterval(() => {
-            if (state.perSec > 0) {
-                const earned = getEffectivePerSec() / 10;
-                state.balance += earned;
-                state.totalEarned += earned;
-                updateUI();
-            }
-        }, 100);
-
-        setInterval(saveGame, 5000);
-        window.addEventListener('beforeunload', saveGame);
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'hidden') saveGame();
-        });
-
-        loadGame();
-    </script>
+loadGame();
+</script>
 </body>
 </html>
