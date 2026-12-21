@@ -1203,8 +1203,8 @@ main {
     <div class="cat-container">
         <div class="cat-glow" id="cat-glow"></div>
         <button class="cat-btn" id="cat-btn">
-            <img id="cat-image" src="" alt="Cat">
-        </button>
+    <img id="cat-image" alt="Cat" style="display:none;">
+</button>
     </div>
 </main>
 
@@ -2243,17 +2243,36 @@ function doUIUpdate() {
 
 function applySkin() {
     const skin = SKINS.find(function(s) { return s.id === state.currentSkin; }) || SKINS[0];
-    if (!catImage) return;
-    catImage.style.display = 'block';
-    catImage.onerror = function() {
-        catImage.style.display = 'none';
-        catBtn.innerHTML = '<div style="font-size:100px;line-height:1;">' + skin.emoji + '</div>';
+    const btn = $('cat-btn');
+    const img = $('cat-image');
+    if (!btn || !img) return;
+    
+    // Создаём fallback-элемент один раз
+    let fallback = $('cat-fallback');
+    if (!fallback) {
+        fallback = document.createElement('div');
+        fallback.id = 'cat-fallback';
+        fallback.style.cssText = 'font-size:100px;line-height:1;display:none;';
+        btn.appendChild(fallback);
+    }
+    
+    // Сначала показываем эмодзи, потом подменяем картинкой когда загрузится
+    fallback.textContent = skin.emoji;
+    fallback.style.display = 'block';
+    img.style.display = 'none';
+    
+    // Проверяем картинку через отдельный Image (не трогаем DOM)
+    const testImg = new Image();
+    testImg.onload = function() {
+        img.src = testImg.src;
+        img.style.display = 'block';
+        fallback.style.display = 'none';
     };
-    catImage.onload = function() {
-        catImage.style.display = 'block';
-        catBtn.textContent = '';
+    testImg.onerror = function() {
+        img.style.display = 'none';
+        fallback.style.display = 'block';
     };
-    catImage.src = skin.image + '?v=' + Date.now();
+    testImg.src = skin.image;
 }
 
 function updateSoundBtn() { $('sound-icon').textContent = soundEnabled ? '🔊' : '🔇'; }
